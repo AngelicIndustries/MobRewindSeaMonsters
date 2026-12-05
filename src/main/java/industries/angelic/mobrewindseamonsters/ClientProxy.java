@@ -1,0 +1,23 @@
+package industries.angelic.mobrewindseamonsters;
+
+import cpw.mods.fml.client.registry.RenderingRegistry;
+import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import industries.angelic.mobrewindseamonsters.client.ColossoteusCameraShake;
+import industries.angelic.mobrewindseamonsters.client.render.RenderColossoteus;
+import industries.angelic.mobrewindseamonsters.client.render.RenderColossoteusFossil;
+import industries.angelic.mobrewindseamonsters.client.render.RenderColossoteusSonar;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteus;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteusFossil;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteusSonar;
+
+public class ClientProxy extends CommonProxy {
+
+    @Override
+    public void preInit(FMLPreInitializationEvent event) {
+        super.preInit(event);
+        RenderingRegistry.registerEntityRenderingHandler(EntityColossoteus.class, new RenderColossoteus());
+        RenderingRegistry.registerEntityRenderingHandler(EntityColossoteusSonar.class, new RenderColossoteusSonar());
+        RenderingRegistry.registerEntityRenderingHandler(EntityColossoteusFossil.class, new RenderColossoteusFossil());
+        ColossoteusCameraShake.register();
+    }
+}

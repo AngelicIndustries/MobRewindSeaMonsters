@@ -1,0 +1,52 @@
+# Mob Rewind: Sea Monsters
+
+> [!CAUTION]
+> Mob Rewind: Sea Monsters is extremely work in progress and not intended for use.
+
+Thalassophobia's sea monsters, backported to Minecraft 1.7.10 as an add-on to Mob Rewind.
+
+[![hub](images/badges/github.png)](https://github.com/AngelicIndustries/MobRewindSeaMonsters/releases)
+![forge](images/badges/forge.png)
+[![cord](images/badges/cord.png)](https://discord.gg/xAWCqGrguG)
+
+<!-- Not published yet
+[![curse](images/badges/curse.png)](https://www.curseforge.com/minecraft/mc-mods/mob-rewind-sea-monsters)
+[![modrinth](images/badges/modrinth.png)](https://modrinth.com/mod/mob-rewind-sea-monsters)
+[![67](images/badges/67.png)](https://67minecraft.com/mod/mob-rewind-sea-monsters)
+[![maven](images/badges/maven.png)](https://maven.angelic.industries/#/releases/industries/angelic/mobrewindseamonsters/MobRewindSeaMonsters)
+-->
+
+## Features
+
+* The Colossoteus, a deep-ocean leviathan 28 blocks long that hunts sea life, boats and swimmers, with its sonar
+  and fossil.
+* Its models, textures and sounds come from the original Thalassophobia jar, which
+  [Dep Ensurer](https://github.com/AngelicIndustries/DepEnsurer) fetches; nothing from it is redistributed.
+* AI on [Behavioral](https://github.com/AngelicIndustries/Behavioral), turning at the pace of its size.
+* Camera shakes with An Extra Touch.
+
+Details are in the [wiki](wiki/Home.md).
+
+## Dependencies
+
+* [Mob Rewind](https://github.com/AngelicIndustries/MobRewind) [![git](images/icons/git.png)](https://github.com/AngelicIndustries/MobRewind/releases)
+* [Behavioral](https://github.com/AngelicIndustries/Behavioral) [![67](images/icons/67.png)](https://67minecraft.com/mod/behavioral) [![git](images/icons/git.png)](https://github.com/AngelicIndustries/Behavioral/releases)
+* [Salamander](https://github.com/AngelicIndustries/Salamander) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/salamander) [![67](images/icons/67.png)](https://67minecraft.com/mod/salamander) [![git](images/icons/git.png)](https://github.com/AngelicIndustries/Salamander/releases)
+* [Dep Ensurer](https://github.com/AngelicIndustries/DepEnsurer) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/dep-ensurer) [![67](images/icons/67.png)](https://67minecraft.com/mod/dep-ensurer) [![git](images/icons/git.png)](https://github.com/AngelicIndustries/DepEnsurer/releases)
+* [GTNHLib](https://github.com/GTNewHorizons/GTNHLib) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/gtnhlib) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/gtnhlib) [![git](images/icons/git.png)](https://github.com/GTNewHorizons/GTNHLib/releases)
+
+## Building
+
+`./gradlew build`.
+
+## Credits
+
+* [Thalassophobia](https://modrinth.com/mod/thalasophobia), whose sea monsters these are
+* [GT:NH buildscript](https://github.com/GTNewHorizons/ExampleMod1.7.10)
+
+Mob Rewind: Sea Monsters is not affiliated with or endorsed by the authors of Thalassophobia.
+
+## License
+
+`GPL-3.0-only`. Thalassophobia's assets are not part of this mod; they stay under their own license and are read
+from the original jar.

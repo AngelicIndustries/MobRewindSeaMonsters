@@ -1,0 +1,14 @@
+item.spawn_egg_colossoteus.name=Spawn Colossoteus
+entity.mobrewindseamonsters.colossoteus.name=Colossoteus
+entity.mobrewindseamonsters.colossoteus_fossil.name=Colossoteus Fossil
+item.thalassophobia_colossoteus_fossil.name=Colossoteus Fossil
+item.thalassophobia_sonar_organ.name=Sonar Organ
+item.thalassophobia_raw_fish_meat.name=Raw Fish Meat
+death.attack.colossoteus_sonar=%1$s was shattered by %2$s's sonar
+mobrewindseamonsters.config.mobs=Mobs
+mobrewindseamonsters.config.mobs.enableColossoteusSpawning=Enable Colossoteus spawning
+mobrewindseamonsters.config.mobs.colossoteusSpawnWeight=Colossoteus spawn weight
+mobrewindseamonsters.config.mobs.colossoteusBlockBreaking=Colossoteus breaks blocks
+mobrewindseamonsters.config.mobs.colossoteusDespawnRange=Colossoteus despawn range
+mobrewindseamonsters.config.mobs.colossoteusTraceUuid=Trace the Colossoteus with this UUID
+mobrewindseamonsters.config.mobs.colossoteusTraceAll=Trace every Colossoteus
