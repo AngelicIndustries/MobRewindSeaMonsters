@@ -48,5 +48,9 @@ Mob Rewind: Sea Monsters is not affiliated with or endorsed by the authors of Th
 
 ## License
 
-`GPL-3.0-only`. Thalassophobia's assets are not part of this mod; they stay under their own license and are read
+`LGPL-3.0-only`. Thalassophobia's assets are not part of this mod; they stay under their own license and are read
 from the original jar.
+
+<br>
+
+![license](images/license_small.png)

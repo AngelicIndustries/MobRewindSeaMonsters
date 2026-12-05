@@ -16,7 +16,7 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
     acceptedMinecraftVersions = "[1.7.10]",
     dependencies = "required-after:mobrewind;required-after:behavioral;required-after:salamander;"
         + "required-after:depensurer@[0.0.1,);required-after:gtnhlib@[0.11.30,);after:etfuturum",
-    customProperties = { @Mod.CustomProperty(k = "license", v = "GPL-3.0-only"),
+    customProperties = { @Mod.CustomProperty(k = "license", v = "LGPL-3.0-only"),
         @Mod.CustomProperty(
             k = "issueTrackerUrl",
             v = "https://github.com/AngelicIndustries/MobRewindSeaMonsters/issues") })
