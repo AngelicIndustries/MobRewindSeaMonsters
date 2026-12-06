@@ -14,7 +14,6 @@ import net.minecraft.entity.passive.EntityWaterMob;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.Vec3;
@@ -32,6 +31,9 @@ import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.core.nav.Free;
 import industries.angelic.behavioral.core.node.Nodes;
 import industries.angelic.behavioral.entity.Behavior;
+import industries.angelic.behavioral.entity.body.BodyClearance;
+import industries.angelic.behavioral.entity.body.BodyPose;
+import industries.angelic.behavioral.entity.body.BodyShape;
 import industries.angelic.behavioral.entity.nav.NavProfile;
 import industries.angelic.behavioral.host.Hosts;
 import industries.angelic.mobrewind.common.entity.EntityCachalotWhale;
@@ -108,6 +110,9 @@ public final class EntityColossoteus extends EntityMob
         .motor((body, behavior) -> new ColossoteusMotor(body))
         .headAlongBody()
         .rotationOwnedByMob()
+        .fullDetail()
+        // Its long body keeps out of blocks: it turns, pitches and swims only so far as keeps every part clear.
+        .body(new RigShape(), BodyClearance.Guard.TURNS, BodyClearance.Guard.MOVES)
         .build();
 
     /** How long it passes over prey it gave up on as out of its reach, as a villager standing back from the shore. */
@@ -363,45 +368,38 @@ public final class EntityColossoteus extends EntityMob
 
     /** {@link #partsInBlocks(float, float)} were its root at a point, posed as it is now. */
     public int partsInBlocksAt(double x, double y, double z, float yaw, float pitch) {
-        ColossoteusRig rig = ColossoteusRig.get();
-        if (rig == null) return 0;
-        float oldPitch = rotationPitch, oldPrevPitch = prevRotationPitch;
-        rotationPitch = prevRotationPitch = pitch;
-        double[][] bounds;
-        try {
-            bounds = rig.bounds(rig.pose(this, 1), yaw);
-        } finally {
-            rotationPitch = oldPitch;
-            prevRotationPitch = oldPrevPitch;
+        return (int) BEHAVIOR.clearance()
+            .blocked(this, new BodyPose(x, y, z, yaw, pitch, 0, 0));
+    }
+
+    /** Where its rig puts its parts for a heading and pitch, posed as it is now; one part a box, head and jaw first. */
+    private static final class RigShape implements BodyShape<EntityColossoteus> {
+
+        @Override
+        public void parts(EntityColossoteus body, BodyPose pose, Parts out) {
+            ColossoteusRig rig = ColossoteusRig.get();
+            if (rig == null) return;
+            float oldPitch = body.rotationPitch, oldPrevPitch = body.prevRotationPitch;
+            body.rotationPitch = body.prevRotationPitch = pose.pitch;
+            double[][] bounds;
+            try {
+                bounds = rig.bounds(rig.pose(body, 1), pose.yaw);
+            } finally {
+                body.rotationPitch = oldPitch;
+                body.prevRotationPitch = oldPrevPitch;
+            }
+            for (double[] b : bounds) {
+                if (b == null || !Double.isFinite(b[0]) || !Double.isFinite(b[5])) out.none();
+                else out.add(b[0], b[1], b[2], b[3], b[4], b[5]);
+            }
         }
-        int inside = 0;
-        for (int i = 0; i < bounds.length; i++) {
-            double[] b = bounds[i];
-            if (b == null || !Double.isFinite(b[0]) || !Double.isFinite(b[5])) continue;
-            AxisAlignedBB box = AxisAlignedBB
-                .getBoundingBox(x + b[0], y + b[1], z + b[2], x + b[3], y + b[4], z + b[5]);
-            if (!worldObj.func_147461_a(box)
-                .isEmpty()) inside |= 1 << i;
-        }
-        return inside;
     }
 
     /** Whether swimming this far along its body, ahead or, negative, astern, would put a clear part in blocks. */
     public boolean wayBlocked(double distance) {
         double yaw = Math.toRadians(rotationYaw);
-        return (partsInBlocksMoved(-Math.sin(yaw) * distance, 0, Math.cos(yaw) * distance)
-            & ~partsInBlocksMoved(0, 0, 0)) != 0;
-    }
-
-    /** Which of its parts, where they are now, would sit in blocks moved by this much, one bit each. */
-    private int partsInBlocksMoved(double dx, double dy, double dz) {
-        int inside = 0;
-        for (int i = 0; i < bodyParts.length; i++) {
-            EntityColossoteusPart part = bodyParts[i];
-            if (part.canBeCollidedWith() && !worldObj.func_147461_a(part.boundingBox.getOffsetBoundingBox(dx, dy, dz))
-                .isEmpty()) inside |= 1 << i;
-        }
-        return inside;
+        return BEHAVIOR.clearance()
+            .wayBlocked(this, -Math.sin(yaw) * distance, 0, Math.cos(yaw) * distance);
     }
 
     /** Gives up its prey as out of reach: its target goals pass over it for {@link #GIVE_UP_TIME} ticks. */
@@ -558,12 +556,10 @@ public final class EntityColossoteus extends EntityMob
             motionY += up * acceleration;
             if (!noAI && motionY > 0) motionY = Math.min(motionY, Math.max(0, waterCeiling - posY));
             if (!noAI && motionY < 0) motionY = Math.max(motionY, Math.min(0, waterFloor - posY));
-            // Its body is far bigger than the box it moves by: a move along an axis that would put a part in blocks
-            // that isn't already is dropped, so its head and tail don't pass through walls.
-            int inside = partsInBlocksMoved(0, 0, 0);
-            if (motionX != 0 && (partsInBlocksMoved(motionX, 0, 0) & ~inside) != 0) motionX = 0;
-            if (motionY != 0 && (partsInBlocksMoved(0, motionY, 0) & ~inside) != 0) motionY = 0;
-            if (motionZ != 0 && (partsInBlocksMoved(0, 0, motionZ) & ~inside) != 0) motionZ = 0;
+            // Its body is far bigger than the box it moves by. Behavioral keeps its parts from passing through walls
+            // across; in water nothing holds it up, so it keeps them from passing through the floor and roof too.
+            if (motionY != 0 && BEHAVIOR.clearance()
+                .wayBlocked(this, 0, motionY, 0)) motionY = 0;
             moveEntity(motionX, motionY, motionZ);
             // A bank may cancel only one world axis. Do not retain the other axis as a sideways wall-slide.
             if (isCollidedHorizontally) motionX = motionZ = 0;

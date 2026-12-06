@@ -6,6 +6,8 @@ import net.minecraft.util.MathHelper;
 
 import industries.angelic.behavioral.core.motion.Move;
 import industries.angelic.behavioral.entity.Motor;
+import industries.angelic.behavioral.entity.body.BodyClearance;
+import industries.angelic.behavioral.entity.body.BodyPose;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteusPart;
 
@@ -151,8 +153,9 @@ public final class ColossoteusMotor implements Motor {
     private void pitch(float target, float step) {
         float next = approachAngle(mob.rotationPitch, target, step);
         if (next == mob.rotationPitch) return;
-        int now = mob.partsInBlocks(mob.rotationYaw, mob.rotationPitch);
-        if ((mob.partsInBlocks(mob.rotationYaw, next) & ~now) == 0) mob.rotationPitch = next;
+        BodyClearance<EntityColossoteus> clearance = EntityColossoteus.BEHAVIOR.clearance();
+        BodyPose pose = clearance.pose(mob);
+        if (clearance.fits(mob, pose.withPitch(next), clearance.measure(mob, pose))) mob.rotationPitch = next;
     }
 
     /**
@@ -165,16 +168,18 @@ public final class ColossoteusMotor implements Motor {
         if (Math.abs(delta) <= speed) longWay = 0;
         float next = longWay != 0 ? mob.rotationYaw + longWay * speed : approachAngle(mob.rotationYaw, yaw, speed);
         if (next != mob.rotationYaw) {
-            int now = mob.partsInBlocks(mob.rotationYaw);
-            if ((mob.partsInBlocks(next) & ~now) != 0) {
+            BodyClearance<EntityColossoteus> clearance = EntityColossoteus.BEHAVIOR.clearance();
+            BodyPose pose = clearance.pose(mob);
+            BodyClearance.Fit now = clearance.measure(mob, pose);
+            if (!clearance.fits(mob, pose.withYaw(next), now)) {
                 float half = longWay != 0 ? mob.rotationYaw + longWay * speed / 2
                     : approachAngle(mob.rotationYaw, yaw, speed / 2);
-                if ((mob.partsInBlocks(half) & ~now) == 0) next = half;
+                if (clearance.fits(mob, pose.withYaw(half), now)) next = half;
                 else {
                     // The short way swings its tail into a wall: it goes round the other way, and keeps to it until
                     // on course, as its tail swinging clear would otherwise send it back the short way.
                     float other = mob.rotationYaw - Math.signum(delta) * speed;
-                    if (longWay != 0 || delta == 0 || (mob.partsInBlocks(other) & ~now) != 0) {
+                    if (longWay != 0 || delta == 0 || !clearance.fits(mob, pose.withYaw(other), now)) {
                         longWay = 0;
                         return false;
                     }
