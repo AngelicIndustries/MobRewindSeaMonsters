@@ -639,8 +639,11 @@ public final class EntityColossoteus extends EntityMob
 
     public double mouthDistanceSq(EntityLivingBase target) {
         Entity boat = ColossoteusBoatCombat.boat(target);
-        return boat == null ? target.getDistanceSq(mouthX(), mouthY(), mouthZ())
-            : ColossoteusBoatCombat.mouthDistanceSq(this, boat);
+        if (boat != null) return ColossoteusBoatCombat.mouthDistanceSq(this, boat);
+        // To the middle of the prey, which its jaws close on, rather than its feet.
+        double dx = target.posX - mouthX(), dy = target.posY + target.height / 2 - mouthY(),
+            dz = target.posZ - mouthZ();
+        return dx * dx + dy * dy + dz * dz;
     }
 
     @Override

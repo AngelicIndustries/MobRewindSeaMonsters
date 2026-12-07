@@ -331,7 +331,9 @@ public final class ColossoteusGoals {
             double surface = ColossoteusMotor.surface(mob, mob.posX, mob.posZ);
             double dx = target.posX - mob.posX, dz = target.posZ - mob.posZ;
             double length = Math.max(.001, Math.sqrt(dx * dx + dz * dz));
-            double reach = Math.min(ColossoteusCombatRules.MAX_SURGE, Math.max(.5, length - 1));
+            // As far as brings its jaws, three blocks ahead of its root, within three and a half of them: up the bank
+            // from where its head kept it, but no further onto the shore.
+            double reach = Math.min(ColossoteusCombatRules.MAX_SURGE, Math.max(.5, length - 6.5));
             // The root goes just under the surface; the steep body lifts the head out.
             double top = Double.isFinite(surface) ? surface - ColossoteusCombatRules.BREACH_DEPTH : mob.posY + 4;
             strike = Vec3.createVectorHelper(mob.posX + dx / length * reach, top, mob.posZ + dz / length * reach);
@@ -363,7 +365,7 @@ public final class ColossoteusGoals {
                     && phaseTicks >= 5
                     && ColossoteusCombatRules.inBiteArc(
                         target.posX - mob.mouthX(),
-                        target.posY - mob.mouthY(),
+                        target.posY + target.height / 2 - mob.mouthY(),
                         target.posZ - mob.mouthZ(),
                         mob.rotationYaw)
                     && mob.bite(target, ColossoteusCombatRules.SHORE_REACH * ColossoteusCombatRules.SHORE_REACH))
@@ -495,6 +497,11 @@ public final class ColossoteusGoals {
         private boolean straight;
         /** How far off its standoff it was at its last look, blocks. */
         private double lastOff = Double.MAX_VALUE;
+        /** Closing in on prey with no standoff, as near as it gets: its nose met the bank, where it now holds. */
+        private boolean closing, closedIn;
+        /** Swimming straight to its standoff, which a turn to face the prey between looks would cut short. */
+        private boolean approaching;
+        private double closedX, closedZ;
 
         public Hunt(String path, NavProfile nav) {
             super(path, nav);
@@ -509,6 +516,7 @@ public final class ColossoteusGoals {
         public void start() {
             pathTicks = pathFails = waited = 0;
             lastOff = Double.MAX_VALUE;
+            closing = closedIn = approaching = false;
         }
 
         @Override
@@ -536,13 +544,25 @@ public final class ColossoteusGoals {
             // It never rises toward prey on the shore: it comes up only to breach. Waiting, it faces them, lined up
             // for the next breach.
             mob.setSwimDepth(ColossoteusMotor.Depth.DEEP);
+            // Closing in, its way three blocks on meets the bank: as near as it gets, it holds there from now on rather
+            // than nosing in and backing off again and again, until the prey moves off.
+            if (closing && !closedIn && (mob.noseBlocked() || mob.wayBlocked(3))) {
+                closedIn = true;
+                closedX = target.posX;
+                closedZ = target.posZ;
+                navigation().stop();
+            }
+            if (closedIn && Math.abs(target.posX - closedX) + Math.abs(target.posZ - closedZ) > 3) closedIn = false;
             if (--pathTicks > 0) {
-                if (navigation().isDone()) face(target);
+                if (navigation().isDone() && !approaching) face(target);
                 return;
             }
             pathTicks = 10;
+            approaching = false;
             Vec3 standoff = standoff(target);
+            closing = standoff == null;
             if (standoff != null) {
+                closedIn = false;
                 // Within two blocks across, which keeps it in leaping range: its depth is its motor's to keep.
                 double dx = standoff.xCoord - mob.posX, dz = standoff.zCoord - mob.posZ;
                 if (dx * dx + dz * dz < 4) {
@@ -561,6 +581,7 @@ public final class ColossoteusGoals {
                 if (straight) {
                     navigation().stop();
                     moveControl().setWantedPosition(standoff.xCoord, standoff.yCoord, standoff.zCoord, 1);
+                    approaching = true;
                     pathFails = 0;
                     if (!nearer && (waited += 10) > WAIT_LIMIT) giveUp();
                     return;
@@ -577,8 +598,13 @@ public final class ColossoteusGoals {
                 giveUp();
                 return;
             }
-            if (swimToward(target.posX, target.posY, target.posZ)) {
+            if (!closedIn && swimToward(target.posX, target.posY, target.posZ)) {
                 pathFails = 0;
+                return;
+            }
+            if (closedIn) {
+                navigation().stop();
+                face(target);
                 return;
             }
             // It can get no closer: it waits facing them, lined up for a breach.
@@ -605,16 +631,20 @@ public final class ColossoteusGoals {
         private Vec3 standoff(EntityLivingBase target) {
             List<double[]> spots = new ArrayList<>();
             int span = MathHelper.ceiling_float_int(mob.height);
-            // Two blocks inside its leaping range, which a spot's rounding to the block can otherwise push it past.
-            for (int r = 5; r <= (int) ColossoteusCombatRules.LUNGE_STANDOFF - 2; r++) for (int a = 0; a < 12; a++) {
+            // Within 8 blocks of them, from where a breach reaches without a long surge.
+            for (int r = 5; r <= 8; r++) for (int a = 0; a < 12; a++) {
                 double angle = a * Math.PI / 6;
                 int bx = MathHelper.floor_double(target.posX + Math.cos(angle) * r);
                 int bz = MathHelper.floor_double(target.posZ + Math.sin(angle) * r);
                 double surface = ColossoteusMotor.surface(mob, bx + .5, bz + .5);
                 if (!Double.isFinite(surface)) continue;
                 int y = Integer.MIN_VALUE;
+                // As deep as its depth holds it there: a spot higher up, where its head clears the bank, is one it
+                // never
+                // rises to.
                 for (int off : new int[] { 2, 3, 4, 1, 0 }) {
-                    int cy = MathHelper.floor_double(surface) - span - off;
+                    int cy = MathHelper.floor_double(
+                        ColossoteusMotor.heldY(mob, bx + .5, MathHelper.floor_double(surface) - span - off, bz + .5));
                     if (cy >= 2 && clearWater(bx, cy, bz)) {
                         y = cy;
                         break;

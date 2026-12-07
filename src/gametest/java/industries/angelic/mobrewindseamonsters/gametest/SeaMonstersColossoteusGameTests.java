@@ -102,6 +102,39 @@ public final class SeaMonstersColossoteusGameTests {
     }
 
     @GameTest(
+        timeout = 900,
+        description = "a colossoteus off a bank that shelves too steeply for its head breaches up it and bites a villager at the edge")
+    public static void breachesUpAShelvingBank(TestContext t) {
+        // A sea bank as steep as one in a player's world: 29 blocks deep where it waits, rising three or four blocks a
+        // block to the shore twelve blocks off, the villager a block onto the land at the water's level. Its head
+        // meets the bank ten blocks out, which no breach from straight below reaches.
+        int[] depth = { 29, 27, 25, 21, 16, 13, 11, 8, 6, 4, 3, 1 };
+        int surface = 40;
+        t.fill(-31, 0, -21, 18, surface + 3, 21, Blocks.stone);
+        for (int x = -30; x < 18; x++) {
+            int d = x < 0 ? 35 : x < depth.length ? depth[x] : 0;
+            if (d > 0) t.fill(x, surface - d, -20, x, surface - 1, 20, Blocks.water);
+            t.fill(x, surface, -20, x, surface + 3, 20, Blocks.air);
+        }
+        t.onEnd(() -> t.fill(-31, 0, -21, 18, surface + 4, 21, Blocks.air));
+        t.player("Watcher", 0, -40)
+            .gameMode(WorldSettings.GameType.CREATIVE);
+        EntityVillager villager = t.spawnAt(EntityVillager::new, 12.4, surface, 0, true);
+        villager.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
+            .setBaseValue(0);
+        EntityColossoteus colossoteus = t.spawnAt(EntityColossoteus::new, 0, surface - 11.5, 0, false);
+        colossoteus.rotationYaw = colossoteus.prevRotationYaw = -90;
+        runs(t, colossoteus);
+        colossoteus.setAttackTarget(villager);
+        t.sequence()
+            .waitUntil(
+                "the villager is bitten",
+                () -> villager.getHealth() < villager.getMaxHealth() || !villager.isEntityAlive(),
+                800)
+            .succeed();
+    }
+
+    @GameTest(
         timeout = 1200,
         description = "a colossoteus parked with its head in the ledge, as after a breach, backs out and bites the villager on it")
     public static void backsOffTheLedgeAndBites(TestContext t) {

@@ -23,8 +23,12 @@ public final class ColossoteusCombatRules {
      */
     public static final double BREACH_DEPTH = 1;
 
-    /** Melee / shore reach. MAX_SURGE is how far the body leaps toward the shore before withdrawing. */
-    public static final double SHORE_REACH = 6.5, LUNGE_STANDOFF = 10, MAX_SURGE = 1;
+    /**
+     * Melee / shore reach. LUNGE_STANDOFF is how far off prey on the shore its root may be to breach at them; MAX_SURGE
+     * how far the breach carries its root toward them at most, up a shelving bank its head kept it off, to bring its
+     * jaws in reach.
+     */
+    public static final double SHORE_REACH = 6.5, LUNGE_STANDOFF = 14, MAX_SURGE = 7;
     public static final int WINDUP = 8, LUNGE = 20, SHORE_COOLDOWN = 100;
 
     /** Sonar. A forward-only pulse; only fires while the target sits inside a tight facing cone. */
@@ -47,9 +51,13 @@ public final class ColossoteusCombatRules {
         return Math.max(-limit, Math.min(limit, desired));
     }
 
+    /**
+     * Whether prey this far off its jaws, to the prey's middle, is in front of them and in reach: as far above them as
+     * the reach, as its jaws crest a bank and come down on what stands at the edge, but no more than 4 blocks below.
+     */
     public static boolean inBiteArc(double dx, double dy, double dz, float yaw) {
         double horizontal = Math.sqrt(dx * dx + dz * dz);
-        if (Math.abs(dy) > 4 || dx * dx + dy * dy + dz * dz > SHORE_REACH * SHORE_REACH) return false;
+        if (dy > 4 || dx * dx + dy * dy + dz * dz > SHORE_REACH * SHORE_REACH) return false;
         if (horizontal < .1) return true;
         double radians = Math.toRadians(yaw);
         return (-Math.sin(radians) * dx + Math.cos(radians) * dz) / horizontal >= .7;
