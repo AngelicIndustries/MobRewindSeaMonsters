@@ -34,6 +34,7 @@ import industries.angelic.behavioral.entity.Behavior;
 import industries.angelic.behavioral.entity.body.BodyClearance;
 import industries.angelic.behavioral.entity.body.BodyPose;
 import industries.angelic.behavioral.entity.body.BodyShape;
+import industries.angelic.behavioral.entity.body.Tail;
 import industries.angelic.behavioral.entity.nav.NavProfile;
 import industries.angelic.behavioral.host.Hosts;
 import industries.angelic.mobrewind.common.entity.EntityCachalotWhale;
@@ -151,8 +152,14 @@ public final class EntityColossoteus extends EntityMob
     private final EntityColossoteusPart[] bodyParts = new EntityColossoteusPart[ColossoteusRig.PARTS.length];
     /** Its stroke never damps below this: it still swims, its tail beating a fifth as far. */
     private static final float MIN_STROKE = .2F;
-    /** Blocks behind its head it turns about: the middle of its 28 blocks. */
-    private static final double PIVOT = 14;
+    /** Blocks behind its head it turns about: the middle of its head and body; its tail follows its path. */
+    private static final double PIVOT = 2.7;
+    /**
+     * Its tail's three bones trail its body through the water, steering round blocks, rather than swing round with it:
+     * from where its model's tail starts, as long and thick as its bones, each bending at most 35 degrees. Its
+     * renderer fits the bones to these joints.
+     */
+    private final Tail tail = new Tail(8.8, 4.7, new double[] { 5.58, 5.56, 6.59 }, new double[] { 2.4, 1.9, .8 }, 35);
     private float stroke = 1, prevStroke = 1;
     /** The fullest stroke that lets it make the move or turn it was held up making this tick. */
     private float room = 1;
@@ -331,9 +338,20 @@ public final class EntityColossoteus extends EntityMob
         updateBodyParts();
     }
 
+    /** Its tail, whose joints its renderer fits the model's tail bones to. */
+    public Tail tail() {
+        return tail;
+    }
+
     @Override
     public void onUpdate() {
         super.onUpdate();
+        ColossoteusRig rig = ColossoteusRig.get();
+        if (rig == null) tail.update(this);
+        else {
+            double[] root = rig.tailRoot(this);
+            tail.update(this, root[0], root[1], root[2]);
+        }
         if (!worldObj.isRemote) {
             dataWatcher.updateObject(24, rotationYaw);
             dataWatcher.updateObject(25, rotationPitch);
@@ -434,18 +452,17 @@ public final class EntityColossoteus extends EntityMob
             body.stroke = body.prevStroke = pose.lift;
             double[][] posed;
             try {
-                posed = rig.bounds(rig.pose(body, 1), pose.yaw);
+                posed = rig.bounds(rig.pose(body, 1, false), pose.yaw);
             } finally {
                 body.rotationPitch = oldPitch;
                 body.prevRotationPitch = oldPrevPitch;
                 body.stroke = oldStroke;
                 body.prevStroke = oldPrevStroke;
             }
-            for (int i = 0; i < bounds.length; i++) {
-                double[] b = bounds[i], now = posed[i];
-                if (b == null || now == null || !Double.isFinite(now[0]) || !Double.isFinite(now[5])) out.none();
-                else out.add(now[0], b[1], now[2], now[3], b[4], now[5]);
-            }
+            // Head, jaw and body as posed; its tail where its path put it, up and down all its beat sweeps; its fins.
+            for (int i = 0; i < 3; i++) front(out, bounds[i], posed[i]);
+            body.tail.parts(pose, new double[][] { height(bounds[3]), height(bounds[4]), height(bounds[5]) }, out);
+            for (int i = 6; i < 8; i++) front(out, bounds[i], posed[i]);
         }
 
         @Override
@@ -453,10 +470,23 @@ public final class EntityColossoteus extends EntityMob
             return body.stroke;
         }
 
-        /** It turns about its middle, half its length back, its head swinging out as its tail swings in. */
+        /**
+         * It turns about the middle of its head and body, its head swinging out as its body swings in; its tail
+         * follows.
+         */
         @Override
         public double pivot(EntityColossoteus body) {
             return PIVOT;
+        }
+
+        private static double[] height(double[] beat) {
+            return beat == null ? null : new double[] { beat[1], beat[4] };
+        }
+
+        /** A part of its head or body: across as posed, up and down all its beat sweeps. */
+        private static void front(Parts out, double[] beat, double[] now) {
+            if (beat == null || now == null || !Double.isFinite(now[0]) || !Double.isFinite(now[5])) out.none();
+            else out.add(now[0], beat[1], now[2], now[3], beat[4], now[5]);
         }
 
         private static void union(double[][] into, double[][] more) {

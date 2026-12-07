@@ -9,6 +9,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.util.ResourceLocation;
 
+import org.joml.Matrix3f;
+import org.joml.Vector3f;
+
 import com.geckolib.animation.AnimationProcessor;
 import com.geckolib.animation.state.BoneSnapshot;
 import com.geckolib.animation.state.ModelPose;
@@ -18,7 +21,9 @@ import com.geckolib.cache.model.BakedGeoModel;
 import com.geckolib.loading.loader.GeckoLibGsonLoader;
 import com.geckolib.loading.math.MolangContext;
 import com.geckolib.renderer.base.GeoModelRenderer;
+import com.geckolib.renderer.base.GeoRenderTransforms;
 
+import industries.angelic.behavioral.entity.body.Tail;
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
 import industries.angelic.mobrewindseamonsters.thirdparty.ThirdPartyAssets;
 
@@ -63,6 +68,11 @@ public final class ColossoteusRig {
     }
 
     public ModelPose pose(EntityColossoteus mob, float partial) {
+        return pose(mob, partial, true);
+    }
+
+    /** Its pose, its tail bent along its path or, for the space its body keeps clear, straight behind it. */
+    public ModelPose pose(EntityColossoteus mob, float partial, boolean bent) {
         double now = mob.animationTime(partial);
         double age = Math.max(0, now - mob.getActionStart());
         double loop = now + mob.getEntityId() * 17D;
@@ -98,7 +108,97 @@ public final class ColossoteusRig {
         }
         float pitch = mob.prevRotationPitch + (mob.rotationPitch - mob.prevRotationPitch) * partial;
         applyPitch(pose, pitch);
+        if (bent) fitTail(pose, mob, partial);
         return pose;
+    }
+
+    /** The tail bones, front to back, and the bone each hangs from. */
+    private static final String[] TAIL = { "bone", "bone2", "bone3" }, TAIL_PARENT = { "body", "bone", "bone2" };
+    /** The far end of bone3, the tip of its tail, in its own geometry, blocks. */
+    private static final Vector3f TIP = new Vector3f(0, 26.89F / 16, 181.35F / 16);
+
+    /**
+     * Turns its tail bones so each joint lands on its tail's joint, front to back: the model drawn where its tail
+     * steers. Each bone turns by the yaw and pitch between where its next joint is and where it should be, seen from
+     * the bone it hangs from and its own roll; three times over, as the turns compound.
+     */
+    public void fitTail(ModelPose pose, EntityColossoteus mob, float partial) {
+        Tail tail = mob.tail();
+        double yaw = Math.toRadians(mob.prevRotationYaw + (mob.rotationYaw - mob.prevRotationYaw) * partial);
+        double sin = Math.sin(yaw), cos = Math.cos(yaw);
+        double ex = mob.prevPosX + (mob.posX - mob.prevPosX) * partial,
+            ey = mob.prevPosY + (mob.posY - mob.prevPosY) * partial,
+            ez = mob.prevPosZ + (mob.posZ - mob.prevPosZ) * partial;
+        for (int pass = 0; pass < 3; pass++) for (int i = 0; i < TAIL.length; i++) {
+            GeoRenderTransforms transforms = GeoModelRenderer.captureTransforms(model, pose);
+            Vector3f joint = pivot(transforms, TAIL[i]);
+            Vector3f next = i + 1 < TAIL.length ? pivot(transforms, TAIL[i + 1])
+                : transforms.getBone(TAIL[i])
+                    .get()
+                    .geometryMatrix()
+                    .transformPosition(new Vector3f(TIP));
+            // Its tail's next joint, from the world into the model's frame: the inverse of bounds' turn by yaw.
+            double wx = tail.x(i + 1, partial) - ex, wy = tail.y(i + 1, partial) - ey - .01,
+                wz = tail.z(i + 1, partial) - ez;
+            Vector3f wanted = new Vector3f((float) (-cos * wx - sin * wz), (float) wy, (float) (sin * wx - cos * wz))
+                .sub(joint);
+            Vector3f now = next.sub(joint);
+            // The frame its yaw and pitch turn in: the bone it hangs from, then its own roll, which turns first.
+            BoneSnapshot self = pose.get(TAIL[i])
+                .get();
+            Matrix3f toParent = new Matrix3f(
+                transforms.getBone(TAIL_PARENT[i])
+                    .get()
+                    .geometryMatrix()).normal()
+                        .rotateZ(self.getRotZ() + baseRotZ(TAIL[i]))
+                        .transpose();
+            toParent.transform(wanted);
+            toParent.transform(now);
+            double turnY = Math.atan2(wanted.x, wanted.z) - Math.atan2(now.x, now.z);
+            float turnX = (float) (Math.atan2(-wanted.y, Math.hypot(wanted.x, wanted.z))
+                - Math.atan2(-now.y, Math.hypot(now.x, now.z)));
+            float wrappedY = (float) Math.atan2(Math.sin(turnY), Math.cos(turnY));
+            pose.get(TAIL[i])
+                .ifPresent(bone -> bone.setRotation(bone.getRotX() + turnX, bone.getRotY() + wrappedY, bone.getRotZ()));
+        }
+    }
+
+    private float baseRotZ(String bone) {
+        return model.getBone(bone)
+            .map(b -> b.baseRotZ())
+            .orElse(0F);
+    }
+
+    private static Vector3f pivot(GeoRenderTransforms transforms, String bone) {
+        return transforms.getBone(bone)
+            .get()
+            .modelSpaceMatrix()
+            .transformPosition(new Vector3f());
+    }
+
+    /** Its drawn tail joints and tip in the world, posed so: for checking the fit. */
+    public double[][] drawnTail(EntityColossoteus mob, ModelPose pose) {
+        GeoRenderTransforms transforms = GeoModelRenderer.captureTransforms(model, pose);
+        double yaw = Math.toRadians(mob.rotationYaw), sin = Math.sin(yaw), cos = Math.cos(yaw);
+        double[][] out = new double[TAIL.length + 1][];
+        for (int i = 0; i <= TAIL.length; i++) {
+            Vector3f p = i < TAIL.length ? pivot(transforms, TAIL[i])
+                : transforms.getBone(TAIL[TAIL.length - 1])
+                    .get()
+                    .geometryMatrix()
+                    .transformPosition(new Vector3f(TIP));
+            out[i] = new double[] { mob.posX - cos * p.x + sin * p.z, mob.posY + p.y + .01,
+                mob.posZ - sin * p.x - cos * p.z };
+        }
+        return out;
+    }
+
+    /** Where its tail starts, its first tail bone's joint, in the world: the root its tail's joints follow. */
+    public double[] tailRoot(EntityColossoteus mob) {
+        Vector3f joint = pivot(GeoModelRenderer.captureTransforms(model, pose(mob, 1, false)), TAIL[0]);
+        double yaw = Math.toRadians(mob.rotationYaw), sin = Math.sin(yaw), cos = Math.cos(yaw);
+        return new double[] { mob.posX - cos * joint.x + sin * joint.z, mob.posY + joint.y + .01,
+            mob.posZ - sin * joint.x - cos * joint.z };
     }
 
     public static void applyPitch(ModelPose pose, float pitch) {

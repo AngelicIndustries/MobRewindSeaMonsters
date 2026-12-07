@@ -6,8 +6,10 @@ import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.WorldSettings;
 
+import industries.angelic.behavioral.entity.body.Tail;
 import industries.angelic.behavioral.gametest.GameTest;
 import industries.angelic.behavioral.gametest.TestContext;
+import industries.angelic.mobrewindseamonsters.common.entity.ColossoteusRig;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteus;
 
 /**
@@ -129,6 +131,44 @@ public final class SeaMonstersColossoteusGameTests {
                 "the villager is bitten",
                 () -> villager.getHealth() < villager.getMaxHealth() || !villager.isEntityAlive(),
                 900)
+            .succeed();
+    }
+
+    @GameTest(
+        timeout = 100,
+        description = "a colossoteus turned on the spot draws its tail bent along the joints its tail trails through")
+    public static void drawsItsTailOnItsJoints(TestContext t) {
+        t.fill(-31, 0, -31, 31, 25, 31, Blocks.water);
+        t.onEnd(() -> t.fill(-31, 0, -31, 31, 26, 31, Blocks.air));
+        t.player("Watcher", 0, -40)
+            .gameMode(WorldSettings.GameType.CREATIVE);
+        EntityColossoteus colossoteus = t.spawnAt(EntityColossoteus::new, 0, 10, 0, false);
+        noAI(colossoteus, true);
+        int[] tick = new int[1];
+        t.always("turning", () -> {
+            if (++tick[0] > 5 && tick[0] <= 45) colossoteus.rotationYaw += 3;
+            colossoteus.renderYawOffset = colossoteus.rotationYaw;
+            return true;
+        });
+        t.sequence()
+            .waitTicks(60)
+            .then(() -> {
+                ColossoteusRig rig = ColossoteusRig.get();
+                t.check(rig != null, "no rig");
+                double[][] drawn = rig.drawnTail(colossoteus, rig.pose(colossoteus, 1));
+                Tail tail = colossoteus.tail();
+                for (int i = 0; i < drawn.length; i++) {
+                    double off = Math.sqrt(
+                        Math.pow(drawn[i][0] - tail.x(i), 2) + Math.pow(drawn[i][1] - tail.y(i), 2)
+                            + Math.pow(drawn[i][2] - tail.z(i), 2));
+                    t.check(off < .1, "its drawn tail joint " + i + " is " + off + " off its tail's");
+                }
+                // Bent, not straight behind it: the tail trails the way it turned.
+                double[][] straight = rig.drawnTail(colossoteus, rig.pose(colossoteus, 1, false));
+                t.check(
+                    Math.hypot(straight[3][0] - tail.x(3), straight[3][2] - tail.z(3)) > 3,
+                    "its tail lies straight behind it");
+            })
             .succeed();
     }
 
