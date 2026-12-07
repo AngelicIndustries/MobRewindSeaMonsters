@@ -149,6 +149,13 @@ public final class EntityColossoteus extends EntityMob
     private boolean retreating, hitWhileRetreating;
     private int reengageTicks, quietTicks = ColossoteusCombatRules.RETREAT_TIME;
     private final EntityColossoteusPart[] bodyParts = new EntityColossoteusPart[ColossoteusRig.PARTS.length];
+    /** Its stroke never damps below this: it still swims, its tail beating a fifth as far. */
+    private static final float MIN_STROKE = .2F;
+    /** Blocks behind its head it turns about: the middle of its 28 blocks. */
+    private static final double PIVOT = 14;
+    private float stroke = 1, prevStroke = 1;
+    /** The fullest stroke that lets it make the move or turn it was held up making this tick. */
+    private float room = 1;
     public final ColossoteusTrace diagnostics = new ColossoteusTrace(this);
     private int animationTicks;
     private boolean noAI, announced, killedByLiving;
@@ -177,6 +184,7 @@ public final class EntityColossoteus extends EntityMob
                                        // updates.
         dataWatcher.addObject(25, 0F);
         dataWatcher.addObject(26, (byte) 0); // Server-selected trace identity; client replica UUIDs can differ.
+        dataWatcher.addObject(27, 1F); // Its stroke, damped where its tail beat would hit the bed or the roof.
     }
 
     @Override
@@ -241,6 +249,35 @@ public final class EntityColossoteus extends EntityMob
 
     public boolean isNoAI() {
         return noAI;
+    }
+
+    /**
+     * Shortens its stroke to the fullest that lets it pose so, held up by its own beat in a move or turn; at its
+     * shortest, if even that is held up, it keeps its stroke.
+     */
+    public void squeezeFor(BodyPose to) {
+        BodyClearance<EntityColossoteus> clearance = BEHAVIOR.clearance();
+        BodyPose now = clearance.pose(this);
+        for (float s = stroke - .1F; s >= MIN_STROKE - 1e-4F; s -= .1F) {
+            if (clearance.fits(this, to.withLift(s), clearance.measure(this, now.withLift(s)))) {
+                room = Math.min(room, s);
+                return;
+            }
+        }
+    }
+
+    /** Whether even its shortest beat can't swim a block on ahead: its nose is up against something. */
+    public boolean noseBlocked() {
+        BodyClearance<EntityColossoteus> clearance = BEHAVIOR.clearance();
+        BodyPose now = clearance.pose(this)
+            .withLift(MIN_STROKE);
+        double yaw = Math.toRadians(rotationYaw);
+        return !clearance.fits(this, now.moved(-Math.sin(yaw), 0, Math.cos(yaw)), clearance.measure(this, now));
+    }
+
+    /** How full its stroke is, 1 its own beat, interpolated between ticks; see {@link ColossoteusRig#sample}. */
+    public float stroke(float partial) {
+        return prevStroke + (stroke - prevStroke) * partial;
     }
 
     public int getActionAnimation() {
@@ -369,28 +406,65 @@ public final class EntityColossoteus extends EntityMob
     /** {@link #partsInBlocks(float, float)} were its root at a point, posed as it is now. */
     public int partsInBlocksAt(double x, double y, double z, float yaw, float pitch) {
         return (int) BEHAVIOR.clearance()
-            .blocked(this, new BodyPose(x, y, z, yaw, pitch, 0, 0));
+            .blocked(this, new BodyPose(x, y, z, yaw, pitch, 0, stroke));
     }
 
-    /** Where its rig puts its parts for a heading and pitch, posed as it is now; one part a box, head and jaw first. */
+    /**
+     * Where its parts can be for a heading, pitch and stroke, the shape's lift: all its swim or idle loop sweeps them
+     * through at that stroke, and its action's, and while it changes action the last one's, so its tail beat and its
+     * bite keep clear of blocks too. One part a box, head and jaw first.
+     */
     private static final class RigShape implements BodyShape<EntityColossoteus> {
 
         @Override
         public void parts(EntityColossoteus body, BodyPose pose, Parts out) {
             ColossoteusRig rig = ColossoteusRig.get();
             if (rig == null) return;
-            float oldPitch = body.rotationPitch, oldPrevPitch = body.prevRotationPitch;
+            boolean water = body.isInWater();
+            double[][] bounds = rig.sweptBounds(ColossoteusRig.clip(0, water), pose.pitch, pose.yaw, pose.lift);
+            int action = body.getActionAnimation(), previous = body.getPreviousAction();
+            if (action != 0)
+                union(bounds, rig.sweptBounds(ColossoteusRig.clip(action, water), pose.pitch, pose.yaw, pose.lift));
+            if (previous != 0 && previous != action && body.animationTime(0) - body.getActionStart() < 4)
+                union(bounds, rig.sweptBounds(ColossoteusRig.clip(previous, water), pose.pitch, pose.yaw, pose.lift));
+            // Across, the pose it holds now, so it fits by banks as slim as it is; up and down, all its beat sweeps.
+            float oldPitch = body.rotationPitch, oldPrevPitch = body.prevRotationPitch, oldStroke = body.stroke,
+                oldPrevStroke = body.prevStroke;
             body.rotationPitch = body.prevRotationPitch = pose.pitch;
-            double[][] bounds;
+            body.stroke = body.prevStroke = pose.lift;
+            double[][] posed;
             try {
-                bounds = rig.bounds(rig.pose(body, 1), pose.yaw);
+                posed = rig.bounds(rig.pose(body, 1), pose.yaw);
             } finally {
                 body.rotationPitch = oldPitch;
                 body.prevRotationPitch = oldPrevPitch;
+                body.stroke = oldStroke;
+                body.prevStroke = oldPrevStroke;
             }
-            for (double[] b : bounds) {
-                if (b == null || !Double.isFinite(b[0]) || !Double.isFinite(b[5])) out.none();
-                else out.add(b[0], b[1], b[2], b[3], b[4], b[5]);
+            for (int i = 0; i < bounds.length; i++) {
+                double[] b = bounds[i], now = posed[i];
+                if (b == null || now == null || !Double.isFinite(now[0]) || !Double.isFinite(now[5])) out.none();
+                else out.add(now[0], b[1], now[2], now[3], b[4], now[5]);
+            }
+        }
+
+        @Override
+        public float lift(EntityColossoteus body) {
+            return body.stroke;
+        }
+
+        /** It turns about its middle, half its length back, its head swinging out as its tail swings in. */
+        @Override
+        public double pivot(EntityColossoteus body) {
+            return PIVOT;
+        }
+
+        private static void union(double[][] into, double[][] more) {
+            for (int i = 0; i < into.length; i++) {
+                if (more[i] == null) continue;
+                if (into[i] == null) into[i] = more[i].clone();
+                else for (int k = 0; k < 6; k++)
+                    into[i][k] = k < 3 ? Math.min(into[i][k], more[i][k]) : Math.max(into[i][k], more[i][k]);
             }
         }
     }
@@ -460,6 +534,19 @@ public final class EntityColossoteus extends EntityMob
     @Override
     public void onLivingUpdate() {
         super.onLivingUpdate();
+        prevStroke = stroke;
+        if (worldObj.isRemote) stroke = dataWatcher.getWatchableObjectFloat(27);
+        else {
+            // The fullest stroke that keeps its beat clear: cut back quickly near the bed or the roof, regained slowly.
+            // Held up by its own beat, it beats shorter to get through.
+            float fits = Math.min(
+                room,
+                BEHAVIOR.clearance()
+                    .clearLift(this, 1, MIN_STROKE, 1, .1F));
+            room = 1;
+            stroke += MathHelper.clamp_float(fits - stroke, -.1F, .02F);
+            dataWatcher.updateObject(27, stroke);
+        }
         if (worldObj.isRemote) {
             rotationYaw = ColossoteusPresentation.followAngle(prevRotationYaw, dataWatcher.getWatchableObjectFloat(24));
             rotationPitch = ColossoteusPresentation
@@ -558,8 +645,16 @@ public final class EntityColossoteus extends EntityMob
             if (!noAI && motionY < 0) motionY = Math.max(motionY, Math.min(0, waterFloor - posY));
             // Its body is far bigger than the box it moves by. Behavioral keeps its parts from passing through walls
             // across; in water nothing holds it up, so it keeps them from passing through the floor and roof too.
-            if (motionY != 0 && BEHAVIOR.clearance()
-                .wayBlocked(this, 0, motionY, 0)) motionY = 0;
+            BodyClearance<EntityColossoteus> clearance = BEHAVIOR.clearance();
+            if (motionY != 0 && clearance.wayBlocked(this, 0, motionY, 0)) {
+                squeezeFor(
+                    clearance.pose(this)
+                        .moved(0, motionY, 0));
+                motionY = 0;
+            }
+            if ((motionX != 0 || motionZ != 0) && clearance.wayBlocked(this, motionX, 0, motionZ)) squeezeFor(
+                clearance.pose(this)
+                    .moved(motionX, 0, motionZ));
             moveEntity(motionX, motionY, motionZ);
             // A bank may cancel only one world axis. Do not retain the other axis as a sideways wall-slide.
             if (isCollidedHorizontally) motionX = motionZ = 0;

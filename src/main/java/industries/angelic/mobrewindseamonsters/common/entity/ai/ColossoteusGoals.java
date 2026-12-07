@@ -1,6 +1,8 @@
 package industries.angelic.mobrewindseamonsters.common.entity.ai;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
 
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
@@ -10,6 +12,8 @@ import net.minecraft.util.Vec3;
 
 import industries.angelic.behavioral.compat.modern.Flag;
 import industries.angelic.behavioral.compat.modern.ModernGoal;
+import industries.angelic.behavioral.entity.body.BodyClearance;
+import industries.angelic.behavioral.entity.body.BodyPose;
 import industries.angelic.behavioral.entity.nav.NavProfile;
 import industries.angelic.mobrewindseamonsters.common.entity.ColossoteusBoatCombat;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteus;
@@ -483,6 +487,8 @@ public final class ColossoteusGoals {
         private static final int WAIT_LIMIT = 400;
 
         private int pathFails, waited;
+        /** Whether its last standoff is one it can swim straight to and line up at. */
+        private boolean straight;
 
         public Hunt(String path, NavProfile nav) {
             super(path, nav);
@@ -540,6 +546,12 @@ public final class ColossoteusGoals {
                     if ((waited += 10) > WAIT_LIMIT) giveUp();
                     return;
                 }
+                if (straight) {
+                    navigation().stop();
+                    moveControl().setWantedPosition(standoff.xCoord, standoff.yCoord, standoff.zCoord, 1);
+                    pathFails = 0;
+                    return;
+                }
                 if (navigation().moveTo(standoff.xCoord, standoff.yCoord, standoff.zCoord, 1)) {
                     pathFails = 0;
                     return;
@@ -572,10 +584,12 @@ public final class ColossoteusGoals {
             mob.setSwimDepth(ColossoteusMotor.Depth.DEEP);
         }
 
-        /** The deepest water well within leaping range of shore prey that can see them, nearest first among equals. */
+        /**
+         * The deepest water well within leaping range of shore prey that can see them, nearest first among equals; of
+         * the best few, the first it can swim straight to and line up at, facing them, its long body clear all the way.
+         */
         private Vec3 standoff(EntityLivingBase target) {
-            Vec3 best = null;
-            double bestScore = -Double.MAX_VALUE;
+            List<double[]> spots = new ArrayList<>();
             int span = MathHelper.ceiling_float_int(mob.height);
             // Two blocks inside its leaping range, which a spot's rounding to the block can otherwise push it past.
             for (int r = 5; r <= (int) ColossoteusCombatRules.LUNGE_STANDOFF - 2; r++) for (int a = 0; a < 12; a++) {
@@ -604,14 +618,36 @@ public final class ColossoteusGoals {
                 double tl = Math.max(.001, Math.sqrt(tx * tx + tz * tz));
                 float yaw = (float) Math.toDegrees(Math.atan2(tz, tx)) - 90;
                 if (mob.partsInBlocksAt(bx + .5 + tx / tl, y, bz + .5 + tz / tl, yaw, 0) != 0) continue;
-                double score = (surface - (y + mob.height)) * 4 - Math.sqrt(mob.getDistanceSq(bx + .5, y, bz + .5));
-                if (score > bestScore) {
-                    bestScore = score;
-                    best = Vec3.createVectorHelper(bx + .5, y, bz + .5);
+                // A spot it would come to facing the prey wants no turn there, where its long body may have no room.
+                double ax = bx + .5 - mob.posX, az = bz + .5 - mob.posZ;
+                float arrival = (float) Math.toDegrees(Math.atan2(az, ax)) - 90;
+                double score = (surface - (y + mob.height)) * 4 - Math.sqrt(mob.getDistanceSq(bx + .5, y, bz + .5))
+                    - Math.abs(MathHelper.wrapAngleTo180_float(yaw - arrival)) / 5;
+                spots.add(new double[] { bx + .5, y, bz + .5, score, yaw });
+            }
+            if (spots.isEmpty()) return null;
+            spots.sort((p, q) -> Double.compare(q[3], p[3]));
+            BodyClearance<EntityColossoteus> clearance = EntityColossoteus.BEHAVIOR.clearance();
+            for (int i = 0; i < Math.min(REACH_CHECKS, spots.size()); i++) {
+                double[] spot = spots.get(i);
+                double dx = spot[0] - mob.posX, dy = spot[1] - mob.posY, dz = spot[2] - mob.posZ;
+                double across = Math.sqrt(dx * dx + dz * dz);
+                float pitch = ColossoteusCombatRules.bodyPitch(dy, across, false);
+                float heading = across < .001 ? mob.rotationYaw : (float) Math.toDegrees(Math.atan2(dz, dx)) - 90;
+                BodyPose arrived = new BodyPose(spot[0], spot[1], spot[2], heading, pitch, 0, mob.stroke(1));
+                if (clearance.straightClear(mob, spot[0], spot[1], spot[2], pitch, 2, 10)
+                    && clearance.turnClear(mob, arrived, (float) spot[4], 0, 10)) {
+                    straight = true;
+                    return Vec3.createVectorHelper(spot[0], spot[1], spot[2]);
                 }
             }
-            return best;
+            straight = false;
+            double[] best = spots.get(0);
+            return Vec3.createVectorHelper(best[0], best[1], best[2]);
         }
+
+        /** Standoffs it checks it can reach, the best first: each asks whether its whole body gets there. */
+        private static final int REACH_CHECKS = 4;
     }
 
     /**
@@ -621,7 +657,11 @@ public final class ColossoteusGoals {
      */
     public static final class Wander extends Goal {
 
+        /** Spots it checks a tick at most: each asks whether its whole body can get there. */
+        private static final int CHECKS = 4;
         private int wanderTicks;
+        /** The spot it swims straight to, or null while it follows a path or looks for a spot. */
+        private double[] spot;
 
         public Wander(String path, NavProfile nav) {
             super(path, nav);
@@ -636,21 +676,44 @@ public final class ColossoteusGoals {
         public void tick() {
             mob.setSwimDepth(ColossoteusMotor.Depth.DEEP);
             if (mob.getActionAnimation() == 0 && random().nextFloat() < .001F) mob.roar(random().nextBoolean());
+            if (spot != null) {
+                double dx = spot[0] - mob.posX, dy = spot[1] - mob.posY, dz = spot[2] - mob.posZ;
+                if (--wanderTicks > 0 && dx * dx + dy * dy + dz * dz > 9) {
+                    moveControl().setWantedPosition(spot[0], spot[1], spot[2], 1);
+                    return;
+                }
+                spot = null;
+                wanderTicks = 0;
+            }
             if (--wanderTicks > 0 && !(wanderTicks < 360 && navigation().isDone())) return;
-            wanderTicks = 400;
-            // Spots are cheap to check and paths dear: one search a tick at most, until one starts.
-            for (int attempt = 0; attempt < 10; attempt++) {
+            // A spot its whole body can turn to face and swim straight to, so its tail never drags it into a bank on
+            // the way; failing those, one its path search can reach, as before.
+            double[] fallback = null;
+            for (int attempt = 0; attempt < CHECKS; attempt++) {
                 double x = mob.posX + random().nextInt(49) - 24, z = mob.posZ + random().nextInt(49) - 24;
                 double y = mob.posY + random().nextInt(13) - 6;
                 if (!roomy(MathHelper.floor_double(x), MathHelper.floor_double(y), MathHelper.floor_double(z)))
                     continue;
-                if (!navigation().moveTo(x, y, z, 1)) wanderTicks = 1;
-                break;
+                double horizontal = Math.sqrt((x - mob.posX) * (x - mob.posX) + (z - mob.posZ) * (z - mob.posZ));
+                float pitch = ColossoteusCombatRules.bodyPitch(y - mob.posY, horizontal, false);
+                if (EntityColossoteus.BEHAVIOR.clearance()
+                    .straightClear(mob, x, y, z, pitch, 2, 10)) {
+                    spot = new double[] { x, y, z };
+                    wanderTicks = 400;
+                    moveControl().setWantedPosition(x, y, z, 1);
+                    return;
+                }
+                if (fallback == null) fallback = new double[] { x, y, z };
             }
+            if (fallback != null) {
+                wanderTicks = 400;
+                if (!navigation().moveTo(fallback[0], fallback[1], fallback[2], 1)) wanderTicks = 1;
+            } else wanderTicks = 1;
         }
 
         @Override
         public void stop() {
+            spot = null;
             hold();
         }
     }

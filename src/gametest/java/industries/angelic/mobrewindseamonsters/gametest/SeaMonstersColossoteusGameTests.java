@@ -72,16 +72,16 @@ public final class SeaMonstersColossoteusGameTests {
     }
 
     @GameTest(
-        timeout = 2700,
+        timeout = 3700,
         description = "a colossoteus gives up a villager out of its reach behind the shore, and bites one at the edge")
     public static void passesOverPreyOutOfReach(TestContext t) {
         tank(t);
         // The nearer villager stands on a pillar behind the tank, 11 blocks from the water, beyond any breach; the
-        // other at the ledge's edge.
+        // other at the ledge's edge, clear of the tank's corner, where its long body has no room to line up.
         t.fill(-28, 0, 0, -28, 21, 0, Blocks.stone);
         t.onEnd(() -> t.fill(-28, 0, 0, -28, 22, 0, Blocks.air));
         EntityVillager back = t.spawnAt(EntityVillager::new, -28, 22, 0, true);
-        EntityVillager edge = t.spawnAt(EntityVillager::new, -18, 22, 26, true);
+        EntityVillager edge = t.spawnAt(EntityVillager::new, -18, 22, 16, true);
         for (EntityVillager villager : new EntityVillager[] { back, edge })
             villager.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
                 .setBaseValue(0);
@@ -89,10 +89,11 @@ public final class SeaMonstersColossoteusGameTests {
         EntityColossoteus colossoteus = t.spawnAt(EntityColossoteus::new, -6, 6, 0, false);
         runs(t, colossoteus);
         t.sequence()
+            // Kept out of the ledge, its long body takes a while to line up for a breach.
             .waitUntil(
                 "the villager at the edge is bitten",
                 () -> edge.getHealth() < edge.getMaxHealth() || !edge.isEntityAlive(),
-                2600)
+                3600)
             .succeed();
     }
 
@@ -104,9 +105,8 @@ public final class SeaMonstersColossoteusGameTests {
         EntityVillager villager = t.spawnAt(EntityVillager::new, -20, 22, 0, true);
         villager.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
             .setBaseValue(0);
-        // Its root 3 blocks off the ledge's face, facing it, as in the review aquarium: its head reaches into the
-        // stone.
-        EntityColossoteus colossoteus = t.spawnAt(EntityColossoteus::new, -14.5, 16, 0, false);
+        // Its root a block off the ledge's face, facing it: its head reaches into the stone, however short its stroke.
+        EntityColossoteus colossoteus = t.spawnAt(EntityColossoteus::new, -16.5, 16, 0, false);
         colossoteus.rotationYaw = colossoteus.prevRotationYaw = 90;
         // Held still until it has taken the pose it swims in, which reaches further than the one it spawns in.
         noAI(colossoteus, true);

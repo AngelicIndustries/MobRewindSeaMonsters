@@ -1,7 +1,11 @@
 package industries.angelic.mobrewindseamonsters.common.entity;
 
 import java.io.Reader;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.util.ResourceLocation;
 
@@ -40,7 +44,10 @@ public final class ColossoteusRig {
         attempted = true;
         try (Reader geometry = ThirdPartyAssets.open("thalassophobia", "geo/colossoteus.geo.json");
             Reader animation = ThirdPartyAssets.open("thalassophobia", "animations/colossoteus.animation.json")) {
-            if (geometry != null && animation != null) cached = new ColossoteusRig(geometry, animation);
+            if (geometry != null && animation != null) {
+                cached = new ColossoteusRig(geometry, animation);
+                cached.warm();
+            }
         } catch (Exception failure) {
             MobRewindSeaMonsters.LOG.error("Cannot load the Colossoteus rig from the Thalassophobia jar", failure);
         }
@@ -59,13 +66,15 @@ public final class ColossoteusRig {
         double now = mob.animationTime(partial);
         double age = Math.max(0, now - mob.getActionStart());
         double loop = now + mob.getEntityId() * 17D;
-        ModelPose pose = sample(mob.getActionAnimation(), age, loop, mob.isInWater());
+        float stroke = mob.stroke(partial);
+        ModelPose pose = sample(mob.getActionAnimation(), age, loop, mob.isInWater(), stroke);
         if (age < 4) {
             ModelPose previous = sample(
                 mob.getPreviousAction(),
                 Math.max(0, now - mob.getPreviousActionStart()),
                 loop,
-                mob.isInWater());
+                mob.isInWater(),
+                stroke);
             float f = (float) age / 4;
             for (String name : pose.bones()
                 .keySet()) {
@@ -102,10 +111,24 @@ public final class ColossoteusRig {
         return a + (b - a) * f;
     }
 
-    public ModelPose sample(int action, double age, double loop, boolean water) {
-        String clip = action == EntityColossoteus.ROAR ? "roar"
+    /** The clip an action plays: its roar, bite or sonar, or with none its swim or, out of water, idle loop. */
+    public static String clip(int action, boolean water) {
+        return action == EntityColossoteus.ROAR ? "roar"
             : action == EntityColossoteus.BITE ? "attack"
                 : action == EntityColossoteus.SONAR ? "attack2" : water ? "swim" : "idle";
+    }
+
+    /** A clip's pose at its own full beat. */
+    public ModelPose sample(int action, double age, double loop, boolean water) {
+        return sample(action, age, loop, water, 1);
+    }
+
+    /**
+     * A clip's pose, its stroke scaled: 1 is the clip's own beat, less a shallower one, as it swims where its tail beat
+     * would hit the bed or the roof. Its jaw keeps its whole gape.
+     */
+    public ModelPose sample(int action, double age, double loop, boolean water, float stroke) {
+        String clip = clip(action, water);
         Animation animation = animations.getAnimation("animation.colossoteus." + clip);
         ModelPose pose = ModelPose.create(model);
         if (animation != null) {
@@ -114,7 +137,28 @@ public final class ColossoteusRig {
             double time = action == 0 ? (loop / 20) % length : Math.min(age / 20, length);
             pose.apply(AnimationProcessor.evaluate(animation, time, MolangContext.EMPTY), false);
         }
+        damp(pose, stroke);
         return pose;
+    }
+
+    /** Scales the clip's movement of every bone but the jaw toward its rest pose. */
+    private static void damp(ModelPose pose, float stroke) {
+        if (stroke >= 1) return;
+        for (String name : pose.bones()
+            .keySet()) {
+            if (name.equals("jaw")) continue;
+            BoneSnapshot bone = pose.get(name)
+                .get();
+            bone.setRotation(bone.getRotX() * stroke, bone.getRotY() * stroke, bone.getRotZ() * stroke);
+            bone.setTranslation(
+                bone.getTranslateX() * stroke,
+                bone.getTranslateY() * stroke,
+                bone.getTranslateZ() * stroke);
+            bone.setScale(
+                1 + (bone.getScaleX() - 1) * stroke,
+                1 + (bone.getScaleY() - 1) * stroke,
+                1 + (bone.getScaleZ() - 1) * stroke);
+        }
     }
 
     /** Tight per-bone world-oriented AABBs, including the original cube and hierarchy transforms. */
@@ -142,5 +186,135 @@ public final class ColossoteusRig {
             box[5] = Math.max(box[5], wz);
         }, 1, 1, 1, 1);
         return bounds;
+    }
+
+    /**
+     * Per part, the box everything a clip sweeps through fills at a pitch, heading and stroke: its swim's whole tail
+     * beat, its bite's whole gape. Null for a part with no cube. The sweep is measured once per clip, two degrees of
+     * pitch and tenth of stroke, as the outline of the part's points seen from above and their height, so any heading
+     * costs only turning the outline; the pitches it mostly swims at are measured in the background as the rig loads.
+     */
+    public double[][] sweptBounds(String clip, float pitch, float yaw, float stroke) {
+        // Its pitch between two measured ones, both taken; its stroke rounded up to a measured one, never smaller.
+        int below = (int) Math.floor(pitch / PITCH_STEP) * PITCH_STEP, above = below + PITCH_STEP;
+        int steps = Math.max(1, Math.min(STROKE_STEPS, (int) Math.ceil(stroke * STROKE_STEPS - 1e-4)));
+        Sweep[] sweeps = below == pitch ? new Sweep[] { sweep(clip, below, steps) }
+            : new Sweep[] { sweep(clip, below, steps), sweep(clip, above, steps) };
+        double sin = Math.sin(Math.toRadians(yaw)), cos = Math.cos(Math.toRadians(yaw));
+        double[][] bounds = new double[PARTS.length][];
+        for (Sweep sweep : sweeps) for (int i = 0; i < PARTS.length; i++) {
+            double[] outline = sweep.outline[i];
+            if (outline.length == 0) continue;
+            double[] b = bounds[i];
+            if (b == null) {
+                b = bounds[i] = new double[] { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY,
+                    Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY,
+                    Double.NEGATIVE_INFINITY };
+            }
+            for (int k = 0; k < outline.length; k += 2) {
+                double x = outline[k], z = outline[k + 1], wx = -cos * x + sin * z, wz = -sin * x - cos * z;
+                b[0] = Math.min(b[0], wx);
+                b[3] = Math.max(b[3], wx);
+                b[2] = Math.min(b[2], wz);
+                b[5] = Math.max(b[5], wz);
+            }
+            b[1] = Math.min(b[1], sweep.low[i]);
+            b[4] = Math.max(b[4], sweep.high[i]);
+        }
+        return bounds;
+    }
+
+    /** Seconds between the poses a sweep is measured at. */
+    private static final double SWEEP_STEP = .1;
+    private final Map<String, Sweep> sweeps = new ConcurrentHashMap<>();
+
+    private static final class Sweep {
+
+        /** Per part: the x, z corners of the outline of its points seen from above, in turn. */
+        final double[][] outline = new double[PARTS.length][];
+        final double[] low = new double[PARTS.length], high = new double[PARTS.length];
+    }
+
+    private Sweep sweep(String clip, int pitch, int steps) {
+        return sweeps.computeIfAbsent(
+            clip + '@' + pitch + '@' + steps,
+            key -> measureSweep(clip, pitch, (float) steps / STROKE_STEPS));
+    }
+
+    private static final int PITCH_STEP = 2, STROKE_STEPS = 10, WARM_PITCH = 30;
+
+    /** Measures the sweeps of every clip and stroke at the pitches it mostly swims at, off the game's threads. */
+    private void warm() {
+        Thread thread = new Thread(() -> {
+            for (int pitch = -WARM_PITCH; pitch <= WARM_PITCH; pitch += PITCH_STEP)
+                for (String clip : new String[] { "swim", "idle", "roar", "attack", "attack2" })
+                    for (int steps = STROKE_STEPS; steps >= 1; steps--) sweep(clip, pitch, steps);
+        }, "Colossoteus sweeps");
+        thread.setDaemon(true);
+        thread.setPriority(Thread.MIN_PRIORITY);
+        thread.start();
+    }
+
+    private Sweep measureSweep(String clip, int pitch, float stroke) {
+        Animation animation = animations.getAnimation("animation.colossoteus." + clip);
+        double length = animation == null ? 0 : Math.max(.001, animation.length());
+        int poses = animation == null ? 1 : (int) Math.ceil(length / SWEEP_STEP) + 1;
+        List<List<double[]>> points = new ArrayList<>();
+        Sweep sweep = new Sweep();
+        for (int i = 0; i < PARTS.length; i++) {
+            points.add(new ArrayList<>());
+            sweep.low[i] = Double.POSITIVE_INFINITY;
+            sweep.high[i] = Double.NEGATIVE_INFINITY;
+        }
+        int[] current = { -1 };
+        for (int n = 0; n < poses; n++) {
+            ModelPose pose = ModelPose.create(model);
+            if (animation != null) pose.apply(
+                AnimationProcessor.evaluate(animation, poses == 1 ? 0 : length * n / (poses - 1), MolangContext.EMPTY),
+                false);
+            damp(pose, stroke);
+            applyPitch(pose, pitch);
+            GeoModelRenderer.render(model, pose, bone -> {
+                current[0] = Arrays.asList(PARTS)
+                    .indexOf(bone.name());
+                return current[0] >= 0;
+            }, (x, y, z, u, v, nx, ny, nz, r, g, b, a) -> {
+                int i = current[0];
+                points.get(i)
+                    .add(new double[] { x, z });
+                sweep.low[i] = Math.min(sweep.low[i], y + .01);
+                sweep.high[i] = Math.max(sweep.high[i], y + .01);
+            }, 1, 1, 1, 1);
+        }
+        for (int i = 0; i < PARTS.length; i++) sweep.outline[i] = hull(points.get(i));
+        return sweep;
+    }
+
+    /** The corners of the convex outline of points in a plane, by Andrew's monotone chain, as x, z in turn. */
+    private static double[] hull(List<double[]> points) {
+        if (points.isEmpty()) return new double[0];
+        points.sort((p, q) -> p[0] != q[0] ? Double.compare(p[0], q[0]) : Double.compare(p[1], q[1]));
+        double[][] chain = new double[points.size() * 2][];
+        int k = 0;
+        for (double[] p : points) {
+            while (k >= 2 && cross(chain[k - 2], chain[k - 1], p) <= 0) k--;
+            chain[k++] = p;
+        }
+        for (int i = points.size() - 2, lower = k + 1; i >= 0; i--) {
+            double[] p = points.get(i);
+            while (k >= lower && cross(chain[k - 2], chain[k - 1], p) <= 0) k--;
+            chain[k++] = p;
+        }
+        int corners = Math.max(1, k - 1);
+        double[] outline = new double[corners * 2];
+        for (int i = 0; i < corners; i++) {
+            outline[2 * i] = chain[i][0];
+            outline[2 * i + 1] = chain[i][1];
+        }
+        return outline;
+    }
+
+    private static double cross(double[] o, double[] a, double[] b) {
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
     }
 }

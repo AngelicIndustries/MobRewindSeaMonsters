@@ -66,7 +66,8 @@ public final class ColossoteusMotor implements Motor {
         // clear. Boxed in where it can turn neither way onto its course, it backs off a second to make room. Its tail
         // swaying into a wall is left be: that is its swim, not where it goes.
         if (mob.swimDepth() != Depth.BREACH) {
-            if ((mob.partsInBlocks(mob.rotationYaw) & FRONT) != 0) asternTicks = Math.max(asternTicks, 10);
+            if ((mob.partsInBlocks(mob.rotationYaw) & FRONT) != 0 || mob.noseBlocked())
+                asternTicks = Math.max(asternTicks, 10);
             if (asternTicks > 0) {
                 asternTicks--;
                 if (!mob.wayBlocked(-1)) {
@@ -155,7 +156,8 @@ public final class ColossoteusMotor implements Motor {
         if (next == mob.rotationPitch) return;
         BodyClearance<EntityColossoteus> clearance = EntityColossoteus.BEHAVIOR.clearance();
         BodyPose pose = clearance.pose(mob);
-        if (clearance.fits(mob, pose.withPitch(next), clearance.measure(mob, pose))) mob.rotationPitch = next;
+        if (clearance.fits(mob, clearance.turned(mob, pose, mob.rotationYaw, next), clearance.measure(mob, pose)))
+            mob.rotationPitch = next;
     }
 
     /**
@@ -171,16 +173,18 @@ public final class ColossoteusMotor implements Motor {
             BodyClearance<EntityColossoteus> clearance = EntityColossoteus.BEHAVIOR.clearance();
             BodyPose pose = clearance.pose(mob);
             BodyClearance.Fit now = clearance.measure(mob, pose);
-            if (!clearance.fits(mob, pose.withYaw(next), now)) {
+            if (!clearance.fits(mob, clearance.turned(mob, pose, next, mob.rotationPitch), now)) {
                 float half = longWay != 0 ? mob.rotationYaw + longWay * speed / 2
                     : approachAngle(mob.rotationYaw, yaw, speed / 2);
-                if (clearance.fits(mob, pose.withYaw(half), now)) next = half;
+                if (clearance.fits(mob, clearance.turned(mob, pose, half, mob.rotationPitch), now)) next = half;
                 else {
                     // The short way swings its tail into a wall: it goes round the other way, and keeps to it until
                     // on course, as its tail swinging clear would otherwise send it back the short way.
                     float other = mob.rotationYaw - Math.signum(delta) * speed;
-                    if (longWay != 0 || delta == 0 || !clearance.fits(mob, pose.withYaw(other), now)) {
+                    if (longWay != 0 || delta == 0
+                        || !clearance.fits(mob, clearance.turned(mob, pose, other, mob.rotationPitch), now)) {
                         longWay = 0;
+                        mob.squeezeFor(clearance.turned(mob, pose, next, mob.rotationPitch));
                         return false;
                     }
                     longWay = delta > 0 ? -1 : 1;
