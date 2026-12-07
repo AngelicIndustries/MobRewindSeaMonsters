@@ -6,6 +6,9 @@ import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.WorldSettings;
 
+import com.geckolib.animation.state.BoneSnapshot;
+import com.geckolib.animation.state.ModelPose;
+
 import industries.angelic.behavioral.entity.body.Tail;
 import industries.angelic.behavioral.gametest.GameTest;
 import industries.angelic.behavioral.gametest.TestContext;
@@ -168,6 +171,52 @@ public final class SeaMonstersColossoteusGameTests {
                     Math.hypot(straight[3][0] - tail.x(3), straight[3][2] - tail.z(3)) > 3,
                     "its tail lies straight behind it");
             })
+            .succeed();
+    }
+
+    @GameTest(
+        timeout = 20,
+        description = "a colossoteus beating shallower keeps its size and height: only its beat is damped")
+    public static void keepsItsSizeAsItsStrokeDamps(TestContext t) {
+        ColossoteusRig rig = ColossoteusRig.get();
+        t.check(rig != null, "no rig");
+        for (boolean water : new boolean[] { true, false }) for (double loop : new double[] { 0, 13, 29, 41 }) {
+            ModelPose full = rig.sample(0, 0, loop, water, 1), damped = rig.sample(0, 0, loop, water, .2F);
+            BoneSnapshot a = full.get("all")
+                .get(),
+                b = damped.get("all")
+                    .get();
+            t.check(
+                Math.abs(a.getScaleY() - b.getScaleY()) < 1e-3
+                    && Math.abs(a.getTranslateY() - b.getTranslateY()) < 1e-3,
+                "its model is scaled " + b.getScaleY()
+                    + " and raised "
+                    + b.getTranslateY()
+                    + " at a fifth of its stroke, "
+                    + a.getScaleY()
+                    + " and "
+                    + a.getTranslateY()
+                    + " at its full one");
+            double[][] fullBounds = rig.bounds(full, 0), dampedBounds = rig.bounds(damped, 0);
+            // Its head and body barely beat: the same size, and as high.
+            for (int part : new int[] { 0, 2 }) for (int k = 0; k < 3; k++) {
+                double size = fullBounds[part][k + 3] - fullBounds[part][k],
+                    now = dampedBounds[part][k + 3] - dampedBounds[part][k];
+                t.check(
+                    Math.abs(now - size) < .15 * size,
+                    ColossoteusRig.PARTS[part] + " is "
+                        + now
+                        + " across axis "
+                        + k
+                        + " beating shallower, "
+                        + size
+                        + " at full");
+            }
+            t.check(
+                Math.abs(dampedBounds[2][1] - fullBounds[2][1]) < 1,
+                "its body's underside moved from " + fullBounds[2][1] + " to " + dampedBounds[2][1]);
+        }
+        t.sequence()
             .succeed();
     }
 

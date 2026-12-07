@@ -3,6 +3,7 @@ package industries.angelic.mobrewindseamonsters.common.entity;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -36,6 +37,8 @@ public final class ColossoteusRig {
     private static ColossoteusRig cached;
     private final BakedGeoModel model;
     private final BakedAnimations animations;
+    /** Per clip, each bone's mean over it: what a shallower stroke keeps, its beat damped about it. */
+    private final Map<String, Map<String, float[]>> rests = new ConcurrentHashMap<>();
 
     public ColossoteusRig(Reader geometry, Reader animation) {
         GeckoLibGsonLoader loader = new GeckoLibGsonLoader();
@@ -236,29 +239,61 @@ public final class ColossoteusRig {
             // Baked clips use seconds; entity clocks use ticks. Passing ticks aliases the tail at 20x speed.
             double time = action == 0 ? (loop / 20) % length : Math.min(age / 20, length);
             pose.apply(AnimationProcessor.evaluate(animation, time, MolangContext.EMPTY), false);
+            damp(pose, stroke, rest(clip, animation));
         }
-        damp(pose, stroke);
         return pose;
     }
 
-    /** Scales the clip's movement of every bone but the jaw toward its rest pose. */
-    private static void damp(ModelPose pose, float stroke) {
+    /**
+     * Scales the clip's movement of every bone but the jaw about the bone's rest, its mean over the clip, so what the
+     * clip holds still stays: the whole model's threefold size and its height.
+     */
+    private static void damp(ModelPose pose, float stroke, Map<String, float[]> rest) {
         if (stroke >= 1) return;
         for (String name : pose.bones()
             .keySet()) {
-            if (name.equals("jaw")) continue;
+            float[] r = rest.get(name);
+            if (name.equals("jaw") || r == null) continue;
             BoneSnapshot bone = pose.get(name)
                 .get();
-            bone.setRotation(bone.getRotX() * stroke, bone.getRotY() * stroke, bone.getRotZ() * stroke);
+            bone.setRotation(
+                r[0] + (bone.getRotX() - r[0]) * stroke,
+                r[1] + (bone.getRotY() - r[1]) * stroke,
+                r[2] + (bone.getRotZ() - r[2]) * stroke);
             bone.setTranslation(
-                bone.getTranslateX() * stroke,
-                bone.getTranslateY() * stroke,
-                bone.getTranslateZ() * stroke);
+                r[3] + (bone.getTranslateX() - r[3]) * stroke,
+                r[4] + (bone.getTranslateY() - r[4]) * stroke,
+                r[5] + (bone.getTranslateZ() - r[5]) * stroke);
             bone.setScale(
-                1 + (bone.getScaleX() - 1) * stroke,
-                1 + (bone.getScaleY() - 1) * stroke,
-                1 + (bone.getScaleZ() - 1) * stroke);
+                r[6] + (bone.getScaleX() - r[6]) * stroke,
+                r[7] + (bone.getScaleY() - r[7]) * stroke,
+                r[8] + (bone.getScaleZ() - r[8]) * stroke);
         }
+    }
+
+    /** Each bone's rotation, translation and scale averaged over the clip, sampled 32 times along it. */
+    private Map<String, float[]> rest(String clip, Animation animation) {
+        return rests.computeIfAbsent(clip, c -> {
+            Map<String, float[]> mean = new HashMap<>();
+            int samples = 32;
+            for (int i = 0; i < samples; i++) {
+                ModelPose pose = ModelPose.create(model);
+                pose.apply(
+                    AnimationProcessor
+                        .evaluate(animation, Math.max(.001, animation.length()) * i / samples, MolangContext.EMPTY),
+                    false);
+                for (String name : pose.bones()
+                    .keySet()) {
+                    BoneSnapshot b = pose.get(name)
+                        .get();
+                    float[] m = mean.computeIfAbsent(name, n -> new float[9]);
+                    float[] v = { b.getRotX(), b.getRotY(), b.getRotZ(), b.getTranslateX(), b.getTranslateY(),
+                        b.getTranslateZ(), b.getScaleX(), b.getScaleY(), b.getScaleZ() };
+                    for (int k = 0; k < 9; k++) m[k] += v[k] / samples;
+                }
+            }
+            return mean;
+        });
     }
 
     /** Tight per-bone world-oriented AABBs, including the original cube and hierarchy transforms. */
@@ -369,10 +404,13 @@ public final class ColossoteusRig {
         int[] current = { -1 };
         for (int n = 0; n < poses; n++) {
             ModelPose pose = ModelPose.create(model);
-            if (animation != null) pose.apply(
-                AnimationProcessor.evaluate(animation, poses == 1 ? 0 : length * n / (poses - 1), MolangContext.EMPTY),
-                false);
-            damp(pose, stroke);
+            if (animation != null) {
+                pose.apply(
+                    AnimationProcessor
+                        .evaluate(animation, poses == 1 ? 0 : length * n / (poses - 1), MolangContext.EMPTY),
+                    false);
+                damp(pose, stroke, rest(clip, animation));
+            }
             applyPitch(pose, pitch);
             GeoModelRenderer.render(model, pose, bone -> {
                 current[0] = Arrays.asList(PARTS)
