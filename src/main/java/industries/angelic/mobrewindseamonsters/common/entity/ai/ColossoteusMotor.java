@@ -35,6 +35,8 @@ public final class ColossoteusMotor implements Motor {
     private int longWay;
     /** Ticks it goes on backing up to make room, boxed in where it can turn neither way onto its course. */
     private int asternTicks;
+    /** The way back from the turn it was held up making, -1 or 1, to where it can back up; 0 none. */
+    private int unwind;
     private double lastX, lastY, lastZ;
 
     public ColossoteusMotor(EntityColossoteus mob) {
@@ -66,13 +68,14 @@ public final class ColossoteusMotor implements Motor {
         // clear. Boxed in where it can turn neither way onto its course, it backs off a second to make room. Its tail
         // swaying into a wall is left be: that is its swim, not where it goes.
         if (mob.swimDepth() != Depth.BREACH) {
-            if ((mob.partsInBlocks(mob.rotationYaw) & FRONT) != 0 || mob.noseBlocked())
+            if ((mob.partsInBlocks(mob.rotationYaw) & FRONT) != 0 || mob.noseBlocked()) {
+                if (asternTicks == 0) unwind = 0;
                 asternTicks = Math.max(asternTicks, 10);
+            }
             if (asternTicks > 0) {
                 asternTicks--;
-                if (!mob.wayBlocked(-1)) {
+                if (backOff(base)) {
                     stuckTicks = 0;
-                    astern(base);
                     return;
                 }
                 asternTicks = 0;
@@ -109,12 +112,14 @@ public final class ColossoteusMotor implements Motor {
         boolean breach = mob.swimDepth() == Depth.BREACH;
         boolean turned = turn(desiredYaw);
         // Boxed in so it can turn neither way onto its course: it backs off, as above, then tries again; where it can't
-        // back up, it swims on ahead.
-        if (!turned && !breach && !mob.wayBlocked(-1)) {
-            stuckTicks = 0;
+        // back up even turned back, it swims on ahead.
+        if (!turned && !breach) {
             asternTicks = 20;
-            astern(base);
-            return;
+            if (backOff(base)) {
+                stuckTicks = 0;
+                return;
+            }
+            asternTicks = 0;
         }
         float alignment = turnThrust(MathHelper.wrapAngleTo180_float(desiredYaw - mob.rotationYaw));
         // A breach erupts at full power whatever its heading: the leap must not wait to be on course.
@@ -183,6 +188,7 @@ public final class ColossoteusMotor implements Motor {
                     float other = mob.rotationYaw - Math.signum(delta) * speed;
                     if (longWay != 0 || delta == 0
                         || !clearance.fits(mob, clearance.turned(mob, pose, other, mob.rotationPitch), now)) {
+                        unwind = (int) -Math.signum(MathHelper.wrapAngleTo180_float(next - mob.rotationYaw));
                         longWay = 0;
                         mob.squeezeFor(clearance.turned(mob, pose, next, mob.rotationPitch));
                         return false;
@@ -194,6 +200,30 @@ public final class ColossoteusMotor implements Motor {
         }
         mob.rotationYaw = next;
         mob.renderYawOffset = mob.rotationYawHead = mob.rotationYaw;
+        return true;
+    }
+
+    /**
+     * Backs up; where it can't as it lies, as when its beat would sweep into the wall beside it, it first turns back
+     * the
+     * way it came, a step a tick, to where it can.
+     */
+    private boolean backOff(float base) {
+        if (!mob.wayBlocked(-1)) {
+            astern(base);
+            return true;
+        }
+        if (unwind == 0) return false;
+        float next = mob.rotationYaw + unwind * ColossoteusCombatRules.YAW_SPEED;
+        BodyClearance<EntityColossoteus> clearance = EntityColossoteus.BEHAVIOR.clearance();
+        BodyPose pose = clearance.pose(mob);
+        if (!clearance.fits(mob, clearance.turned(mob, pose, next, mob.rotationPitch), clearance.measure(mob, pose)))
+            return false;
+        mob.rotationYaw = next;
+        mob.renderYawOffset = mob.rotationYawHead = mob.rotationYaw;
+        pitch(0, 2);
+        mob.swimThrust = 0;
+        submerge();
         return true;
     }
 
