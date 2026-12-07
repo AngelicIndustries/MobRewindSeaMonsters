@@ -46,7 +46,7 @@ public final class ColossoteusMotor implements Motor {
         rest();
         if (mob.isNoAI()) return;
         double surface = surface(mob, mob.posX, mob.posZ);
-        mob.waterCeiling = ceiling(surface);
+        mob.waterCeiling = ceiling(mob, surface);
         mob.waterFloor = floor();
         double moved = Math.abs(mob.posX - lastX) + Math.abs(mob.posY - lastY) + Math.abs(mob.posZ - lastZ);
         lastX = mob.posX;
@@ -223,7 +223,7 @@ public final class ColossoteusMotor implements Motor {
     }
 
     /** Keeps the whole visible body under water, coming up only to engage or breach. */
-    private double ceiling(double surface) {
+    private static double ceiling(EntityColossoteus mob, double surface) {
         if (!Double.isFinite(surface)) return Double.POSITIVE_INFINITY;
         if (mob.swimDepth() == Depth.BREACH) return surface - ColossoteusCombatRules.BREACH_DEPTH;
         if (mob.swimDepth() == Depth.ENGAGE) return surface - 8;
@@ -231,6 +231,25 @@ public final class ColossoteusMotor implements Motor {
         for (EntityColossoteusPart part : mob.getBodyParts())
             if (part.canBeCollidedWith()) top = Math.max(top, part.boundingBox.maxY - mob.posY);
         return surface - Math.max(11.5, top + ColossoteusCombatRules.SUBMERGE_MARGIN);
+    }
+
+    /**
+     * The height it holds at a point it heads for: no higher than its depth lets it swim there, and clear of the bed.
+     * A path to anywhere higher is one it never finishes, as it is never sent above its ceiling.
+     */
+    public static double heldY(EntityColossoteus mob, double x, double y, double z) {
+        double surface = surface(mob, x, z);
+        if (!Double.isFinite(surface)) return y;
+        double held = Math.min(y, ceiling(mob, surface));
+        int bx = MathHelper.floor_double(x), bz = MathHelper.floor_double(z), by = (int) surface - 1;
+        int lowest = Math.max(1, MathHelper.floor_double(held) - 1);
+        while (by > lowest && !mob.worldObj.getBlock(bx, by, bz)
+            .getMaterial()
+            .blocksMovement()) by--;
+        if (mob.worldObj.getBlock(bx, by, bz)
+            .getMaterial()
+            .blocksMovement()) held = Math.max(held, by + 1 + .1);
+        return held;
     }
 
     /** It is never sent into the seabed; collisions still stop it there. */

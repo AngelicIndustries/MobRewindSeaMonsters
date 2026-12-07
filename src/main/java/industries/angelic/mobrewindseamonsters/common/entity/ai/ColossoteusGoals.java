@@ -46,6 +46,11 @@ public final class ColossoteusGoals {
             moveControl().stop();
         }
 
+        /** Paths to a point, at the height it would hold there, so it can finish the path. */
+        boolean pathTo(double x, double y, double z) {
+            return navigation().moveTo(x, ColossoteusMotor.heldY(mob, x, y, z), z, 1);
+        }
+
         static double horizontalTo(EntityColossoteus mob, Entity target) {
             double dx = target.posX - mob.posX, dz = target.posZ - mob.posZ;
             return Math.sqrt(dx * dx + dz * dz);
@@ -71,11 +76,10 @@ public final class ColossoteusGoals {
         boolean swimToward(double x, double y, double z) {
             double surface = ColossoteusMotor.surface(mob, x, z);
             if (Double.isFinite(surface)) y = Math.min(y, surface - mob.height - .5);
-            if (navigation().moveTo(x, y, z, 1)) return true;
+            if (pathTo(x, y, z)) return true;
             double dx = x - mob.posX, dy = y - mob.posY, dz = z - mob.posZ;
             double scale = Math.min(1, 24 / Math.max(1, Math.sqrt(dx * dx + dy * dy + dz * dz)));
-            return scale < 1
-                && navigation().moveTo(mob.posX + dx * scale, mob.posY + dy * scale, mob.posZ + dz * scale, 1);
+            return scale < 1 && pathTo(mob.posX + dx * scale, mob.posY + dy * scale, mob.posZ + dz * scale);
         }
 
         /** Water that fits its body at a point, with open water 8 blocks out all round, room for its long body. */
@@ -130,7 +134,7 @@ public final class ColossoteusGoals {
                 return;
             }
             // Its own spot on a shelf may be no place a path starts from: it heads straight for deep water then.
-            if (!navigation().moveTo(deep.xCoord, deep.yCoord, deep.zCoord, 1))
+            if (!pathTo(deep.xCoord, deep.yCoord, deep.zCoord))
                 moveControl().setWantedPosition(deep.xCoord, deep.yCoord, deep.zCoord, 1);
         }
 
@@ -242,7 +246,7 @@ public final class ColossoteusGoals {
                     double y = mob.posY - down;
                     if (!clearWater(MathHelper.floor_double(x), MathHelper.floor_double(y), MathHelper.floor_double(z)))
                         continue;
-                    if (!navigation().moveTo(x, y, z, 1)) pathTicks = 1;
+                    if (!pathTo(x, y, z)) pathTicks = 1;
                     return;
                 }
             }
@@ -489,6 +493,8 @@ public final class ColossoteusGoals {
         private int pathFails, waited;
         /** Whether its last standoff is one it can swim straight to and line up at. */
         private boolean straight;
+        /** How far off its standoff it was at its last look, blocks. */
+        private double lastOff = Double.MAX_VALUE;
 
         public Hunt(String path, NavProfile nav) {
             super(path, nav);
@@ -502,6 +508,7 @@ public final class ColossoteusGoals {
         @Override
         public void start() {
             pathTicks = pathFails = waited = 0;
+            lastOff = Double.MAX_VALUE;
         }
 
         @Override
@@ -546,14 +553,21 @@ public final class ColossoteusGoals {
                     if ((waited += 10) > WAIT_LIMIT) giveUp();
                     return;
                 }
+                // Getting no nearer, straight or by a path it sticks on, it counts the time as waiting, so a spot it
+                // can't reach is given up too.
+                double off = Math.sqrt(dx * dx + dz * dz);
+                boolean nearer = off <= lastOff - .5;
+                lastOff = off;
                 if (straight) {
                     navigation().stop();
                     moveControl().setWantedPosition(standoff.xCoord, standoff.yCoord, standoff.zCoord, 1);
                     pathFails = 0;
+                    if (!nearer && (waited += 10) > WAIT_LIMIT) giveUp();
                     return;
                 }
-                if (navigation().moveTo(standoff.xCoord, standoff.yCoord, standoff.zCoord, 1)) {
+                if (pathTo(standoff.xCoord, standoff.yCoord, standoff.zCoord)) {
                     pathFails = 0;
+                    if (!nearer && (waited += 10) > WAIT_LIMIT) giveUp();
                     return;
                 }
             }
@@ -707,7 +721,7 @@ public final class ColossoteusGoals {
             }
             if (fallback != null) {
                 wanderTicks = 400;
-                if (!navigation().moveTo(fallback[0], fallback[1], fallback[2], 1)) wanderTicks = 1;
+                if (!pathTo(fallback[0], fallback[1], fallback[2])) wanderTicks = 1;
             } else wanderTicks = 1;
         }
 

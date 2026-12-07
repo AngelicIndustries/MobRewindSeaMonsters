@@ -74,12 +74,12 @@ public final class SeaMonstersColossoteusGameTests {
     }
 
     @GameTest(
-        timeout = 3700,
+        timeout = 2700,
         description = "a colossoteus gives up a villager out of its reach behind the shore, and bites one at the edge")
     public static void passesOverPreyOutOfReach(TestContext t) {
         tank(t);
         // The nearer villager stands on a pillar behind the tank, 11 blocks from the water, beyond any breach; the
-        // other at the ledge's edge, clear of the tank's corner, where its long body has no room to line up.
+        // other at the ledge's edge, clear of the tank's corner, where its body has little room to line up.
         t.fill(-28, 0, 0, -28, 21, 0, Blocks.stone);
         t.onEnd(() -> t.fill(-28, 0, 0, -28, 22, 0, Blocks.air));
         EntityVillager back = t.spawnAt(EntityVillager::new, -28, 22, 0, true);
@@ -91,11 +91,10 @@ public final class SeaMonstersColossoteusGameTests {
         EntityColossoteus colossoteus = t.spawnAt(EntityColossoteus::new, -6, 6, 0, false);
         runs(t, colossoteus);
         t.sequence()
-            // Kept out of the ledge, its long body takes a while to line up for a breach.
             .waitUntil(
                 "the villager at the edge is bitten",
                 () -> edge.getHealth() < edge.getMaxHealth() || !edge.isEntityAlive(),
-                3600)
+                2600)
             .succeed();
     }
 
