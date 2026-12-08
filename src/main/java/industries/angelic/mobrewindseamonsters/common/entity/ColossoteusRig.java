@@ -79,40 +79,56 @@ public final class ColossoteusRig {
         double now = mob.animationTime(partial);
         double age = Math.max(0, now - mob.getActionStart());
         double loop = now + mob.getEntityId() * 17D;
-        float stroke = mob.stroke(partial);
-        ModelPose pose = sample(mob.getActionAnimation(), age, loop, mob.isInWater(), stroke);
-        if (age < 4) {
-            ModelPose previous = sample(
+        float stroke = mob.stroke(partial), beat = mob.beat(partial);
+        ModelPose pose = clipPose(mob.getActionAnimation(), age, loop, mob.isInWater(), stroke, beat);
+        if (age < 4) blend(
+            pose,
+            clipPose(
                 mob.getPreviousAction(),
                 Math.max(0, now - mob.getPreviousActionStart()),
                 loop,
                 mob.isInWater(),
-                stroke);
-            float f = (float) age / 4;
-            for (String name : pose.bones()
-                .keySet()) {
-                BoneSnapshot to = pose.get(name)
-                    .get(),
-                    from = previous.get(name)
-                        .get();
-                to.setRotation(
-                    mix(from.getRotX(), to.getRotX(), f),
-                    mix(from.getRotY(), to.getRotY(), f),
-                    mix(from.getRotZ(), to.getRotZ(), f));
-                to.setTranslation(
-                    mix(from.getTranslateX(), to.getTranslateX(), f),
-                    mix(from.getTranslateY(), to.getTranslateY(), f),
-                    mix(from.getTranslateZ(), to.getTranslateZ(), f));
-                to.setScale(
-                    mix(from.getScaleX(), to.getScaleX(), f),
-                    mix(from.getScaleY(), to.getScaleY(), f),
-                    mix(from.getScaleZ(), to.getScaleZ(), f));
-            }
-        }
+                stroke,
+                beat),
+            (float) age / 4);
         float pitch = mob.prevRotationPitch + (mob.rotationPitch - mob.prevRotationPitch) * partial;
         applyPitch(pose, pitch);
         if (bent) fitTail(pose, mob, partial);
         return pose;
+    }
+
+    /**
+     * A clip's pose, as far as its stroke; its swim blended in from its still idle pose as far as it shows its beat, so
+     * holding still it lies as its model does rather than curled as its swim's beat averages out.
+     */
+    private ModelPose clipPose(int action, double age, double loop, boolean water, float stroke, float beat) {
+        ModelPose pose = sample(action, age, loop, water, stroke);
+        if (action == 0 && water && beat < 1) blend(pose, sample(0, age, loop, false, 1), beat);
+        return pose;
+    }
+
+    /** Each bone of {@code to} as far from {@code from} toward itself as {@code f}: 0 is {@code from}, 1 itself. */
+    private static void blend(ModelPose to, ModelPose from, float f) {
+        for (String name : to.bones()
+            .keySet()) {
+            BoneSnapshot a = from.get(name)
+                .orElse(null),
+                b = to.get(name)
+                    .get();
+            if (a == null) continue;
+            b.setRotation(
+                mix(a.getRotX(), b.getRotX(), f),
+                mix(a.getRotY(), b.getRotY(), f),
+                mix(a.getRotZ(), b.getRotZ(), f));
+            b.setTranslation(
+                mix(a.getTranslateX(), b.getTranslateX(), f),
+                mix(a.getTranslateY(), b.getTranslateY(), f),
+                mix(a.getTranslateZ(), b.getTranslateZ(), f));
+            b.setScale(
+                mix(a.getScaleX(), b.getScaleX(), f),
+                mix(a.getScaleY(), b.getScaleY(), f),
+                mix(a.getScaleZ(), b.getScaleZ(), f));
+        }
     }
 
     /** The tail bones, front to back, and the bone each hangs from. */
@@ -194,14 +210,6 @@ public final class ColossoteusRig {
                 mob.posZ - sin * p.x - cos * p.z };
         }
         return out;
-    }
-
-    /** Where its tail starts, its first tail bone's joint, in the world: the root its tail's joints follow. */
-    public double[] tailRoot(EntityColossoteus mob) {
-        Vector3f joint = pivot(GeoModelRenderer.captureTransforms(model, pose(mob, 1, false)), TAIL[0]);
-        double yaw = Math.toRadians(mob.rotationYaw), sin = Math.sin(yaw), cos = Math.cos(yaw);
-        return new double[] { mob.posX - cos * joint.x + sin * joint.z, mob.posY + joint.y + .01,
-            mob.posZ - sin * joint.x - cos * joint.z };
     }
 
     public static void applyPitch(ModelPose pose, float pitch) {

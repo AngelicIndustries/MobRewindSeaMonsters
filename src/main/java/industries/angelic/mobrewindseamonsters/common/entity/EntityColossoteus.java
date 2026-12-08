@@ -156,11 +156,17 @@ public final class EntityColossoteus extends EntityMob
     private static final double PIVOT = 2.7;
     /**
      * Its tail's three bones trail its body through the water, steering round blocks, rather than swing round with it:
-     * from where its model's tail starts, as long and thick as its bones, each bending at most 35 degrees. Its
-     * renderer fits the bones to these joints.
+     * from where its model's tail starts, as long and thick as its bones, each bending at most 35 degrees, and easing
+     * back toward its model's own shape and beat. Its renderer fits the bones to these joints.
      */
-    private final Tail tail = new Tail(8.8, 4.7, new double[] { 5.58, 5.56, 6.59 }, new double[] { 2.4, 1.9, .8 }, 35);
+    private final Tail tail = new Tail(8.8, 4.7, new double[] { 5.58, 5.56, 6.59 }, new double[] { 2.4, 1.9, .8 }, 35)
+        .straightens(.15);
     private float stroke = 1, prevStroke = 1;
+    /**
+     * How much of its swim it shows, blended in from its still pose: all of it swimming, a tenth holding still, as it
+     * needn't beat then.
+     */
+    private float beat = 1, prevBeat = 1;
     /** The fullest stroke that lets it make the move or turn it was held up making this tick. */
     private float room = 1;
     public final ColossoteusTrace diagnostics = new ColossoteusTrace(this);
@@ -282,6 +288,11 @@ public final class EntityColossoteus extends EntityMob
         return !clearance.fits(this, now.moved(-Math.sin(yaw), 0, Math.cos(yaw)), clearance.measure(this, now));
     }
 
+    /** How much of its swim's beat it shows, interpolated between ticks; see {@link #beat}. */
+    public float beat(float partial) {
+        return prevBeat + (beat - prevBeat) * partial;
+    }
+
     /** How full its stroke is, 1 its own beat, interpolated between ticks; see {@link ColossoteusRig#sample}. */
     public float stroke(float partial) {
         return prevStroke + (stroke - prevStroke) * partial;
@@ -346,12 +357,10 @@ public final class EntityColossoteus extends EntityMob
     @Override
     public void onUpdate() {
         super.onUpdate();
+        // Its tail from where its model has it now: easing toward its model's own shape and beat, trailing its path.
         ColossoteusRig rig = ColossoteusRig.get();
         if (rig == null) tail.update(this);
-        else {
-            double[] root = rig.tailRoot(this);
-            tail.update(this, root[0], root[1], root[2]);
-        }
+        else tail.update(this, rig.drawnTail(this, rig.pose(this, 1, false)));
         if (!worldObj.isRemote) {
             dataWatcher.updateObject(24, rotationYaw);
             dataWatcher.updateObject(25, rotationPitch);
@@ -450,6 +459,9 @@ public final class EntityColossoteus extends EntityMob
                 oldPrevStroke = body.prevStroke;
             body.rotationPitch = body.prevRotationPitch = pose.pitch;
             body.stroke = body.prevStroke = pose.lift;
+            // Its space is all its full beat sweeps, whether or not it shows it now.
+            float oldBeat = body.beat, oldPrevBeat = body.prevBeat;
+            body.beat = body.prevBeat = 1;
             double[][] posed;
             try {
                 posed = rig.bounds(rig.pose(body, 1, false), pose.yaw);
@@ -458,6 +470,8 @@ public final class EntityColossoteus extends EntityMob
                 body.prevRotationPitch = oldPrevPitch;
                 body.stroke = oldStroke;
                 body.prevStroke = oldPrevStroke;
+                body.beat = oldBeat;
+                body.prevBeat = oldPrevBeat;
             }
             // Head, jaw and body as posed; its tail where its path put it, up and down all its beat sweeps; its fins.
             for (int i = 0; i < 3; i++) front(out, bounds[i], posed[i]);
@@ -565,6 +579,12 @@ public final class EntityColossoteus extends EntityMob
     public void onLivingUpdate() {
         super.onLivingUpdate();
         prevStroke = stroke;
+        prevBeat = beat;
+        // Its full beat from three twentieths of a block a tick, or turning; it eases in quicker than it settles.
+        double dx = posX - prevPosX, dy = posY - prevPosY, dz = posZ - prevPosZ;
+        double moving = Math.sqrt(dx * dx + dy * dy + dz * dz)
+            + Math.abs(MathHelper.wrapAngleTo180_float(rotationYaw - prevRotationYaw)) * .02;
+        beat += MathHelper.clamp_float((float) MathHelper.clamp_double(moving / .15, .1, 1) - beat, -.02F, .05F);
         if (worldObj.isRemote) stroke = dataWatcher.getWatchableObjectFloat(27);
         else {
             // The fullest stroke that keeps its beat clear: cut back quickly near the bed or the roof, regained slowly.
