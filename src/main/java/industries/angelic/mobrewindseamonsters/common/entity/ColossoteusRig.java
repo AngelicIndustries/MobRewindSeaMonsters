@@ -131,6 +131,30 @@ public final class ColossoteusRig {
         }
     }
 
+    /** The front of its gape, between its upper teeth on its head and its lower teeth on its jaw, in their geometry. */
+    private static final Vector3f UPPER_TEETH = new Vector3f(0, 23.5F / 16, 13F / 16),
+        LOWER_TEETH = new Vector3f(0, 26.5F / 16, 13F / 16);
+
+    /**
+     * The front of its gape in the world, and the way its head faces, posed so: where it bites, its jaw open or shut.
+     */
+    public double[] mouth(EntityColossoteus mob, ModelPose pose) {
+        GeoRenderTransforms transforms = GeoModelRenderer.captureTransforms(model, pose);
+        org.joml.Matrix4f head = transforms.getBone("head")
+            .get()
+            .geometryMatrix();
+        Vector3f upper = head.transformPosition(new Vector3f(UPPER_TEETH)), lower = transforms.getBone("jaw")
+            .get()
+            .geometryMatrix()
+            .transformPosition(new Vector3f(LOWER_TEETH));
+        Vector3f facing = head.transformDirection(new Vector3f(0, 0, -1))
+            .normalize();
+        double yaw = Math.toRadians(mob.rotationYaw), sin = Math.sin(yaw), cos = Math.cos(yaw);
+        double x = (upper.x + lower.x) / 2, y = (upper.y + lower.y) / 2, z = (upper.z + lower.z) / 2;
+        return new double[] { mob.posX - cos * x + sin * z, mob.posY + y + .01, mob.posZ - sin * x - cos * z,
+            -cos * facing.x + sin * facing.z, facing.y, -sin * facing.x - cos * facing.z };
+    }
+
     /** The tail bones, front to back, and the bone each hangs from. */
     private static final String[] TAIL = { "bone", "bone2", "bone3" }, TAIL_PARENT = { "body", "bone", "bone2" };
     /** The far end of bone3, the tip of its tail, in its own geometry, blocks. */

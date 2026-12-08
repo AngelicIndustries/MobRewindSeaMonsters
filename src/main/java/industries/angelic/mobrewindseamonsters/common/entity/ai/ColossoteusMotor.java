@@ -99,6 +99,7 @@ public final class ColossoteusMotor implements Motor {
             float pitch = Math.max(-70, Math.min(25, move.pitchFrom(mob.posX, mob.posY, mob.posZ)));
             pitch(submergedPitch(pitch, surface - mob.posY), 2);
             submerge();
+            keepDepth(base);
             return;
         }
 
@@ -141,8 +142,9 @@ public final class ColossoteusMotor implements Motor {
         }
 
         if (breach) {
-            // Rears up steeply out of the water for the lunge, fast enough to reach the angle mid-leap.
-            mob.rotationPitch = approachAngle(mob.rotationPitch, -55, 6);
+            // Lunging, it keeps low, nose a little up toward its prey as its goal aims it.
+            Float aim = mob.aimPitch();
+            mob.rotationPitch = approachAngle(mob.rotationPitch, aim != null ? aim : -8, 6);
         } else {
             Float aim = mob.aimPitch();
             float pitch = aim != null ? aim : ColossoteusCombatRules.bodyPitch(dy, horizontal, false);
@@ -244,6 +246,19 @@ public final class ColossoteusMotor implements Motor {
         mob.setMoveForward(0);
         mob.setAIMoveSpeed(0);
         mob.moveStrafing = 0;
+    }
+
+    /**
+     * Held facing something, it keeps to its depth, as deep as its ceiling, rather than settling ever deeper: neutral
+     * as
+     * it swims, it sinks a little each tick it doesn't.
+     */
+    private void keepDepth(float base) {
+        double below = mob.waterCeiling - .5 - mob.posY;
+        if (!Double.isFinite(below) || below <= .5) return;
+        mob.setAIMoveSpeed(base);
+        mob.swimVertical = (float) Math.min(base, below);
+        mob.swimThrust = Math.max(mob.swimThrust, .15F);
     }
 
     /** Sinks gently back under its ceiling. */

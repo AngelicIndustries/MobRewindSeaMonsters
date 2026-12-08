@@ -49,10 +49,11 @@ public final class SeaMonstersColossoteusGameTests {
 
     @GameTest(
         timeout = 1700,
-        description = "a colossoteus breaches at a villager on a ledge, bites it, and gets its head out of the ledge")
-    public static void breachesAtAVillagerOnALedge(TestContext t) {
+        description = "a colossoteus lunges at a villager at a ledge's edge, bites it, and gets its head out of the ledge")
+    public static void lungesAtAVillagerAtALedgesEdge(TestContext t) {
         tank(t);
-        EntityVillager villager = t.spawnAt(EntityVillager::new, -20, 22, 0, true);
+        // Half a block from the ledge's face, where its jaws reach over the edge.
+        EntityVillager villager = t.spawnAt(EntityVillager::new, -18, 22, 0, true);
         villager.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
             .setBaseValue(0);
         // It takes prey within its 40-block follow range only. From 34 blocks off, held from wandering until it has
@@ -73,6 +74,25 @@ public final class SeaMonstersColossoteusGameTests {
                 "its head is out of the ledge",
                 () -> (colossoteus.partsInBlocks(colossoteus.rotationYaw) & FRONT) == 0,
                 200)
+            .succeed();
+    }
+
+    @GameTest(
+        timeout = 900,
+        description = "a colossoteus never lunges at a villager two and a half blocks back from a ledge's edge, past its jaws")
+    public static void leavesAVillagerBackFromTheEdgeAlone(TestContext t) {
+        tank(t);
+        EntityVillager villager = t.spawnAt(EntityVillager::new, -20, 22, 0, true);
+        villager.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
+            .setBaseValue(0);
+        EntityColossoteus colossoteus = t.spawnAt(EntityColossoteus::new, 10, 6, 0, false);
+        t.turnOff(colossoteus, "wander");
+        runs(t, colossoteus);
+        t.always("it never lunges", () -> !colossoteus.isLunging());
+        t.always("the villager is unhurt", () -> villager.getHealth() >= villager.getMaxHealth());
+        t.sequence()
+            .waitUntil("it takes the villager", () -> colossoteus.getAttackTarget() == villager, 200)
+            .waitTicks(600)
             .succeed();
     }
 
@@ -139,7 +159,7 @@ public final class SeaMonstersColossoteusGameTests {
         description = "a colossoteus parked with its head in the ledge, as after a breach, backs out and bites the villager on it")
     public static void backsOffTheLedgeAndBites(TestContext t) {
         tank(t);
-        EntityVillager villager = t.spawnAt(EntityVillager::new, -20, 22, 0, true);
+        EntityVillager villager = t.spawnAt(EntityVillager::new, -18, 22, 0, true);
         villager.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
             .setBaseValue(0);
         // Its root a block off the ledge's face, facing it: its head reaches into the stone, however short its stroke.
@@ -250,6 +270,34 @@ public final class SeaMonstersColossoteusGameTests {
                 "its body's underside moved from " + fullBounds[2][1] + " to " + dampedBounds[2][1]);
         }
         t.sequence()
+            .succeed();
+    }
+
+    @GameTest(
+        timeout = 40,
+        description = "a colossoteus bites only what is before its gape, not what its chin or the side of its head touches")
+    public static void bitesOnlyWithItsJaws(TestContext t) {
+        t.fill(-31, 0, -31, 31, 25, 31, Blocks.water);
+        t.onEnd(() -> t.fill(-31, 0, -31, 31, 26, 31, Blocks.air));
+        t.player("Watcher", 0, -40)
+            .gameMode(WorldSettings.GameType.CREATIVE);
+        EntityColossoteus colossoteus = t.spawnAt(EntityColossoteus::new, 0, 10, 0, false);
+        noAI(colossoteus, true);
+        // Facing south, along +z.
+        colossoteus.rotationYaw = colossoteus.prevRotationYaw = 0;
+        EntityVillager villager = t.spawnAt(EntityVillager::new, 0, 0, 25, true);
+        t.sequence()
+            .waitTicks(5)
+            .then(() -> {
+                double x = colossoteus.mouthX(), y = colossoteus.mouthY(), z = colossoteus.mouthZ();
+                t.check(z - colossoteus.posZ > 2, "its gape is " + (z - colossoteus.posZ) + " blocks ahead of it");
+                villager.setPosition(x, y - villager.height / 2, z + .8);
+                t.check(colossoteus.jawsOn(villager), "a villager just before its gape isn't in its jaws");
+                villager.setPosition(x, y - 4.5, z - 1);
+                t.check(!colossoteus.jawsOn(villager), "a villager under its chin is in its jaws");
+                villager.setPosition(x + 4, y - villager.height / 2, z - 2);
+                t.check(!colossoteus.jawsOn(villager), "a villager by the side of its head is in its jaws");
+            })
             .succeed();
     }
 

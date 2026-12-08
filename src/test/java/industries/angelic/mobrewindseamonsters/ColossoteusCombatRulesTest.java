@@ -18,16 +18,6 @@ public class ColossoteusCombatRulesTest {
     }
 
     @Test
-    public void biteHasRealReachAndOnlyThreatensTheForwardArc() {
-        assertTrue(ColossoteusCombatRules.inBiteArc(5, 2, 0, -90));
-        assertFalse(ColossoteusCombatRules.inBiteArc(-5, 2, 0, -90));
-        assertFalse(ColossoteusCombatRules.inBiteArc(0, 2, 5, -90));
-        assertFalse(ColossoteusCombatRules.inBiteArc(5, 5, 0, -90));
-        assertFalse(ColossoteusCombatRules.inBiteArc(7, 0, 0, -90));
-        assertTrue(ColossoteusCombatRules.inBiteArc(5, 2, 0, 270));
-    }
-
-    @Test
     public void threeHitsInsideEightSecondsTriggerAndResetRangedPressure() {
         ColossoteusCombatRules.RangedPressure p = new ColossoteusCombatRules.RangedPressure();
         assertFalse(p.record(100));

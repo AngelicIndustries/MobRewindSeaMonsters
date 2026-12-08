@@ -14,6 +14,7 @@ import net.minecraft.entity.passive.EntityWaterMob;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.Vec3;
@@ -22,6 +23,7 @@ import net.minecraft.world.World;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.state.ModelPose;
 import com.geckolib.util.GeckoLibUtil;
 
 import cpw.mods.fml.common.registry.IEntityAdditionalSpawnData;
@@ -167,6 +169,8 @@ public final class EntityColossoteus extends EntityMob
      * needn't beat then.
      */
     private float beat = 1, prevBeat = 1;
+    /** The front of its gape and the way its head faces, in the world, as its model had them after its last move. */
+    private double[] mouth;
     /** The fullest stroke that lets it make the move or turn it was held up making this tick. */
     private float room = 1;
     public final ColossoteusTrace diagnostics = new ColossoteusTrace(this);
@@ -358,9 +362,15 @@ public final class EntityColossoteus extends EntityMob
     public void onUpdate() {
         super.onUpdate();
         // Its tail from where its model has it now: easing toward its model's own shape and beat, trailing its path.
+        // Its
+        // gape, where it bites, from the same pose.
         ColossoteusRig rig = ColossoteusRig.get();
         if (rig == null) tail.update(this);
-        else tail.update(this, rig.drawnTail(this, rig.pose(this, 1, false)));
+        else {
+            ModelPose pose = rig.pose(this, 1, false);
+            tail.update(this, rig.drawnTail(this, pose));
+            mouth = rig.mouth(this, pose);
+        }
         if (!worldObj.isRemote) {
             dataWatcher.updateObject(24, rotationYaw);
             dataWatcher.updateObject(25, rotationPitch);
@@ -446,7 +456,8 @@ public final class EntityColossoteus extends EntityMob
         @Override
         public void parts(EntityColossoteus body, BodyPose pose, Parts out) {
             ColossoteusRig rig = ColossoteusRig.get();
-            if (rig == null) return;
+            // Lunging, it rides up the bank, its chin and belly on it, as an orca does a beach.
+            if (rig == null || body.isLunging()) return;
             boolean water = body.isInWater();
             double[][] bounds = rig.sweptBounds(ColossoteusRig.clip(0, water), pose.pitch, pose.yaw, pose.lift);
             int action = body.getActionAnimation(), previous = body.getPreviousAction();
@@ -644,17 +655,37 @@ public final class EntityColossoteus extends EntityMob
             false) == null;
     }
 
+    /**
+     * The front of its gape, where it bites, as its model has it after its last move; three blocks ahead without one.
+     */
     public double mouthX() {
-        return posX - Math.sin(Math.toRadians(rotationYaw)) * 3;
+        return mouth != null ? mouth[0] : posX - Math.sin(Math.toRadians(rotationYaw)) * 3;
     }
 
     public double mouthY() {
-        if (isLunging() && bodyParts[1].canBeCollidedWith()) return bodyParts[1].boundingBox.maxY - .75;
-        return posY + 4;
+        return mouth != null ? mouth[1] : posY + 4;
     }
 
     public double mouthZ() {
-        return posZ + Math.cos(Math.toRadians(rotationYaw)) * 3;
+        return mouth != null ? mouth[2] : posZ + Math.cos(Math.toRadians(rotationYaw)) * 3;
+    }
+
+    /**
+     * Whether its jaws are on prey: the front of its gape within {@link ColossoteusCombatRules#JAW_REACH} of them, and
+     * they before its face rather than under its chin or by its side.
+     */
+    public boolean jawsOn(Entity target) {
+        double r = ColossoteusCombatRules.JAW_REACH, mx = mouthX(), my = mouthY(), mz = mouthZ();
+        AxisAlignedBB box = target.boundingBox;
+        if (mx < box.minX - r || mx > box.maxX + r
+            || my < box.minY - r
+            || my > box.maxY + r
+            || mz < box.minZ - r
+            || mz > box.maxZ + r) return false;
+        if (mouth == null) return true;
+        double cx = (box.minX + box.maxX) / 2 - mx, cy = (box.minY + box.maxY) / 2 - my,
+            cz = (box.minZ + box.maxZ) / 2 - mz;
+        return cx * mouth[3] + cy * mouth[4] + cz * mouth[5] >= -.5;
     }
 
     public double mouthDistanceSq(EntityLivingBase target) {
@@ -673,6 +704,8 @@ public final class EntityColossoteus extends EntityMob
             updateGait();
             return;
         }
+        // Lunging, it never climbs out onto the bank, whose edge it stops at; swimming, it noses over a block.
+        stepHeight = isLunging() ? 0 : 1;
         if (isInWater() || isLunging()) {
             // 1.7 zeros sub-.005 residual motion before travel. Restore neutral buoyancy instead of adding
             // .005 anew every idle tick (which would turn that legacy cutoff into a permanent upward drift).
@@ -714,7 +747,14 @@ public final class EntityColossoteus extends EntityMob
             motionX *= .8;
             motionZ *= .8;
             motionY = motionY * .8 - (noAI ? 0 : .005);
-        } else super.moveEntityWithHeading(noAI ? 0 : strafe, noAI ? 0 : forward);
+        } else {
+            // Stranded, a fish this big only flops back toward the water, slowly, whatever its swim asks: its swim's
+            // drive on land would slide it off at a run.
+            float speed = getAIMoveSpeed();
+            setAIMoveSpeed(Math.min(speed, .08F));
+            super.moveEntityWithHeading(noAI ? 0 : strafe, noAI ? 0 : forward);
+            setAIMoveSpeed(speed);
+        }
         updateGait();
     }
 

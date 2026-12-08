@@ -17,18 +17,19 @@ public final class ColossoteusCombatRules {
     /** Depth control. The whole visible body stays under water except a deliberate shore breach. */
     public static final double SUBMERGE_MARGIN = .5;
     /**
-     * How far the ROOT stays BELOW the surface during a shore lunge. The root never leaves the water; the
-     * steep nose-up breach swings the head/jaws up and out while the trailing tail dips down and stays
-     * submerged. Keep this positive so the whole body doesn't clear the surface and scythe the shore.
+     * How far the ROOT stays BELOW the surface during a shore lunge at most. The root never leaves the water; its low
+     * body surges up the bank, its jaws at the prey's height. Keep this positive so the whole body doesn't clear the
+     * surface and scythe the shore.
      */
     public static final double BREACH_DEPTH = 1;
 
     /**
-     * Melee / shore reach. LUNGE_STANDOFF is how far off prey on the shore its root may be to breach at them; MAX_SURGE
-     * how far the breach carries its root toward them at most, up a shelving bank its head kept it off, to bring its
-     * jaws in reach.
+     * Shore lunges. LUNGE_REACH is how far off prey on the shore its gape may be to lunge at them; MAX_SURGE how far
+     * the
+     * lunge carries its root toward them at most, up a shelving bank its head kept it off; JAW_REACH how near its gape
+     * has to come to them, blocks, for its jaws to close on them.
      */
-    public static final double SHORE_REACH = 6.5, LUNGE_STANDOFF = 14, MAX_SURGE = 7;
+    public static final double LUNGE_REACH = 14, MAX_SURGE = 12, JAW_REACH = 1.5;
     public static final int WINDUP = 8, LUNGE = 20, SHORE_COOLDOWN = 100;
 
     /** Sonar. A forward-only pulse; only fires while the target sits inside a tight facing cone. */
@@ -49,18 +50,6 @@ public final class ColossoteusCombatRules {
         float limit = shore ? 8 : 25;
         float desired = (float) -Math.toDegrees(Math.atan2(vertical, Math.max(.001, horizontal)));
         return Math.max(-limit, Math.min(limit, desired));
-    }
-
-    /**
-     * Whether prey this far off its jaws, to the prey's middle, is in front of them and in reach: as far above them as
-     * the reach, as its jaws crest a bank and come down on what stands at the edge, but no more than 4 blocks below.
-     */
-    public static boolean inBiteArc(double dx, double dy, double dz, float yaw) {
-        double horizontal = Math.sqrt(dx * dx + dz * dz);
-        if (dy > 4 || dx * dx + dy * dy + dz * dz > SHORE_REACH * SHORE_REACH) return false;
-        if (horizontal < .1) return true;
-        double radians = Math.toRadians(yaw);
-        return (-Math.sin(radians) * dx + Math.cos(radians) * dz) / horizontal >= .7;
     }
 
     /** A narrow forward cone, including vertical aim: never launch sideways/backwards while still turning. */
