@@ -155,6 +155,18 @@ public final class ColossoteusRig {
             -cos * facing.x + sin * facing.z, facing.y, -sin * facing.x - cos * facing.z };
     }
 
+    /** Its gape and the way its head faces, as {@link #mouth}, were it pitched so with its swim as it is now. */
+    public double[] mouthAt(EntityColossoteus mob, float pitch) {
+        float old = mob.rotationPitch, oldPrev = mob.prevRotationPitch;
+        mob.rotationPitch = mob.prevRotationPitch = pitch;
+        try {
+            return mouth(mob, pose(mob, 1, false));
+        } finally {
+            mob.rotationPitch = old;
+            mob.prevRotationPitch = oldPrev;
+        }
+    }
+
     /** The tail bones, front to back, and the bone each hangs from. */
     private static final String[] TAIL = { "bone", "bone2", "bone3" }, TAIL_PARENT = { "body", "bone", "bone2" };
     /** The far end of bone3, the tip of its tail, in its own geometry, blocks. */

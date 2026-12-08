@@ -30,7 +30,9 @@ import cpw.mods.fml.common.registry.IEntityAdditionalSpawnData;
 import industries.angelic.behavioral.compat.alexsmobs.goal.EntityAINearestTarget3D;
 import industries.angelic.behavioral.compat.modern.ModernGoals;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
+import industries.angelic.behavioral.core.nav.Footprint;
 import industries.angelic.behavioral.core.nav.Free;
+import industries.angelic.behavioral.core.nav.Level;
 import industries.angelic.behavioral.core.node.Nodes;
 import industries.angelic.behavioral.entity.Behavior;
 import industries.angelic.behavioral.entity.body.BodyClearance;
@@ -56,11 +58,18 @@ public final class EntityColossoteus extends EntityMob
     public static final int ROAR = 1, BITE = 2, SONAR = 3;
 
     /**
-     * It swims through water its whole body fits in. Paths across open water are short searches; a smaller budget
-     * keeps one it can't finish from costing a tick, as each step of its body checks a hundred and forty blocks.
+     * It swims through water its whole body fits in, holding its depth unless the bed or the way makes it change, on
+     * turns no tighter than it makes them at a cruise, 1.5 degrees a tick, backing up where it has to and keeping to
+     * the middle of channels. Its head and body, and its fins out to either side, are checked against banks as it
+     * plans; its tail follows its path.
      */
-    private static final NavProfile NAV = NavProfile.of(Free.swimmer())
-        .withBudget(400, 400);
+    private static final NavProfile NAV = NavProfile.of(Level.of(Free.swimmer()))
+        .withBudget(600, 300)
+        .turning(8, true)
+        .rigid(
+            Footprint.of(3.4, 11.9, 3.2)
+                .and(-3.4, 11, 8.7))
+        .roomy(6, 0, 1);
 
     public static final Behavior<EntityColossoteus> BEHAVIOR = Behavior.builder(
         Nodes.parallel(

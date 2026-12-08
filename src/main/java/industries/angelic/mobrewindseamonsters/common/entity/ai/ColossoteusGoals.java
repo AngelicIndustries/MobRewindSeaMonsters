@@ -13,9 +13,9 @@ import net.minecraft.util.Vec3;
 import industries.angelic.behavioral.compat.modern.Flag;
 import industries.angelic.behavioral.compat.modern.ModernGoal;
 import industries.angelic.behavioral.entity.body.BodyClearance;
-import industries.angelic.behavioral.entity.body.BodyPose;
 import industries.angelic.behavioral.entity.nav.NavProfile;
 import industries.angelic.mobrewindseamonsters.common.entity.ColossoteusBoatCombat;
+import industries.angelic.mobrewindseamonsters.common.entity.ColossoteusRig;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteusSonar;
 
@@ -49,6 +49,11 @@ public final class ColossoteusGoals {
         /** Paths to a point, at the height it would hold there, so it can finish the path. */
         boolean pathTo(double x, double y, double z) {
             return navigation().moveTo(x, ColossoteusMotor.heldY(mob, x, y, z), z, 1);
+        }
+
+        /** Paths to a point as {@link #pathTo(double, double, double)}, arriving facing a way. */
+        boolean pathTo(double x, double y, double z, float yaw) {
+            return navigation().moveTo(x, ColossoteusMotor.heldY(mob, x, y, z), z, 1, yaw);
         }
 
         static double horizontalTo(EntityColossoteus mob, Entity target) {
@@ -264,10 +269,54 @@ public final class ColossoteusGoals {
     }
 
     /**
-     * Its lunge at prey on the shore or in the shallows, as an orca takes a seal off a beach: lurking within reach of
-     * them and facing them, it waits a second to three, then surges up the bank mouth first, its body low and its jaws
-     * at their height, bites if its jaws close on them, and slides back to where it started. It lunges at most every
-     * five to ten seconds.
+     * Where a lunge from a spot, at prey on the shore, would take its root: as deep as puts its gape, pitched nose up,
+     * level with them, and on toward them until its gape is on them, as far as its box gets through the water before
+     * the bank stops it, which it never climbs. Null if its jaws wouldn't reach them from there: only where deep water
+     * comes up to them, and it comes at them square enough to the bank.
+     */
+    static Vec3 lungeStrike(EntityColossoteus mob, double fromX, double fromZ, EntityLivingBase target) {
+        double surface = ColossoteusMotor.surface(mob, fromX, fromZ);
+        double dx = target.posX - fromX, dz = target.posZ - fromZ;
+        double length = Math.max(.001, Math.sqrt(dx * dx + dz * dz));
+        // Its gape pitched nose up to lunge: how far up from its root and ahead of it.
+        ColossoteusRig rig = ColossoteusRig.get();
+        double[] at = rig == null ? null : rig.mouthAt(mob, ColossoteusCombatRules.LUNGE_PITCH);
+        double gape = at == null ? 6.8 : at[1] - mob.posY, ahead = at == null ? 2.4
+            : Math.sqrt((at[0] - mob.posX) * (at[0] - mob.posX) + (at[2] - mob.posZ) * (at[2] - mob.posZ));
+        // Its root as deep as puts its gape level with their middle: its head and jaws out, its body under.
+        double top = Double.isFinite(surface) ? surface - ColossoteusCombatRules.BREACH_DEPTH : mob.posY + 4;
+        double y = Math.min(top, target.posY + target.height / 2 - gape);
+        double want = Math.min(ColossoteusCombatRules.MAX_SURGE, Math.max(.5, length - ahead)), got = -1;
+        // A block at a time, and the last bit.
+        for (double d = 0;; d = Math.min(want, d + 1)) {
+            if (!mob.worldObj
+                .func_147461_a(
+                    mob.boundingBox.getOffsetBoundingBox(
+                        fromX - mob.posX + dx / length * d,
+                        y - mob.posY,
+                        fromZ - mob.posZ + dz / length * d))
+                .isEmpty()) break;
+            got = d;
+            if (d >= want) break;
+        }
+        if (got < 0) return null;
+        // Its gape from there, as far ahead of its root and up from it as now; its jaws on them as jawsOn has it,
+        // give or take the block its head dips as it lunges.
+        double r = ColossoteusCombatRules.JAW_REACH, gx = fromX + dx / length * (got + ahead), gy = y + gape,
+            gz = fromZ + dz / length * (got + ahead);
+        if (gx < target.boundingBox.minX - r || gx > target.boundingBox.maxX + r
+            || gy < target.boundingBox.minY - r - 1
+            || gy > target.boundingBox.maxY + r + 1
+            || gz < target.boundingBox.minZ - r
+            || gz > target.boundingBox.maxZ + r) return null;
+        return Vec3.createVectorHelper(fromX + dx / length * got, y, fromZ + dz / length * got);
+    }
+
+    /**
+     * Its lunge at prey on the shore or in the shallows, where deep water comes up to them: lurking within reach of
+     * them and facing them, it waits a second to three, then surges at them nose up, its head and jaws out of the water
+     * at their height and its body under, bites if its jaws close on them, and slides back to where it started. It
+     * lunges at most every five to ten seconds.
      */
     public static final class Leap extends Goal {
 
@@ -315,40 +364,8 @@ public final class ColossoteusGoals {
                 && strike(target, surface) != null;
         }
 
-        /**
-         * Where a lunge at them takes its root: up to just under the surface and on toward them until its gape is on
-         * them, as far as its box gets through the water before the bank stops it, which it never climbs. Null if its
-         * jaws wouldn't reach them from there.
-         */
         private Vec3 strike(EntityLivingBase target, double surface) {
-            double dx = target.posX - mob.posX, dz = target.posZ - mob.posZ;
-            double length = Math.max(.001, Math.sqrt(dx * dx + dz * dz));
-            double gape = mob.mouthY() - mob.posY, ahead = Math.sqrt(
-                (mob.mouthX() - mob.posX) * (mob.mouthX() - mob.posX)
-                    + (mob.mouthZ() - mob.posZ) * (mob.mouthZ() - mob.posZ));
-            // As high as it comes, just under the surface, where its box clears the most of the bank and its gape rises
-            // out of the water to them.
-            double y = Double.isFinite(surface) ? surface - ColossoteusCombatRules.BREACH_DEPTH : mob.posY + 4;
-            double want = Math.min(ColossoteusCombatRules.MAX_SURGE, Math.max(.5, length - ahead)), got = -1;
-            // A block at a time, and the last bit.
-            for (double d = 0;; d = Math.min(want, d + 1)) {
-                if (!mob.worldObj
-                    .func_147461_a(mob.boundingBox.getOffsetBoundingBox(dx / length * d, y - mob.posY, dz / length * d))
-                    .isEmpty()) break;
-                got = d;
-                if (d >= want) break;
-            }
-            if (got < 0) return null;
-            // Its gape from there, as far ahead of its root and up from it as now; its jaws on them as jawsOn has it,
-            // give or take the block its head dips as it lunges.
-            double r = ColossoteusCombatRules.JAW_REACH, gx = mob.posX + dx / length * (got + ahead), gy = y + gape,
-                gz = mob.posZ + dz / length * (got + ahead);
-            if (gx < target.boundingBox.minX - r || gx > target.boundingBox.maxX + r
-                || gy < target.boundingBox.minY - r - 1
-                || gy > target.boundingBox.maxY + r + 1
-                || gz < target.boundingBox.minZ - r
-                || gz > target.boundingBox.maxZ + r) return null;
-            return Vec3.createVectorHelper(mob.posX + dx / length * got, y, mob.posZ + dz / length * got);
+            return lungeStrike(mob, mob.posX, mob.posZ, target);
         }
 
         @Override
@@ -390,13 +407,8 @@ public final class ColossoteusGoals {
                 mob.setSwimDepth(ColossoteusMotor.Depth.BREACH);
                 moveControl().setWantedPosition(strike.xCoord, strike.yCoord, strike.zCoord, 1);
                 if (target != null) {
-                    // Low and level, nose a little toward them.
-                    double dx = target.posX - mob.posX, dz = target.posZ - mob.posZ;
-                    mob.aim(
-                        ColossoteusCombatRules.bodyPitch(
-                            target.posY + target.height / 2 - mob.mouthY(),
-                            Math.sqrt(dx * dx + dz * dz),
-                            true));
+                    // Nose up, its head and jaws out of the water, its body under.
+                    mob.aim(ColossoteusCombatRules.LUNGE_PITCH);
                     // It bites only when its jaws are on them, not its chin or its side.
                     if (!bit && phaseTicks >= 3 && mob.jawsOn(target) && mob.bite(target, 1024)) bit = true;
                     double gx = target.posX - mob.mouthX(), gz = target.posZ - mob.mouthZ(),
@@ -530,14 +542,10 @@ public final class ColossoteusGoals {
         private static final int WAIT_LIMIT = 400;
 
         private int pathFails, waited;
-        /** Whether its last standoff is one it can swim straight to and line up at. */
-        private boolean straight;
         /** How far off its standoff it was at its last look, blocks. */
         private double lastOff = Double.MAX_VALUE;
         /** Closing in on prey with no standoff, as near as it gets: its nose met the bank, where it now holds. */
         private boolean closing, closedIn;
-        /** Swimming straight to its standoff, which a turn to face the prey between looks would cut short. */
-        private boolean approaching;
         private double closedX, closedZ;
 
         public Hunt(String path, NavProfile nav) {
@@ -553,7 +561,7 @@ public final class ColossoteusGoals {
         public void start() {
             pathTicks = pathFails = waited = 0;
             lastOff = Double.MAX_VALUE;
-            closing = closedIn = approaching = false;
+            closing = closedIn = false;
         }
 
         @Override
@@ -591,19 +599,40 @@ public final class ColossoteusGoals {
             }
             if (closedIn && Math.abs(target.posX - closedX) + Math.abs(target.posZ - closedZ) > 8) closedIn = false;
             if (closedIn) hold(target);
+            // On its way, it stops as soon as it could lunge at them from where it is, facing them: a few blocks on,
+            // its
+            // head would meet the bank.
+            if (!navigation().isDone() && facing(target, 30) && lungeStrike(mob, mob.posX, mob.posZ, target) != null) {
+                navigation().stop();
+                face(target);
+            }
             if (--pathTicks > 0) {
-                if (navigation().isDone() && !approaching && !closedIn) face(target);
+                if (navigation().isDone() && !closedIn) face(target);
                 return;
             }
             pathTicks = 10;
-            approaching = false;
-            Vec3 standoff = standoff(target);
+            // Already where it can lunge at them from, facing them or with room to turn to, it stays there for its
+            // moment
+            // rather than seeking a better spot: its turn swings it round its middle, off the spot it came to, and a
+            // path back to arrive facing them again would take it round a loop. By a bank it can't turn at, it seeks a
+            // spot it can line up at.
+            if (lungeStrike(mob, mob.posX, mob.posZ, target) != null && (facing(target, 30) || canTurnTo(target))) {
+                navigation().stop();
+                face(target);
+                pathFails = 0;
+                closing = closedIn = false;
+                if ((waited += 10) > WAIT_LIMIT) giveUp();
+                return;
+            }
+            double[] standoff = standoff(target);
             closing = standoff == null;
             if (standoff != null) {
                 closedIn = false;
-                // Within two blocks across, which keeps it in leaping range: its depth is its motor's to keep.
-                double dx = standoff.xCoord - mob.posX, dz = standoff.zCoord - mob.posZ;
-                if (dx * dx + dz * dz < 4) {
+                // Within two blocks across, which keeps it in leaping range, or as near as the bank lets its nose
+                // come, from where it can lunge as well: its depth is its motor's to keep.
+                double dx = standoff[0] - mob.posX, dz = standoff[2] - mob.posZ;
+                if (dx * dx + dz * dz < 4
+                    || mob.wayBlocked(2) && lungeStrike(mob, mob.posX, mob.posZ, target) != null) {
                     navigation().stop();
                     face(target);
                     pathFails = 0;
@@ -616,15 +645,8 @@ public final class ColossoteusGoals {
                 double off = Math.sqrt(dx * dx + dz * dz);
                 boolean nearer = off <= lastOff - .5;
                 lastOff = off;
-                if (straight) {
-                    navigation().stop();
-                    moveControl().setWantedPosition(standoff.xCoord, standoff.yCoord, standoff.zCoord, 1);
-                    approaching = true;
-                    pathFails = 0;
-                    if (!nearer && (waited += 10) > WAIT_LIMIT) giveUp();
-                    return;
-                }
-                if (pathTo(standoff.xCoord, standoff.yCoord, standoff.zCoord)) {
+                // By a path it can swim, on turns it has room for, arriving facing them.
+                if (pathTo(standoff[0], standoff[1], standoff[2], (float) standoff[4])) {
                     pathFails = 0;
                     if (!nearer && (waited += 10) > WAIT_LIMIT) giveUp();
                     return;
@@ -664,6 +686,19 @@ public final class ColossoteusGoals {
             } else face(target);
         }
 
+        /** Whether it has room to turn to face them where it is. */
+        private boolean canTurnTo(EntityLivingBase target) {
+            BodyClearance<EntityColossoteus> clearance = EntityColossoteus.BEHAVIOR.clearance();
+            float want = (float) Math.toDegrees(Math.atan2(target.posZ - mob.posZ, target.posX - mob.posX)) - 90;
+            return clearance.turnClear(mob, clearance.pose(mob), want, mob.rotationPitch, 10);
+        }
+
+        /** Whether it faces them within so many degrees. */
+        private boolean facing(EntityLivingBase target, float within) {
+            float want = (float) Math.toDegrees(Math.atan2(target.posZ - mob.posZ, target.posX - mob.posX)) - 90;
+            return Math.abs(MathHelper.wrapAngleTo180_float(want - mob.rotationYaw)) <= within;
+        }
+
         private void giveUp() {
             pathFails = waited = 0;
             mob.giveUp(mob.getAttackTarget());
@@ -676,10 +711,11 @@ public final class ColossoteusGoals {
         }
 
         /**
-         * The deepest water well within leaping range of shore prey that can see them, nearest first among equals; of
-         * the best few, the first it can swim straight to and line up at, facing them, its long body clear all the way.
+         * The deepest water well within leaping range of shore prey that can see them and lunge at them from, nearest
+         * first among equals, as x, y, z, its score and the yaw facing them there; its path there is planned to arrive
+         * so.
          */
-        private Vec3 standoff(EntityLivingBase target) {
+        private double[] standoff(EntityLivingBase target) {
             List<double[]> spots = new ArrayList<>();
             int span = MathHelper.ceiling_float_int(mob.height);
             // Within 8 blocks of them, from where a breach reaches without a long surge.
@@ -720,29 +756,11 @@ public final class ColossoteusGoals {
                     - Math.abs(MathHelper.wrapAngleTo180_float(yaw - arrival)) / 5;
                 spots.add(new double[] { bx + .5, y, bz + .5, score, yaw });
             }
-            if (spots.isEmpty()) return null;
             spots.sort((p, q) -> Double.compare(q[3], p[3]));
-            BodyClearance<EntityColossoteus> clearance = EntityColossoteus.BEHAVIOR.clearance();
-            for (int i = 0; i < Math.min(REACH_CHECKS, spots.size()); i++) {
-                double[] spot = spots.get(i);
-                double dx = spot[0] - mob.posX, dy = spot[1] - mob.posY, dz = spot[2] - mob.posZ;
-                double across = Math.sqrt(dx * dx + dz * dz);
-                float pitch = ColossoteusCombatRules.bodyPitch(dy, across, false);
-                float heading = across < .001 ? mob.rotationYaw : (float) Math.toDegrees(Math.atan2(dz, dx)) - 90;
-                BodyPose arrived = new BodyPose(spot[0], spot[1], spot[2], heading, pitch, 0, mob.stroke(1));
-                if (clearance.straightClear(mob, spot[0], spot[1], spot[2], pitch, 2, 10)
-                    && clearance.turnClear(mob, arrived, (float) spot[4], 0, 10)) {
-                    straight = true;
-                    return Vec3.createVectorHelper(spot[0], spot[1], spot[2]);
-                }
-            }
-            straight = false;
-            double[] best = spots.get(0);
-            return Vec3.createVectorHelper(best[0], best[1], best[2]);
+            // The best it could lunge from at all; none, and it closes in.
+            for (double[] spot : spots) if (lungeStrike(mob, spot[0], spot[2], target) != null) return spot;
+            return null;
         }
-
-        /** Standoffs it checks it can reach, the best first: each asks whether its whole body gets there. */
-        private static final int REACH_CHECKS = 4;
     }
 
     /**

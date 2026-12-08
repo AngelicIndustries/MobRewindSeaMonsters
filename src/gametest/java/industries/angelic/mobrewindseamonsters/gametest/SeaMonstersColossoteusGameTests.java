@@ -9,9 +9,11 @@ import net.minecraft.world.WorldSettings;
 import com.geckolib.animation.state.BoneSnapshot;
 import com.geckolib.animation.state.ModelPose;
 
+import industries.angelic.behavioral.compat.modern.Controls;
 import industries.angelic.behavioral.entity.body.Tail;
 import industries.angelic.behavioral.gametest.GameTest;
 import industries.angelic.behavioral.gametest.TestContext;
+import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
 import industries.angelic.mobrewindseamonsters.common.entity.ColossoteusRig;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteus;
 
@@ -123,11 +125,11 @@ public final class SeaMonstersColossoteusGameTests {
 
     @GameTest(
         timeout = 900,
-        description = "a colossoteus off a bank that shelves too steeply for its head breaches up it and bites a villager at the edge")
-    public static void breachesUpAShelvingBank(TestContext t) {
-        // A sea bank as steep as one in a player's world: 29 blocks deep where it waits, rising three or four blocks a
-        // block to the shore twelve blocks off, the villager a block onto the land at the water's level. Its head
-        // meets the bank ten blocks out, which no breach from straight below reaches.
+        description = "a colossoteus off a bank too shallow for its body to come near leaves a villager at its edge alone")
+    public static void leavesAVillagerOnAShelvingBankAlone(TestContext t) {
+        // A sea bank as in a player's world: 29 blocks deep where it waits, rising three or four blocks a block to the
+        // shore twelve blocks off, the villager a block onto the land at the water's level. The water is deep enough
+        // for its body, its head and jaws only out, only five blocks short of them: past its jaws.
         int[] depth = { 29, 27, 25, 21, 16, 13, 11, 8, 6, 4, 3, 1 };
         int surface = 40;
         t.fill(-31, 0, -21, 18, surface + 3, 21, Blocks.stone);
@@ -146,11 +148,10 @@ public final class SeaMonstersColossoteusGameTests {
         colossoteus.rotationYaw = colossoteus.prevRotationYaw = -90;
         runs(t, colossoteus);
         colossoteus.setAttackTarget(villager);
+        t.always("it never lunges", () -> !colossoteus.isLunging());
+        t.always("the villager is unhurt", () -> villager.getHealth() >= villager.getMaxHealth());
         t.sequence()
-            .waitUntil(
-                "the villager is bitten",
-                () -> villager.getHealth() < villager.getMaxHealth() || !villager.isEntityAlive(),
-                800)
+            .waitTicks(600)
             .succeed();
     }
 
@@ -307,6 +308,51 @@ public final class SeaMonstersColossoteusGameTests {
         colossoteus.writeEntityToNBT(tag);
         tag.setBoolean("NoAI", off);
         colossoteus.readEntityFromNBT(tag);
+    }
+
+    /**
+     * A river 24 wide and 16 deep in stone, running east 34 blocks and turning a right angle north for 50: room for its
+     * fins, 17 across, but not to turn round in. It clears itself after the test.
+     */
+    private static void river(TestContext t) {
+        t.fill(-23, -1, -13, 12, 16, 51, Blocks.stone);
+        t.fill(-22, 0, -12, 11, 15, 11, Blocks.water);
+        t.fill(-12, 0, -12, 11, 15, 50, Blocks.water);
+        t.fill(-23, 16, -13, 12, 16, 51, Blocks.air);
+        t.onEnd(() -> t.fill(-23, -1, -13, 12, 17, 51, Blocks.air));
+        t.player("Watcher", 0, -30)
+            .gameMode(WorldSettings.GameType.CREATIVE);
+    }
+
+    @GameTest(
+        timeout = 1300,
+        description = "a colossoteus sent along a river follows it round a bend too tight to turn in")
+    public static void followsARiverRoundABend(TestContext t) {
+        river(t);
+        EntityColossoteus colossoteus = t.spawnAt(EntityColossoteus::new, -8, 2, 0, false);
+        // Heading east, up the river, to a spot round the bend within its 40-block range.
+        colossoteus.rotationYaw = colossoteus.prevRotationYaw = -90;
+        t.turnOff(colossoteus, "wander");
+        runs(t, colossoteus);
+        double gx = t.x(0), gy = t.y(2), gz = t.z(30);
+        t.always("it heads up the river", () -> {
+            Controls controls = Controls.of(colossoteus);
+            if (controls != null && colossoteus.ticksExisted % 10 == 0) controls.navigation()
+                .moveTo(gx, gy, gz, 1);
+            return true;
+        });
+        t.sequence()
+            .waitUntil("it is round the bend", () -> {
+                double dx = colossoteus.posX - gx, dz = colossoteus.posZ - gz;
+                return dx * dx + dz * dz < 25;
+            }, 1200)
+            .then(
+                () -> MobRewindSeaMonsters.LOG.info(
+                    "[gametest] round the bend at tick {}, its brain's dearest tick {} us",
+                    t.tick(),
+                    t.brain(colossoteus)
+                        .peakNanos() / 1000))
+            .succeed();
     }
 
     @GameTest(timeout = 700, description = "a colossoteus nosed into a corner of its tank backs out and swims off")

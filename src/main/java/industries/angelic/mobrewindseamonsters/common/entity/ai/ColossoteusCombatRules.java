@@ -30,6 +30,11 @@ public final class ColossoteusCombatRules {
      * has to come to them, blocks, for its jaws to close on them.
      */
     public static final double LUNGE_REACH = 14, MAX_SURGE = 12, JAW_REACH = 1.5;
+    /**
+     * How far it pitches nose up to lunge, degrees: its head and jaws come out of the water while its body stays under
+     * the surface and its tail hangs below.
+     */
+    public static final float LUNGE_PITCH = -30;
     public static final int WINDUP = 8, LUNGE = 20, SHORE_COOLDOWN = 100;
 
     /** Sonar. A forward-only pulse; only fires while the target sits inside a tight facing cone. */

@@ -68,7 +68,11 @@ public final class ColossoteusMotor implements Motor {
         // clear. Boxed in where it can turn neither way onto its course, it backs off a second to make room. Its tail
         // swaying into a wall is left be: that is its swim, not where it goes.
         // Its nose against something matters only when it swims on: held still, facing prey from by a bank, it stays.
-        boolean ahead = move != null && move.isTowardPoint() && move.speed() > 0f;
+        boolean astern = move != null && move.isTowardPoint()
+            && move.hasFacing()
+            && move.speed() > 0f
+            && !move.isArriving();
+        boolean ahead = move != null && move.isTowardPoint() && move.speed() > 0f && !astern;
         if (mob.swimDepth() != Depth.BREACH) {
             if ((mob.partsInBlocks(mob.rotationYaw) & FRONT) != 0 || ahead && mob.noseBlocked()) {
                 if (asternTicks == 0) unwind = 0;
@@ -83,6 +87,16 @@ public final class ColossoteusMotor implements Motor {
                 asternTicks = 0;
             }
         } else asternTicks = 0;
+        if (astern) {
+            // Backing along its path, as where a bend is too tight to turn in: it keeps facing the way the path does
+            // and backs toward the point, level and slowly.
+            stuckTicks = 0;
+            turn(move.facingYaw());
+            double dy = Math.max(mob.waterFloor, Math.min(move.y(), mob.waterCeiling)) - mob.posY;
+            mob.swimVertical = (float) Math.max(-base, Math.min(base, dy));
+            astern(base);
+            return;
+        }
         boolean moving = move != null && move.isTowardPoint() && move.speed() > 0f && !move.isArriving();
         boolean facing = move != null && !move.isTowardPoint();
         if (!moving && !facing) {
@@ -94,7 +108,12 @@ public final class ColossoteusMotor implements Motor {
 
         if (facing) {
             stuckTicks = 0;
-            turn(move.yawFrom(mob.posX, mob.posZ));
+            // Too near a bank to turn either way to face what it faces, it backs off to make room, as when it swims.
+            if (!turn(move.yawFrom(mob.posX, mob.posZ)) && mob.swimDepth() != Depth.BREACH) {
+                asternTicks = 20;
+                if (backOff(base)) return;
+                asternTicks = 0;
+            }
             // It may rear up steeply, a fish poised nose-out of the water, but only once deep enough.
             float pitch = Math.max(-70, Math.min(25, move.pitchFrom(mob.posX, mob.posY, mob.posZ)));
             pitch(submergedPitch(pitch, surface - mob.posY), 2);
@@ -256,7 +275,9 @@ public final class ColossoteusMotor implements Motor {
     private void keepDepth(float base) {
         double below = mob.waterCeiling - .5 - mob.posY;
         if (!Double.isFinite(below) || below <= .5) return;
+        // Straight up only: its thrust drives whatever forward input it last had too.
         mob.setAIMoveSpeed(base);
+        mob.setMoveForward(0);
         mob.swimVertical = (float) Math.min(base, below);
         mob.swimThrust = Math.max(mob.swimThrust, .15F);
     }
