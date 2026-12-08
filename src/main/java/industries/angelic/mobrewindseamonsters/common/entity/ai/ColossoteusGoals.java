@@ -545,16 +545,17 @@ public final class ColossoteusGoals {
             // for the next breach.
             mob.setSwimDepth(ColossoteusMotor.Depth.DEEP);
             // Closing in, its way three blocks on meets the bank: as near as it gets, it holds there from now on rather
-            // than nosing in and backing off again and again, until the prey moves off.
+            // than nosing in and backing off again and again, unless the prey goes well off along the shore.
             if (closing && !closedIn && (mob.noseBlocked() || mob.wayBlocked(3))) {
                 closedIn = true;
                 closedX = target.posX;
                 closedZ = target.posZ;
                 navigation().stop();
             }
-            if (closedIn && Math.abs(target.posX - closedX) + Math.abs(target.posZ - closedZ) > 3) closedIn = false;
+            if (closedIn && Math.abs(target.posX - closedX) + Math.abs(target.posZ - closedZ) > 8) closedIn = false;
+            if (closedIn) hold(target);
             if (--pathTicks > 0) {
-                if (navigation().isDone() && !approaching) face(target);
+                if (navigation().isDone() && !approaching && !closedIn) face(target);
                 return;
             }
             pathTicks = 10;
@@ -602,15 +603,28 @@ public final class ColossoteusGoals {
                 pathFails = 0;
                 return;
             }
-            if (closedIn) {
-                navigation().stop();
-                face(target);
-                return;
-            }
+            if (closedIn) return;
             // It can get no closer: it waits facing them, lined up for a breach.
             navigation().stop();
             face(target);
             if (++pathFails >= 6) giveUp();
+        }
+
+        /**
+         * Held at the bank: facing them, it edges in slowly while three blocks on are clear, so it comes to rest as
+         * near as it gets without nosing in, where its breach has the least way to go.
+         */
+        private void hold(EntityLivingBase target) {
+            navigation().stop();
+            double dx = target.posX - mob.posX, dz = target.posZ - mob.posZ;
+            float want = (float) Math.toDegrees(Math.atan2(dz, dx)) - 90;
+            // Straight on along its heading, no turn to be held up making, and no further than three blocks short of
+            // the bank, as it glides on a little after.
+            if (Math.abs(MathHelper.wrapAngleTo180_float(want - mob.rotationYaw)) < 10 && !mob.wayBlocked(3)) {
+                double yaw = Math.toRadians(mob.rotationYaw);
+                moveControl()
+                    .setWantedPosition(mob.posX - Math.sin(yaw) * 1.5, mob.posY, mob.posZ + Math.cos(yaw) * 1.5, .3);
+            } else face(target);
         }
 
         private void giveUp() {

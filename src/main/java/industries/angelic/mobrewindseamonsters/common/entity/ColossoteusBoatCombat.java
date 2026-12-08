@@ -28,9 +28,23 @@ public final class ColossoteusBoatCombat {
         return floating(boat) ? boat : null;
     }
 
+    /**
+     * Prey it hunts through the water: in a boat, or in water at least {@link #CHASE_DEPTH} deep, where it can come at
+     * them. Prey wading in the shallows, where it can't follow, it breaches at as at prey on the shore.
+     */
     public static boolean aquatic(EntityLivingBase target) {
-        return target != null && (target.isInWater() || boat(target) != null);
+        if (target == null) return false;
+        if (boat(target) != null) return true;
+        if (!target.isInWater()) return false;
+        int x = MathHelper.floor_double(target.posX), y = MathHelper.floor_double(target.posY),
+            z = MathHelper.floor_double(target.posZ);
+        for (int down = 0; down < CHASE_DEPTH; down++) if (target.worldObj.getBlock(x, y - down, z)
+            .getMaterial() != Material.water) return false;
+        return true;
     }
+
+    /** How deep the water under prey has to be for it to chase them through it, blocks. */
+    public static final int CHASE_DEPTH = 8;
 
     /** Aim at the wet hull, not the dry rider's eyes. The pulse still expires outside water. */
     public static double aimY(EntityLivingBase target) {

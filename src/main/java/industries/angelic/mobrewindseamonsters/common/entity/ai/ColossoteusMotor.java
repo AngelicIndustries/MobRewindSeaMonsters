@@ -67,8 +67,10 @@ public final class ColossoteusMotor implements Motor {
         // whatever its goals want, as nothing it does turns its head out, and far enough that its jaws' swing stays
         // clear. Boxed in where it can turn neither way onto its course, it backs off a second to make room. Its tail
         // swaying into a wall is left be: that is its swim, not where it goes.
+        // Its nose against something matters only when it swims on: held still, facing prey from by a bank, it stays.
+        boolean ahead = move != null && move.isTowardPoint() && move.speed() > 0f;
         if (mob.swimDepth() != Depth.BREACH) {
-            if ((mob.partsInBlocks(mob.rotationYaw) & FRONT) != 0 || mob.noseBlocked()) {
+            if ((mob.partsInBlocks(mob.rotationYaw) & FRONT) != 0 || ahead && mob.noseBlocked()) {
                 if (asternTicks == 0) unwind = 0;
                 asternTicks = Math.max(asternTicks, 10);
             }
