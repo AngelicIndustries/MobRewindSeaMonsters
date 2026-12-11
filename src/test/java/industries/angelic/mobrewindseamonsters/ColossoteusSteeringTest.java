@@ -13,8 +13,8 @@ public class ColossoteusSteeringTest {
     @Test
     public void noseDownPitchNeedsWaterAboveTheTrailingBody() {
         assertEquals(0, ColossoteusMotor.submergedPitch(25, 8), 0);
-        assertEquals(0, ColossoteusMotor.submergedPitch(25, 12), 0);
-        assertEquals(10, ColossoteusMotor.submergedPitch(25, 17), 0);
+        assertEquals(0, ColossoteusMotor.submergedPitch(25, 14.5), 0);
+        assertEquals(10, ColossoteusMotor.submergedPitch(25, 19.5), 0);
         assertEquals(25, ColossoteusMotor.submergedPitch(25, 30), 0);
         assertEquals(-18, ColossoteusMotor.submergedPitch(-18, 5), 0);
     }

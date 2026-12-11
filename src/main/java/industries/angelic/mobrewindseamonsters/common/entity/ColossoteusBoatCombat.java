@@ -35,8 +35,8 @@ public final class ColossoteusBoatCombat {
     public static boolean aquatic(EntityLivingBase target) {
         if (target == null) return false;
         if (boat(target) != null) return true;
-        if (!target.isInWater()) return false;
-        int x = MathHelper.floor_double(target.posX), y = MathHelper.floor_double(target.posY),
+        // Afloat, its feet in the water's top block however it bobs, as well as under the surface.
+        int x = MathHelper.floor_double(target.posX), y = MathHelper.floor_double(target.posY - .3),
             z = MathHelper.floor_double(target.posZ);
         for (int down = 0; down < CHASE_DEPTH; down++) if (target.worldObj.getBlock(x, y - down, z)
             .getMaterial() != Material.water) return false;
@@ -46,10 +46,14 @@ public final class ColossoteusBoatCombat {
     /** How deep the water under prey has to be for it to chase them through it, blocks. */
     public static final int CHASE_DEPTH = 8;
 
-    /** Aim at the wet hull, not the dry rider's eyes. The pulse still expires outside water. */
+    /**
+     * Aim at the wet hull, not the dry rider's eyes, and at a swimmer's wet legs, not its eyes above the surface: the
+     * pulse dies where it leaves the water.
+     */
     public static double aimY(EntityLivingBase target) {
         Entity boat = boat(target);
-        return boat == null ? target.posY + target.getEyeHeight() : boat.boundingBox.minY - .25;
+        if (boat != null) return boat.boundingBox.minY - .25;
+        return target.isInWater() ? target.posY + .4 : target.posY + target.getEyeHeight();
     }
 
     public static double mouthDistanceSq(EntityColossoteus mob, Entity boat) {

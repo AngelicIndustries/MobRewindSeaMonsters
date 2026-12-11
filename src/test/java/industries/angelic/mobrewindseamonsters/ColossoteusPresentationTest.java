@@ -5,7 +5,6 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 import industries.angelic.mobrewindseamonsters.common.entity.ColossoteusPresentation;
-import industries.angelic.mobrewindseamonsters.common.entity.ai.ColossoteusCombatRules;
 
 public class ColossoteusPresentationTest {
 
@@ -45,14 +44,5 @@ public class ColossoteusPresentationTest {
         }
         // A late tracker gets the server phase, not a fresh loop at zero.
         assertEquals(9000.5, ColossoteusPresentation.animationTime(9000, 80, 80, .5F), 0);
-    }
-
-    @Test
-    public void distantSwimmerEndsRetreatWithoutWaitingForTheTimerOrSixteenBlockRadius() {
-        for (double distance : new double[] { 5, 16, 77.281, 128.396, 200, 256 })
-            assertTrue(ColossoteusCombatRules.swimmerEndsRetreat(true, true, distance * distance));
-        assertFalse(ColossoteusCombatRules.swimmerEndsRetreat(true, false, 5 * 5));
-        assertFalse(ColossoteusCombatRules.swimmerEndsRetreat(false, true, 5 * 5));
-        assertFalse(ColossoteusCombatRules.swimmerEndsRetreat(true, true, 257 * 257));
     }
 }

@@ -1,6 +1,11 @@
 package industries.angelic.mobrewindseamonsters.gametest;
 
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+
 import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.entity.passive.EntitySquid;
 import net.minecraft.entity.passive.EntityVillager;
 import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
@@ -125,11 +130,44 @@ public final class SeaMonstersColossoteusGameTests {
 
     @GameTest(
         timeout = 900,
-        description = "a colossoteus off a bank too shallow for its body to come near leaves a villager at its edge alone")
+        description = "a colossoteus lined up off a steep beach lunges up the shelf at a villager at the waterline")
+    public static void lungesUpASteepBeach(TestContext t) {
+        // A beach as in a player's world: deep water, then two blocks 10 deep and one 6, and sand at the water's level,
+        // the villager on it at the waterline.
+        int[] depth = { 10, 10, 6 };
+        int surface = 40;
+        t.fill(-31, 0, -21, 18, surface + 3, 21, Blocks.stone);
+        for (int x = -30; x < 18; x++) {
+            int d = x < 0 ? 35 : x < depth.length ? depth[x] : 0;
+            if (d > 0) t.fill(x, surface - d, -20, x, surface - 1, 20, Blocks.water);
+            else t.fill(x, surface - 1, -20, x, surface - 1, 20, Blocks.sand);
+            t.fill(x, surface, -20, x, surface + 3, 20, Blocks.air);
+        }
+        t.onEnd(() -> t.fill(-31, 0, -21, 18, surface + 4, 21, Blocks.air));
+        t.player("Watcher", 0, -40)
+            .gameMode(WorldSettings.GameType.CREATIVE);
+        EntityVillager villager = t.spawnAt(EntityVillager::new, 3.5, surface, 0, true);
+        villager.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
+            .setBaseValue(0);
+        // Lined up on them in the deep water off the shelf, where its lunge slides it up to them.
+        EntityColossoteus colossoteus = t.spawnAt(EntityColossoteus::new, -9, surface - 11.5, 0, false);
+        colossoteus.rotationYaw = colossoteus.prevRotationYaw = -90;
+        runs(t, colossoteus);
+        t.sequence()
+            .waitUntil(
+                "the villager is bitten",
+                () -> villager.getHealth() < villager.getMaxHealth() || !villager.isEntityAlive(),
+                800)
+            .succeed();
+    }
+
+    @GameTest(
+        timeout = 900,
+        description = "a colossoteus off a shelving bank leaves a villager too far up the shore for its slide alone")
     public static void leavesAVillagerOnAShelvingBankAlone(TestContext t) {
         // A sea bank as in a player's world: 29 blocks deep where it waits, rising three or four blocks a block to the
-        // shore twelve blocks off, the villager a block onto the land at the water's level. The water is deep enough
-        // for its body, its head and jaws only out, only five blocks short of them: past its jaws.
+        // shore twelve blocks off, the villager three blocks up the shore at the water's level: past its jaws however
+        // far its lunge slides it up the shelving bed.
         int[] depth = { 29, 27, 25, 21, 16, 13, 11, 8, 6, 4, 3, 1 };
         int surface = 40;
         t.fill(-31, 0, -21, 18, surface + 3, 21, Blocks.stone);
@@ -141,7 +179,7 @@ public final class SeaMonstersColossoteusGameTests {
         t.onEnd(() -> t.fill(-31, 0, -21, 18, surface + 4, 21, Blocks.air));
         t.player("Watcher", 0, -40)
             .gameMode(WorldSettings.GameType.CREATIVE);
-        EntityVillager villager = t.spawnAt(EntityVillager::new, 12.4, surface, 0, true);
+        EntityVillager villager = t.spawnAt(EntityVillager::new, 15.4, surface, 0, true);
         villager.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
             .setBaseValue(0);
         EntityColossoteus colossoteus = t.spawnAt(EntityColossoteus::new, 0, surface - 11.5, 0, false);
@@ -163,8 +201,8 @@ public final class SeaMonstersColossoteusGameTests {
         EntityVillager villager = t.spawnAt(EntityVillager::new, -18, 22, 0, true);
         villager.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
             .setBaseValue(0);
-        // Its root a block off the ledge's face, facing it: its head reaches into the stone, however short its stroke.
-        EntityColossoteus colossoteus = t.spawnAt(EntityColossoteus::new, -16.5, 16, 0, false);
+        // Its box half a block into the ledge's face, facing it, its top under the ledge's: its head is in the stone.
+        EntityColossoteus colossoteus = t.spawnAt(EntityColossoteus::new, -14.6, 12.9, 0, false);
         colossoteus.rotationYaw = colossoteus.prevRotationYaw = 90;
         // Held still until it has taken the pose it swims in, which reaches further than the one it spawns in.
         noAI(colossoteus, true);
@@ -352,6 +390,105 @@ public final class SeaMonstersColossoteusGameTests {
                     t.tick(),
                     t.brain(colossoteus)
                         .peakNanos() / 1000))
+            .succeed();
+    }
+
+    @GameTest(
+        timeout = 900,
+        description = "a colossoteus folds its fins to swim a channel too narrow for them spread, and spreads them after")
+    public static void foldsItsFinsThroughANarrowChannel(TestContext t) {
+        // A channel 12 wide and 16 deep running east 35 blocks into a pool 38 wide and 32 long: its fins span 17
+        // spread, 7 folded, and want a few blocks clear of the pool's sides to spread.
+        t.fill(-23, -1, -20, 45, 16, 19, Blocks.stone);
+        t.fill(-22, 0, -6, 12, 15, 5, Blocks.water);
+        t.fill(13, 0, -19, 44, 15, 18, Blocks.water);
+        t.fill(-23, 16, -20, 45, 16, 19, Blocks.air);
+        t.onEnd(() -> t.fill(-23, -1, -20, 45, 17, 19, Blocks.air));
+        t.player("Watcher", 0, -30)
+            .gameMode(WorldSettings.GameType.CREATIVE);
+        EntityColossoteus colossoteus = t.spawnAt(EntityColossoteus::new, -2, 2, 0, false);
+        colossoteus.rotationYaw = colossoteus.prevRotationYaw = -90;
+        t.turnOff(colossoteus, "wander");
+        runs(t, colossoteus);
+        // Well out in the pool, its fins clear of the channel's mouth, within its 40-block range.
+        double gx = t.x(33), gy = t.y(2), gz = t.z(0);
+        boolean[] folded = new boolean[1];
+        t.always("it heads down the channel", () -> {
+            Controls controls = Controls.of(colossoteus);
+            if (controls != null && colossoteus.ticksExisted % 10 == 0) controls.navigation()
+                .moveTo(gx, gy, gz, 1);
+            folded[0] |= colossoteus.finFold(1) >= 1;
+            return true;
+        });
+        t.sequence()
+            .waitUntil("it is out in the pool", () -> {
+                double dx = colossoteus.posX - gx, dz = colossoteus.posZ - gz;
+                return dx * dx + dz * dz < 25;
+            }, 700)
+            .then(() -> t.check(folded[0], "it never folded its fins"))
+            .waitUntil("its fins are spread again", () -> colossoteus.finFold(1) <= 0, 150)
+            .succeed();
+    }
+
+    @GameTest(timeout = 700, description = "a colossoteus rises to a villager swimming over deep water and bites it")
+    public static void bitesAVillagerSwimmingOverDeepWater(TestContext t) {
+        tank(t);
+        // Afloat in the middle of the tank, 22 blocks of water under it.
+        EntityVillager villager = t.spawnAt(EntityVillager::new, 20, 21, 0, true);
+        villager.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
+            .setBaseValue(0);
+        EntityColossoteus colossoteus = t.spawnAt(EntityColossoteus::new, 5, 6, 0, false);
+        colossoteus.rotationYaw = colossoteus.prevRotationYaw = -90;
+        runs(t, colossoteus);
+        t.sequence()
+            .waitUntil(
+                "the villager is bitten",
+                () -> villager.getHealth() < villager.getMaxHealth() || !villager.isEntityAlive(),
+                600)
+            .succeed();
+    }
+
+    @GameTest(
+        timeout = 900,
+        description = "a colossoteus come up near the surface goes for a villager afloat far off, from where it sinks to")
+    public static void huntsAVillagerFarOffFromNearTheSurface(TestContext t) {
+        tank(t);
+        EntityVillager villager = t.spawnAt(EntityVillager::new, 45, 21, 0, true);
+        villager.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
+            .setBaseValue(0);
+        // Above the depth it keeps out of the way at, as after a sonar call or a breach.
+        EntityColossoteus colossoteus = t.spawnAt(EntityColossoteus::new, 0, 15, 0, false);
+        colossoteus.rotationYaw = colossoteus.prevRotationYaw = -90;
+        runs(t, colossoteus);
+        t.sequence()
+            .waitUntil(
+                "the villager is bitten",
+                () -> villager.getHealth() < villager.getMaxHealth() || !villager.isEntityAlive(),
+                800)
+            .succeed();
+    }
+
+    @GameTest(
+        timeout = 400,
+        description = "told by its tuning to hunt squid, a colossoteus goes for a squid and leaves a villager as near alone")
+    public static void huntsWhatItsTuningSays(TestContext t) {
+        tank(t);
+        Map<String, Object> hunts = new HashMap<>();
+        hunts.put("hunts", Arrays.asList("Squid"));
+        t.check(
+            EntityColossoteus.TUNING.apply(hunts)
+                .isEmpty(),
+            "its tuning didn't take the list");
+        t.onEnd(EntityColossoteus.TUNING::reset);
+        EntityVillager villager = t.spawnAt(EntityVillager::new, 15, 21, -10, true);
+        villager.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
+            .setBaseValue(0);
+        EntitySquid squid = t.spawnAt(EntitySquid::new, 15, 18, 10, true);
+        EntityColossoteus colossoteus = t.spawnAt(EntityColossoteus::new, 0, 6, 0, false);
+        runs(t, colossoteus);
+        t.always("it never takes the villager", () -> colossoteus.getAttackTarget() != villager);
+        t.sequence()
+            .waitUntil("it takes the squid", () -> colossoteus.getAttackTarget() == squid, 300)
             .succeed();
     }
 

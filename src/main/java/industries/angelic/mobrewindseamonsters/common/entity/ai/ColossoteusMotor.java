@@ -8,6 +8,7 @@ import industries.angelic.behavioral.core.motion.Move;
 import industries.angelic.behavioral.entity.Motor;
 import industries.angelic.behavioral.entity.body.BodyClearance;
 import industries.angelic.behavioral.entity.body.BodyPose;
+import industries.angelic.mobrewindseamonsters.common.entity.ColossoteusRig;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteusPart;
 
@@ -38,6 +39,23 @@ public final class ColossoteusMotor implements Motor {
     /** The way back from the turn it was held up making, -1 or 1, to where it can back up; 0 none. */
     private int unwind;
     private double lastX, lastY, lastZ;
+    /**
+     * Where it was swimming to when its nose met something, and the ticks it still holds off it: it doesn't swim at
+     * it again, which would rock it back and forth against the bank, but holds still for its goals to send it
+     * elsewhere.
+     */
+    private double blockedX, blockedZ;
+    private int blockedTicks;
+    /**
+     * Which way it last turned, -1 or 1, and when: it turns back the other way no sooner than {@link #REVERSAL} ticks
+     * after, so its heading never twitches back and forth.
+     */
+    private int lastTurn, lastTurnTick;
+    private static final int REVERSAL = 10;
+    /** The height it came to rest at, which it rises and falls about, or NaN on its way. */
+    private double restY = Double.NaN;
+    /** The height it makes for this tick: its move's, or as high as it lies where it goes if that is higher. */
+    private double targetY = Double.NaN;
 
     public ColossoteusMotor(EntityColossoteus mob) {
         this.mob = mob;
@@ -49,7 +67,28 @@ public final class ColossoteusMotor implements Motor {
         if (mob.isNoAI()) return;
         double surface = surface(mob, mob.posX, mob.posZ);
         mob.waterCeiling = ceiling(mob, surface);
+        // Closing its jaws on prey in the water it rises as high as puts its gape on them, its head out for prey
+        // afloat, but no higher than it breaches.
+        if (!Double.isNaN(mob.strikeY)) {
+            double top = Double.isFinite(surface) ? surface - ColossoteusCombatRules.BREACH_DEPTH : mob.strikeY;
+            mob.waterCeiling = Math.max(mob.waterCeiling, Math.min(mob.strikeY, top));
+            mob.strikeY = Double.NaN;
+        }
         mob.waterFloor = floor();
+        // Where the bed is shallower than its depth it lies on it; and on its way into shallower water, as up the step
+        // into a river, it rises as high as it will lie there rather than nosing into the step at its depth.
+        if (mob.waterFloor > mob.waterCeiling) mob.waterCeiling = mob.waterFloor;
+        targetY = move == null ? Double.NaN : move.y();
+        if (move != null && move.isTowardPoint() && mob.swimDepth() != Depth.BREACH) {
+            double there = heldY(mob, move.x(), move.y(), move.z());
+            // A point of its path is one its planner found it fits at: up the face of a step in the bed its path rises
+            // above its depth, and it follows.
+            if (move.isPlanned()) there = Math.max(there, move.y());
+            if (there > mob.waterCeiling) {
+                mob.waterCeiling = there;
+                targetY = Math.max(targetY, there);
+            }
+        }
         double moved = Math.abs(mob.posX - lastX) + Math.abs(mob.posY - lastY) + Math.abs(mob.posZ - lastZ);
         lastX = mob.posX;
         lastY = mob.posY;
@@ -73,10 +112,46 @@ public final class ColossoteusMotor implements Motor {
             && move.speed() > 0f
             && !move.isArriving();
         boolean ahead = move != null && move.isTowardPoint() && move.speed() > 0f && !astern;
+        if (blockedTicks > 0
+            && (--blockedTicks == 0 || ahead && Math.abs(move.x() - blockedX) + Math.abs(move.z() - blockedZ) > 2))
+            blockedTicks = 0;
         if (mob.swimDepth() != Depth.BREACH) {
-            if ((mob.partsInBlocks(mob.rotationYaw) & FRONT) != 0 || ahead && mob.noseBlocked()) {
+            boolean headIn = (mob.partsInBlocks(mob.rotationYaw) & FRONT) != 0;
+            // Only its fins in the way, not yet folded, as setting off into a river's mouth from beside it: it folds
+            // them and waits the moment that takes, rather than backing off from a way it fits.
+            if (!headIn && asternTicks == 0 && ahead && mob.foldsToPass()) {
+                pitch(0, 2);
+                stuckTicks = 0;
+                bob(base);
+                submerge();
+                return;
+            }
+            boolean nose = !headIn && ahead && mob.noseBlocked();
+            // Its nose at a step in the bed its way goes up, as into a river from the lake's depth: it rises where it
+            // is to the height its way has there, for three seconds at most, rather than backing off from the step.
+            double rise = Math.max(mob.waterFloor, Math.min(targetY, mob.waterCeiling)) - mob.posY;
+            if (nose && asternTicks == 0 && rise > .25 && risen < 60) {
+                risen++;
+                pitch(0, 2);
+                stuckTicks = 0;
+                mob.setAIMoveSpeed(base);
+                mob.setMoveForward(0);
+                mob.swimVertical = (float) Math.min(base, rise);
+                mob.swimThrust = Math.max(mob.swimThrust, .15F);
+                return;
+            }
+            if (!nose) risen = 0;
+            if (headIn || nose) {
+                if (asternTicks == 0 && mob.diagnostics.enabled()) mob.traceCombat(
+                    "NOSE_BLOCKED",
+                    "in=" + mob.partsInBlocks(mob.rotationYaw) + " ahead=" + mob.partsBlockedAhead());
                 if (asternTicks == 0) unwind = 0;
                 asternTicks = Math.max(asternTicks, 10);
+                if (ahead) {
+                    blockedX = move.x();
+                    blockedZ = move.z();
+                    blockedTicks = 100;
+                }
             }
             if (asternTicks > 0) {
                 asternTicks--;
@@ -92,24 +167,28 @@ public final class ColossoteusMotor implements Motor {
             // and backs toward the point, level and slowly.
             stuckTicks = 0;
             turn(move.facingYaw());
-            double dy = Math.max(mob.waterFloor, Math.min(move.y(), mob.waterCeiling)) - mob.posY;
+            double dy = Math.max(mob.waterFloor, Math.min(targetY, mob.waterCeiling)) - mob.posY;
             mob.swimVertical = (float) Math.max(-base, Math.min(base, dy));
             astern(base);
             return;
         }
         boolean moving = move != null && move.isTowardPoint() && move.speed() > 0f && !move.isArriving();
         boolean facing = move != null && !move.isTowardPoint();
-        if (!moving && !facing) {
+        if (!moving && !facing || moving && blockedTicks > 0) {
             pitch(0, 2);
             stuckTicks = 0;
+            bob(base);
             submerge();
             return;
         }
+        restY = Double.NaN;
 
         if (facing) {
             stuckTicks = 0;
-            // Too near a bank to turn either way to face what it faces, it backs off to make room, as when it swims.
-            if (!turn(move.yawFrom(mob.posX, mob.posZ)) && mob.swimDepth() != Depth.BREACH) {
+            // Too near a bank to turn either way to face what it faces, it stays as it is rather than backing and
+            // filling: its goals find it a spot with room. A heading its path starts on it has to take, though: it
+            // turns the long way round to it, and boxed in, backs off a second to make room, as on its way.
+            if (!turn(move.yawFrom(mob.posX, mob.posZ), !move.isPlanned()) && move.isPlanned()) {
                 asternTicks = 20;
                 if (backOff(base)) return;
                 asternTicks = 0;
@@ -124,13 +203,15 @@ public final class ColossoteusMotor implements Motor {
 
         double dx = move.x() - mob.posX, dz = move.z() - mob.posZ;
         double horizontal = Math.sqrt(dx * dx + dz * dz);
-        double dy = Math.max(mob.waterFloor, Math.min(move.y(), mob.waterCeiling)) - mob.posY;
+        double dy = Math.max(mob.waterFloor, Math.min(targetY, mob.waterCeiling)) - mob.posY;
         if (horizontal < .6 && Math.abs(dy) < .6) {
             submerge();
             return;
         }
 
-        float desiredYaw = horizontal < 1E-4 ? mob.rotationYaw : (float) Math.toDegrees(Math.atan2(dz, dx)) - 90;
+        // A point all but straight above or below it it rises or sinks to as it faces: the way across to it swings
+        // from tick to tick, and turning to it would twitch its heading back and forth.
+        float desiredYaw = horizontal < 1.5 ? mob.rotationYaw : (float) Math.toDegrees(Math.atan2(dz, dx)) - 90;
         boolean breach = mob.swimDepth() == Depth.BREACH;
         boolean turned = turn(desiredYaw);
         // Boxed in so it can turn neither way onto its course: it backs off, as above, then tries again; where it can't
@@ -161,9 +242,10 @@ public final class ColossoteusMotor implements Motor {
         }
 
         if (breach) {
-            // Lunging, it keeps low, nose a little up toward its prey as its goal aims it.
+            // Lunging, it keeps low, nose a little up toward its prey as its goal aims it, as far as keeps its parts
+            // out of the bank, as its box is off.
             Float aim = mob.aimPitch();
-            mob.rotationPitch = approachAngle(mob.rotationPitch, aim != null ? aim : -8, 6);
+            pitch(aim != null ? aim : -8, 6);
         } else {
             Float aim = mob.aimPitch();
             float pitch = aim != null ? aim : ColossoteusCombatRules.bodyPitch(dy, horizontal, false);
@@ -176,6 +258,23 @@ public final class ColossoteusMotor implements Motor {
         mob.setMoveForward((float) (Math.cos(Math.toRadians(mob.rotationPitch)) * speed * base * horizontal / length));
         mob.swimVertical = (float) (speed * base * dy / length);
         submerge();
+    }
+
+    /** Ticks it has risen in place at a step in the bed, nose against it. */
+    private int risen;
+
+    /**
+     * At rest it rises and falls 0.3 blocks about where it came to rest, over 8 seconds, as a big fish holding its
+     * place
+     * does, so it looks alive; its depth still holds it under its ceiling.
+     */
+    private void bob(float base) {
+        if (Double.isNaN(restY)) restY = mob.posY;
+        double wanted = restY + .3 * Math.sin(mob.ticksExisted * Math.PI * 2 / 160);
+        mob.setAIMoveSpeed(base);
+        mob.setMoveForward(0);
+        mob.swimVertical = (float) MathHelper.clamp_double((wanted - mob.posY) * 4, -1, 1);
+        mob.swimThrust = Math.max(mob.swimThrust, .15F);
     }
 
     /** Tilts toward a pitch, unless the step swings a part of it into blocks that isn't already. */
@@ -194,6 +293,16 @@ public final class ColossoteusMotor implements Motor {
      * turn at all.
      */
     private boolean turn(float yaw) {
+        return turn(yaw, false);
+    }
+
+    /**
+     * Turns a step toward a heading. Holding still to face something, a small turn its body can't make it doesn't
+     * make: round the long way for that would sway it back and forth by the bank.
+     *
+     * @return false if boxed in, so it can turn neither way onto its course
+     */
+    private boolean turn(float yaw, boolean holding) {
         float speed = ColossoteusCombatRules.YAW_SPEED, delta = MathHelper.wrapAngleTo180_float(yaw - mob.rotationYaw);
         if (Math.abs(delta) <= speed) longWay = 0;
         float next = longWay != 0 ? mob.rotationYaw + longWay * speed : approachAngle(mob.rotationYaw, yaw, speed);
@@ -209,6 +318,7 @@ public final class ColossoteusMotor implements Motor {
                     // The short way swings its tail into a wall: it goes round the other way, and keeps to it until
                     // on course, as its tail swinging clear would otherwise send it back the short way.
                     float other = mob.rotationYaw - Math.signum(delta) * speed;
+                    if (holding && Math.abs(delta) < 90) return true;
                     if (longWay != 0 || delta == 0
                         || !clearance.fits(mob, clearance.turned(mob, pose, other, mob.rotationPitch), now)) {
                         unwind = (int) -Math.signum(MathHelper.wrapAngleTo180_float(next - mob.rotationYaw));
@@ -220,6 +330,19 @@ public final class ColossoteusMotor implements Motor {
                     next = other;
                 }
             }
+        }
+        // Held from turning back the other way so soon, it waits, as on its way: it isn't boxed in.
+        turnTo(next);
+        return true;
+    }
+
+    /** Takes a heading, unless that turns it back the other way too soon after its last turn. */
+    private boolean turnTo(float next) {
+        int way = (int) Math.signum(MathHelper.wrapAngleTo180_float(next - mob.rotationYaw));
+        if (way != 0 && way == -lastTurn && mob.ticksExisted - lastTurnTick < REVERSAL) return false;
+        if (way != 0) {
+            lastTurn = way;
+            lastTurnTick = mob.ticksExisted;
         }
         mob.rotationYaw = next;
         mob.renderYawOffset = mob.rotationYawHead = mob.rotationYaw;
@@ -242,8 +365,7 @@ public final class ColossoteusMotor implements Motor {
         BodyPose pose = clearance.pose(mob);
         if (!clearance.fits(mob, clearance.turned(mob, pose, next, mob.rotationPitch), clearance.measure(mob, pose)))
             return false;
-        mob.rotationYaw = next;
-        mob.renderYawOffset = mob.rotationYawHead = mob.rotationYaw;
+        turnTo(next);
         pitch(0, 2);
         mob.swimThrust = 0;
         submerge();
@@ -294,11 +416,11 @@ public final class ColossoteusMotor implements Motor {
     private static double ceiling(EntityColossoteus mob, double surface) {
         if (!Double.isFinite(surface)) return Double.POSITIVE_INFINITY;
         if (mob.swimDepth() == Depth.BREACH) return surface - ColossoteusCombatRules.BREACH_DEPTH;
-        if (mob.swimDepth() == Depth.ENGAGE) return surface - 8;
+        if (mob.swimDepth() == Depth.ENGAGE) return surface - ColossoteusCombatRules.ENGAGE_DEPTH;
         double top = 0;
         for (EntityColossoteusPart part : mob.getBodyParts())
             if (part.canBeCollidedWith()) top = Math.max(top, part.boundingBox.maxY - mob.posY);
-        return surface - Math.max(11.5, top + ColossoteusCombatRules.SUBMERGE_MARGIN);
+        return surface - Math.max(ColossoteusCombatRules.DEEP_DEPTH, top + ColossoteusCombatRules.SUBMERGE_MARGIN);
     }
 
     /**
@@ -309,14 +431,24 @@ public final class ColossoteusMotor implements Motor {
         double surface = surface(mob, x, z);
         if (!Double.isFinite(surface)) return y;
         double held = Math.min(y, ceiling(mob, surface));
-        int bx = MathHelper.floor_double(x), bz = MathHelper.floor_double(z), by = (int) surface - 1;
+        // Where it is shallower, on the bed: on the highest of it under its box, its corners and middle, as its box
+        // rests there on a sloping bed.
+        double half = mob.width / 2 - .01;
         int lowest = Math.max(1, MathHelper.floor_double(held) - 1);
-        while (by > lowest && !mob.worldObj.getBlock(bx, by, bz)
-            .getMaterial()
-            .blocksMovement()) by--;
-        if (mob.worldObj.getBlock(bx, by, bz)
-            .getMaterial()
-            .blocksMovement()) held = Math.max(held, by + 1 + .1);
+        for (double[] c : new double[][] { { 0, 0 }, { -half, -half }, { half, -half }, { -half, half },
+            { half, half } }) {
+            int bx = MathHelper.floor_double(x + c[0]), bz = MathHelper.floor_double(z + c[1]);
+            // The bed is what has no water under it: a raft or a bridge over the water is a roof, not somewhere to
+            // lie, and it stays at its depth under one.
+            int bed = Integer.MIN_VALUE;
+            for (int by = lowest; by < surface; by++) {
+                Material material = mob.worldObj.getBlock(bx, by, bz)
+                    .getMaterial();
+                if (material == Material.water) break;
+                if (material.blocksMovement()) bed = by;
+            }
+            if (bed != Integer.MIN_VALUE) held = Math.max(held, bed + 1 + .1);
+        }
         return held;
     }
 
@@ -335,6 +467,12 @@ public final class ColossoteusMotor implements Motor {
     public static double surface(EntityColossoteus mob, double px, double pz) {
         int bx = MathHelper.floor_double(px), bz = MathHelper.floor_double(pz), y = MathHelper.floor_double(mob.posY);
         if (!mob.worldObj.blockExists(bx, y, bz)) return Double.POSITIVE_INFINITY;
+        // Under the bed there, as at a shelf above its depth: up out of it first.
+        for (int top = Math.min(254, y + 32); y < top; y++) {
+            Material material = mob.worldObj.getBlock(bx, y, bz)
+                .getMaterial();
+            if (material == Material.air || material == Material.water) break;
+        }
         int floor = Math.max(1, y - 16);
         while (y > floor && mob.worldObj.getBlock(bx, y, bz)
             .getMaterial() == Material.air) y--;
@@ -368,6 +506,6 @@ public final class ColossoteusMotor implements Motor {
 
     /** Nose-down rotation lifts the trailing tail; only allow it once the body is deep enough. */
     public static float submergedPitch(float requested, double depth) {
-        return Math.min(requested, (float) MathHelper.clamp_double((depth - 12) * 2, 0, 25));
+        return Math.min(requested, (float) MathHelper.clamp_double((depth - 12 - ColossoteusRig.LIFT) * 2, 0, 25));
     }
 }

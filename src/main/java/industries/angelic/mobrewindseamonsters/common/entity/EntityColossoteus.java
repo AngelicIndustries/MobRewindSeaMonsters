@@ -1,5 +1,12 @@
 package industries.angelic.mobrewindseamonsters.common.entity;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
@@ -9,8 +16,6 @@ import net.minecraft.entity.IEntityMultiPart;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.boss.EntityDragonPart;
 import net.minecraft.entity.monster.EntityMob;
-import net.minecraft.entity.passive.EntityVillager;
-import net.minecraft.entity.passive.EntityWaterMob;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
@@ -34,15 +39,18 @@ import industries.angelic.behavioral.core.nav.Footprint;
 import industries.angelic.behavioral.core.nav.Free;
 import industries.angelic.behavioral.core.nav.Level;
 import industries.angelic.behavioral.core.node.Nodes;
+import industries.angelic.behavioral.core.tune.Relation;
+import industries.angelic.behavioral.core.tune.Tuning;
 import industries.angelic.behavioral.entity.Behavior;
 import industries.angelic.behavioral.entity.body.BodyClearance;
 import industries.angelic.behavioral.entity.body.BodyPose;
 import industries.angelic.behavioral.entity.body.BodyShape;
+import industries.angelic.behavioral.entity.body.PosableBones;
 import industries.angelic.behavioral.entity.body.Tail;
 import industries.angelic.behavioral.entity.nav.NavProfile;
+import industries.angelic.behavioral.entity.tune.Selectors;
 import industries.angelic.behavioral.host.Hosts;
-import industries.angelic.mobrewind.common.entity.EntityCachalotWhale;
-import industries.angelic.mobrewind.common.entity.EntityOrca;
+import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
 import industries.angelic.mobrewindseamonsters.common.entity.ai.ColossoteusCombatRules;
 import industries.angelic.mobrewindseamonsters.common.entity.ai.ColossoteusGoals;
 import industries.angelic.mobrewindseamonsters.common.entity.ai.ColossoteusMotor;
@@ -53,31 +61,52 @@ import io.netty.buffer.ByteBuf;
 
 /** Original 1.7.10 implementation. Geometry, animations and sounds come only from the user's original jar. */
 public final class EntityColossoteus extends EntityMob
-    implements GeoEntity, IEntityMultiPart, IEntityAdditionalSpawnData {
+    implements GeoEntity, IEntityMultiPart, IEntityAdditionalSpawnData, PosableBones {
 
     public static final int ROAR = 1, BITE = 2, SONAR = 3;
+    /**
+     * Its box covers its head and body, its jaw and folded fins at the bottom of it: 6 across and 9 tall. Its tail and
+     * its fins spread reach beyond, and its back rides a little over it at its full stroke; its parts' clearance keeps
+     * those out of blocks.
+     */
+    public static final float WIDTH = 6, HEIGHT = 9;
 
     /**
-     * It swims through water its whole body fits in, holding its depth unless the bed or the way makes it change, on
-     * turns no tighter than it makes them at a cruise, 1.5 degrees a tick, backing up where it has to and keeping to
-     * the middle of channels. Its head and body, and its fins out to either side, are checked against banks as it
-     * plans; its tail follows its path.
+     * It swims through water deep enough to keep its whole body under, holding its depth unless the bed or the way
+     * makes it change, on turns no tighter than it makes them at a cruise, 1.5 degrees a tick, and where it has no room
+     * for those it turns on the spot about its middle, backing up only with its nose in a corner, never backing and
+     * filling; it keeps to the middle of channels. Its head and body, with its fins folded along its flanks as it folds
+     * them by banks, are checked against banks as it plans; its tail follows its path. Cruising deep, it is planned
+     * 14 blocks down, as its motor holds it; risen to engage prey in the water, 10.5.
      */
-    private static final NavProfile NAV = NavProfile.of(Level.of(Free.swimmer()))
-        .withBudget(600, 300)
-        .turning(8, true)
-        .rigid(
-            Footprint.of(3.4, 11.9, 3.2)
-                .and(-3.4, 11, 8.7))
-        .roomy(6, 0, 1);
+    private static NavProfile nav(int under) {
+        return NavProfile.of(
+            Level.of(Free.swimmer())
+                .under(under))
+            .withBudget(1500, 150)
+            .turning(8, true)
+            .spinning()
+            .rigid(Footprint.of(3.4, 11.9, 3.6))
+            .roomy(6, 0, 1);
+    }
+
+    // Its box is planned 10 cells tall, as a body 9 tall may stand across 10: its root 14 under the surface leaves 4
+    // cells of water over it, 10.5 under leaves 1.
+    private static final NavProfile NAV = nav(4)
+        .<EntityColossoteus>whenever(mob -> mob.swimDepth() != ColossoteusMotor.Depth.DEEP, nav(1));
+
+    /** Its tuning: {@code config/behavioral/mobrewindseamonsters/colossoteus.json}. */
+    public static final Tuning TUNING = Tuning.of(MobRewindSeaMonsters.MODID, "colossoteus");
+    /** What it hunts; a pack can change it in its tuning file. */
+    public static final Relation HUNTS = TUNING.relation("hunts", "player", "Villager");
 
     public static final Behavior<EntityColossoteus> BEHAVIOR = Behavior.builder(
         Nodes.parallel(
             "ai",
             ModernGoals.<EntityColossoteus>targetSelector()
-                .add(0, "reengage", p -> new ColossoteusGoals.Reengage(p, NAV))
                 .add(1, "hurtBy", p -> new TargetGoals.HurtBy<>(p, NAV, false))
-                .add(2, "players", p -> new Prey<EntityPlayer>(p, EntityPlayer.class, 10, target -> true) {
+                // What it hunts, as its tuning file has it: by default players and villagers, not in the original.
+                .add(2, "prey", p -> new Prey(p) {
 
                     private boolean retaining;
 
@@ -97,17 +126,6 @@ public final class EntityColossoteus extends EntityMob
                         return retaining ? Math.max(64, super.getFollowDistance()) : super.getFollowDistance();
                     }
                 })
-                // Not in the original: it takes villagers as it takes players.
-                .add(3, "villagers", p -> new Prey<>(p, EntityVillager.class, 10, target -> true))
-                .add(
-                    4,
-                    "swimmers",
-                    p -> new Prey<>(
-                        p,
-                        EntityLivingBase.class,
-                        20,
-                        e -> e instanceof EntityWaterMob || e instanceof EntityCachalotWhale
-                            || e instanceof EntityOrca))
                 .build(),
             ModernGoals.<EntityColossoteus>goalSelector()
                 .add(0, "escapeShallows", p -> new ColossoteusGoals.EscapeShallows(p, NAV))
@@ -115,7 +133,8 @@ public final class EntityColossoteus extends EntityMob
                 .add(2, "leap", p -> new ColossoteusGoals.Leap(p, NAV))
                 .add(3, "sonar", p -> new ColossoteusGoals.Sonar(p, NAV))
                 .add(4, "hunt", p -> new ColossoteusGoals.Hunt(p, NAV))
-                .add(5, "wander", p -> new ColossoteusGoals.Wander(p, NAV))
+                .add(5, "comeBack", p -> new ColossoteusGoals.ComeBack(p, NAV))
+                .add(6, "wander", p -> new ColossoteusGoals.Wander(p, NAV))
                 .build(),
             // Its motor stops within 0.6 blocks of where it is sent, not within its size as modern's would.
             ModernGoals.controls(EntityColossoteus::isNoAI, 0.6)))
@@ -134,32 +153,97 @@ public final class EntityColossoteus extends EntityMob
      * Its target goals, which pass over prey it gave up on for a while: the nearest prey is often one it can't reach,
      * and taking it again at once kept it waiting on it while others stood within a leap.
      */
-    private static class Prey<T extends EntityLivingBase> extends EntityAINearestTarget3D<EntityColossoteus, T> {
+    private static class Prey extends EntityAINearestTarget3D<EntityColossoteus, EntityLivingBase> {
 
-        Prey(String path, Class<T> type, int chance, java.util.function.Predicate<T> which) {
-            super(path, NAV, type, chance, false, false, which);
+        Prey(String path) {
+            super(path, NAV, EntityLivingBase.class, 10, false, false, target -> Selectors.in(HUNTS, target));
         }
 
         @Override
         protected boolean canAttack(EntityLivingBase target) {
-            return !mob.gaveUpOn(target) && super.canAttack(target);
+            return target != mob && !mob.gaveUpOn(target) && super.canAttack(target);
+        }
+
+        private EntityLivingBase rower;
+        private int looksAt;
+
+        /**
+         * A boat on the water it notices from {@link #BOAT_NOTICE} blocks, at its next look twice a second: a hull
+         * cutting the surface carries further than a swimmer, and at a boat's speed its one in ten chance to notice
+         * prey let a boat by more often than not.
+         */
+        @Override
+        public boolean canUse() {
+            rower = null;
+            // Its own count: its target goals aren't asked every tick.
+            if (mob.ticksExisted >= looksAt) {
+                looksAt = mob.ticksExisted + 10;
+                double best = BOAT_NOTICE * BOAT_NOTICE;
+                for (Object o : mob.worldObj.playerEntities) {
+                    EntityPlayer player = (EntityPlayer) o;
+                    double distance = mob.getDistanceSqToEntity(player);
+                    if (distance > best || ColossoteusBoatCombat.boat(player) == null
+                        || !Selectors.in(HUNTS, player)
+                        || !canAttack(player)) continue;
+                    best = distance;
+                    rower = player;
+                }
+                if (rower != null) return true;
+            }
+            return super.canUse();
+        }
+
+        @Override
+        public void start() {
+            EntityLivingBase noticed = rower;
+            super.start();
+            if (noticed != null) mob.setAttackTarget(noticed);
+        }
+
+        /**
+         * Prey in the water it has taken up it keeps after well past where it notices prey: turning its long body round
+         * takes it seconds, and a boat rowed off is past its notice by then, though it swims twice as fast.
+         */
+        @Override
+        public boolean canContinueToUse() {
+            EntityLivingBase target = mob.getAttackTarget();
+            if (target == null || !target.isEntityAlive()
+                || target instanceof EntityPlayer && ((EntityPlayer) target).capabilities.disableDamage) return false;
+            if (!ColossoteusBoatCombat.aquatic(target)) return super.canContinueToUse();
+            return mob.getDistanceSqToEntity(target) <= CHASE_RANGE * CHASE_RANGE;
         }
     }
 
+    /** Its growls, three of them, which it also gives when hurt, at their own pitch then. */
+    public static final String BITE_SOUND = "thalassophobia:entity.colossoteus.hurt";
+
+    /** How far off it notices a boat with prey in it, blocks. */
+    public static final double BOAT_NOTICE = 64;
+
+    /** How far it keeps after prey in the water it has taken up, blocks; it notices prey within 40. */
+    public static final double CHASE_RANGE = 96;
+
     private final java.util.Map<Entity, Integer> givenUp = new java.util.WeakHashMap<>();
+    /** Where it gave up prey, and until when it passes over prey there. */
+    private final java.util.List<double[]> givenUpAt = new java.util.ArrayList<>();
+    /** How near where it gave up prey other prey is passed over too, blocks. */
+    private static final double GIVE_UP_REACH = 16;
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     /** What its goals ask of its motor, and what the motor asks of its travel. */
     private ColossoteusMotor.Depth swimDepth = ColossoteusMotor.Depth.DEEP;
     private Float aimPitch;
     public float swimVertical, swimThrust;
     public double waterCeiling = Double.POSITIVE_INFINITY, waterFloor = Double.NEGATIVE_INFINITY;
+    /** The height its hunt wants its root at to close its jaws on prey in the water this tick, or NaN. */
+    public double strikeY = Double.NaN;
     private int biteCooldown, sonarCooldown, leapCooldown;
     /** Its answer to being shot from where it can't reach: see {@link ColossoteusGoals.Retreat}. */
-    private final ColossoteusCombatRules.RangedPressure pressure = new ColossoteusCombatRules.RangedPressure();
     private EntityLivingBase shooter;
     private Vec3 threat;
     private boolean retreating, hitWhileRetreating;
-    private int reengageTicks, quietTicks = ColossoteusCombatRules.RETREAT_TIME;
+    /** Where it was when shot from out of its reach, and the ticks left to come back there after its retreat. */
+    private Vec3 shotAt;
+    private int comeBackTicks;
     private final EntityColossoteusPart[] bodyParts = new EntityColossoteusPart[ColossoteusRig.PARTS.length];
     /** Its stroke never damps below this: it still swims, its tail beating a fifth as far. */
     private static final float MIN_STROKE = .2F;
@@ -167,17 +251,30 @@ public final class EntityColossoteus extends EntityMob
     private static final double PIVOT = 2.7;
     /**
      * Its tail's three bones trail its body through the water, steering round blocks, rather than swing round with it:
-     * from where its model's tail starts, as long and thick as its bones, each bending at most 35 degrees, and easing
+     * from where its model's tail starts, as long and thick as its bones, the last as wide as its flukes, each bending
+     * at
+     * most 35 degrees, and easing
      * back toward its model's own shape and beat. Its renderer fits the bones to these joints.
      */
-    private final Tail tail = new Tail(8.8, 4.7, new double[] { 5.58, 5.56, 6.59 }, new double[] { 2.4, 1.9, .8 }, 35)
+    private final Tail tail = new Tail(8.8, 7.2, new double[] { 5.58, 5.56, 6.59 }, new double[] { 2.4, 1.9, 1.6 }, 35)
         .straightens(.15);
     private float stroke = 1, prevStroke = 1;
     /**
-     * How much of its swim it shows, blended in from its still pose: all of it swimming, a tenth holding still, as it
-     * needn't beat then.
+     * How much of its swim it shows, blended in from its still pose: all of it swimming, a third holding still, a slow
+     * beat that keeps it looking alive.
      */
     private float beat = 1, prevBeat = 1;
+    /** How far its fins are folded flat along its flanks, 0 spread and 1 flat, and how far it wants them. */
+    private float fold, prevFold, foldWanted;
+    /**
+     * Blocks from its spread fins at which a bank makes it fold them, and that it wants clear of them before it spreads
+     * them again, so they never spread into a bank they just folded for.
+     */
+    private static final double FIN_NEAR = 2, FIN_CLEAR = 3.5;
+    /** How long its fins take to fold or spread, ticks. */
+    private static final int FOLD_TICKS = 20;
+    /** How far it gets in that time setting off from rest, blocks. */
+    private static final double FOLD_WAY = 10;
     /** The front of its gape and the way its head faces, in the world, as its model had them after its last move. */
     private double[] mouth;
     /** The fullest stroke that lets it make the move or turn it was held up making this tick. */
@@ -190,12 +287,12 @@ public final class EntityColossoteus extends EntityMob
 
     public EntityColossoteus(World world) {
         super(world);
-        setSize(6, 4);
+        setSize(WIDTH, HEIGHT);
         for (int i = 0; i < bodyParts.length; i++)
             bodyParts[i] = new EntityColossoteusPart(this, ColossoteusRig.PARTS[i]);
         stepHeight = 1;
         experienceValue = 60;
-        ignoreFrustumCheck = true; // The authored tail extends well outside its 6x4 gameplay collider.
+        ignoreFrustumCheck = true; // Its tail extends well outside its box.
         renderDistanceWeight = 8;
     }
 
@@ -211,6 +308,7 @@ public final class EntityColossoteus extends EntityMob
         dataWatcher.addObject(25, 0F);
         dataWatcher.addObject(26, (byte) 0); // Server-selected trace identity; client replica UUIDs can differ.
         dataWatcher.addObject(27, 1F); // Its stroke, damped where its tail beat would hit the bed or the roof.
+        dataWatcher.addObject(28, 0F); // How far its fins are folded.
     }
 
     @Override
@@ -251,12 +349,41 @@ public final class EntityColossoteus extends EntityMob
 
     @Override
     public float getEyeHeight() {
-        // The imported head is above the 6x4 movement box. Its old belly-height ray hit the bank itself.
-        return 6;
+        // Its head is at the top of its box. A ray from its belly's height hit the bank itself.
+        return 8.5F;
     }
 
     @Override
     protected void fall(float distance) {} // No legacy beach/fall damage loops for this large swimmer.
+
+    /**
+     * Its sounds come from the part of it that shares the listener's side of the water. Vanilla plays a mob's sounds
+     * at its feet, which are under water while its head is out, and a surface takes nearly all of a sound that
+     * crosses it. So each listener gets the sound where {@link ColossoteusCombatRules#soundY} puts it for them.
+     */
+    @Override
+    public void playSound(String name, float volume, float pitch) {
+        if (worldObj.isRemote) {
+            super.playSound(name, volume, pitch);
+            return;
+        }
+        net.minecraftforge.event.entity.PlaySoundAtEntityEvent event = new net.minecraftforge.event.entity.PlaySoundAtEntityEvent(
+            this,
+            name,
+            volume,
+            pitch);
+        if (net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event)) return;
+        double surface = ColossoteusMotor.surface(this, posX, posZ), range = volume > 1 ? 16 * volume : 16;
+        for (Object each : worldObj.playerEntities) {
+            if (!(each instanceof net.minecraft.entity.player.EntityPlayerMP)) continue;
+            net.minecraft.entity.player.EntityPlayerMP player = (net.minecraft.entity.player.EntityPlayerMP) each;
+            double y = ColossoteusCombatRules
+                .soundY(boundingBox.minY, boundingBox.maxY, surface, player.isInsideOfMaterial(Material.water));
+            if (player.playerNetServerHandler == null || player.getDistanceSq(posX, y, posZ) >= range * range) continue;
+            player.playerNetServerHandler.sendPacket(
+                new net.minecraft.network.play.server.S29PacketSoundEffect(event.name, posX, y, posZ, volume, pitch));
+        }
+    }
 
     @Override
     protected String getLivingSound() {
@@ -299,6 +426,90 @@ public final class EntityColossoteus extends EntityMob
             .withLift(MIN_STROKE);
         double yaw = Math.toRadians(rotationYaw);
         return !clearance.fits(this, now.moved(-Math.sin(yaw), 0, Math.cos(yaw)), clearance.measure(this, now));
+    }
+
+    /**
+     * Whether a block on ahead only its fins would be in blocks, and they aren't folded flat yet: it then folds them
+     * and keeps them folded two seconds, by when it is in the channel that keeps them so.
+     */
+    public boolean foldsToPass() {
+        if (fold >= 1) return false;
+        long ahead = partsBlockedAhead();
+        if (ahead == 0 || (ahead & ~FINS) != 0) return false;
+        foldHeld = 40;
+        return true;
+    }
+
+    /** Its fins among its parts. */
+    private static final long FINS = 1 << 9 | 1 << 10;
+    /** Ticks its fins stay folded whatever is near, after folding to pass. */
+    private int foldHeld;
+
+    /** For its trace: which parts a block on ahead would put in blocks, at its shortest beat, one bit each. */
+    public long partsBlockedAhead() {
+        BodyClearance<EntityColossoteus> clearance = BEHAVIOR.clearance();
+        BodyPose now = clearance.pose(this)
+            .withLift(MIN_STROKE);
+        double yaw = Math.toRadians(rotationYaw);
+        return clearance.blocked(this, now.moved(-Math.sin(yaw), 0, Math.cos(yaw)));
+    }
+
+    /**
+     * Its gape were it pitched so with its swim as it is now, as {@link ColossoteusRig#mouthAt}; null without its rig.
+     * Worked out once a tick for each pitch, as its lunge asks from many spots.
+     */
+    public double[] gapeAt(float pitch) {
+        ColossoteusRig rig = ColossoteusRig.get();
+        if (rig == null) return null;
+        if (gapesTick != ticksExisted) {
+            gapes.clear();
+            gapesTick = ticksExisted;
+        }
+        return gapes.computeIfAbsent(pitch, p -> rig.mouthAt(this, p));
+    }
+
+    private final java.util.Map<Float, double[]> gapes = new java.util.HashMap<>();
+    private int gapesTick = -1;
+
+    /** How far its fins are folded flat along its flanks, 0 spread and 1 flat, interpolated between ticks. */
+    public float finFold(float partial) {
+        return prevFold + (fold - prevFold) * partial;
+    }
+
+    /** Whether anything solid is within {@code margin} blocks across of its fins, were they spread as it swims now. */
+    private boolean finsCrowded(double margin) {
+        ColossoteusRig rig = ColossoteusRig.get();
+        if (rig == null) return false;
+        float oldFold = fold, oldPrevFold = prevFold;
+        fold = prevFold = 0;
+        double[][] bounds;
+        try {
+            bounds = rig.bounds(rig.pose(this, 1, false), rotationYaw);
+        } finally {
+            fold = oldFold;
+            prevFold = oldPrevFold;
+        }
+        for (int part = 6; part < 8; part++) {
+            double[] b = bounds[part];
+            if (!Double.isFinite(b[0])) continue;
+            // And along its way, as far as it swims in the second its fins take to fold, or setting off, as far as
+            // it gets in that second from rest: at speed it would be at a river's mouth with them still spread.
+            double wayX = motionX * FOLD_TICKS, wayZ = motionZ * FOLD_TICKS;
+            if (moveForward > 0 && wayX * wayX + wayZ * wayZ < FOLD_WAY * FOLD_WAY) {
+                wayX = -Math.sin(Math.toRadians(rotationYaw)) * FOLD_WAY;
+                wayZ = Math.cos(Math.toRadians(rotationYaw)) * FOLD_WAY;
+            }
+            int x0 = MathHelper.floor_double(posX + b[0] - margin + Math.min(0, wayX)),
+                x1 = MathHelper.floor_double(posX + b[3] + margin + Math.max(0, wayX));
+            int y0 = MathHelper.floor_double(posY + b[1]), y1 = MathHelper.floor_double(posY + b[4]);
+            int z0 = MathHelper.floor_double(posZ + b[2] - margin + Math.min(0, wayZ)),
+                z1 = MathHelper.floor_double(posZ + b[5] + margin + Math.max(0, wayZ));
+            for (int x = x0; x <= x1; x++)
+                for (int z = z0; z <= z1; z++) for (int y = y0; y <= y1; y++) if (worldObj.getBlock(x, y, z)
+                    .getMaterial()
+                    .blocksMovement()) return true;
+        }
+        return false;
     }
 
     /** How much of its swim's beat it shows, interpolated between ticks; see {@link #beat}. */
@@ -456,6 +667,63 @@ public final class EntityColossoteus extends EntityMob
     }
 
     /**
+     * {@link #partsInBlocksAt} as it would be there doing an action, as its hunt plans where to wait (0, swimming) and
+     * its lunge plans for the bite it will make: its clearance holds the action's sweep then, its fins folded, as
+     * it holds them by a bank, and its stroke at its shortest, as it shortens it wherever its full beat has no room.
+     */
+    public int partsInBlocksAt(double x, double y, double z, float yaw, float pitch, int action) {
+        planning = action;
+        try {
+            return (int) BEHAVIOR.clearance()
+                .blocked(this, new BodyPose(x, y, z, yaw, pitch, 0, MIN_STROKE));
+        } finally {
+            planning = -1;
+        }
+    }
+
+    /** The action its parts are checked for while a lunge plans, or -1 for the one it is doing. */
+    private int planning = -1;
+
+    /** Its parts' slabs for a pitch, stroke and clips, which its clearance asks for many times a tick. */
+    private static final class SlabCache {
+
+        List<TreeMap<Integer, double[]>> beat, posed;
+    }
+
+    /** A pitch, stroke and the clips its parts sweep through, which its action and whether it is in water decide. */
+    private static final class SlabKey {
+
+        final float pitch, lift;
+        final List<String> clips;
+
+        final boolean planning;
+
+        SlabKey(float pitch, float lift, List<String> clips, boolean planning) {
+            this.pitch = pitch;
+            this.lift = lift;
+            this.clips = clips;
+            this.planning = planning;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (!(o instanceof SlabKey)) return false;
+            SlabKey k = (SlabKey) o;
+            return k.pitch == pitch && k.lift == lift && k.planning == planning && k.clips.equals(clips);
+        }
+
+        @Override
+        public int hashCode() {
+            return ((Float.floatToIntBits(pitch) * 31 + Float.floatToIntBits(lift)) * 31 + clips.hashCode()) * 2
+                + (planning ? 1 : 0);
+        }
+    }
+
+    /** This tick's slabs: they hold for a tick, as its pose does. */
+    private final Map<SlabKey, SlabCache> slabs = new HashMap<>();
+    private int slabsTick = -1;
+
+    /**
      * Where its parts can be for a heading, pitch and stroke, the shape's lift: all its swim or idle loop sweeps them
      * through at that stroke, and its action's, and while it changes action the last one's, so its tail beat and its
      * bite keep clear of blocks too. One part a box, head and jaw first.
@@ -465,15 +733,51 @@ public final class EntityColossoteus extends EntityMob
         @Override
         public void parts(EntityColossoteus body, BodyPose pose, Parts out) {
             ColossoteusRig rig = ColossoteusRig.get();
-            // Lunging, it rides up the bank, its chin and belly on it, as an orca does a beach.
-            if (rig == null || body.isLunging()) return;
+            if (rig == null) return;
+            // Lunging or not, the same: no part of it goes into a bank, so prey only its head in the bank could reach
+            // is out of reach. Its chin and belly may ride up a bed, as an orca's do a beach, touching it.
             boolean water = body.isInWater();
-            double[][] bounds = rig.sweptBounds(ColossoteusRig.clip(0, water), pose.pitch, pose.yaw, pose.lift);
-            int action = body.getActionAnimation(), previous = body.getPreviousAction();
-            if (action != 0)
-                union(bounds, rig.sweptBounds(ColossoteusRig.clip(action, water), pose.pitch, pose.yaw, pose.lift));
+            int action = body.planning >= 0 ? body.planning : body.getActionAnimation(),
+                previous = body.planning >= 0 ? 0 : body.getPreviousAction();
+            List<String> clips = new ArrayList<>();
+            clips.add(ColossoteusRig.clip(0, water));
+            // Lunging, its jaw is kept out of blocks as it is drawn each tick, open or shut, not over its whole bite at
+            // once: that would keep its jaws a gape's swing off any bank, where its bite never reaches.
+            if (action != 0 && !(body.isLunging() && body.planning < 0)) clips.add(ColossoteusRig.clip(action, water));
             if (previous != 0 && previous != action && body.animationTime(0) - body.getActionStart() < 4)
-                union(bounds, rig.sweptBounds(ColossoteusRig.clip(previous, water), pose.pitch, pose.yaw, pose.lift));
+                clips.add(ColossoteusRig.clip(previous, water));
+            // Its tail's segments take their height from its bones' whole sweeps; its head, jaw, body and fins a slab
+            // along them at a time, so a pitched jaw isn't one box over all the space under and over it.
+            double[][] bounds = null;
+            for (String clip : clips) {
+                double[][] more = rig.sweptBounds(clip, pose.pitch, pose.yaw, pose.lift);
+                if (bounds == null) bounds = more;
+                else union(bounds, more);
+            }
+            // Its slabs are the same all tick for a pitch and stroke, whatever its place and heading: worked out once.
+            if (body.slabsTick != body.ticksExisted) {
+                body.slabs.clear();
+                body.slabsTick = body.ticksExisted;
+            }
+            SlabKey key = new SlabKey(pose.pitch, pose.lift, clips, body.planning >= 0);
+            SlabCache cache = body.slabs.get(key);
+            if (cache == null) {
+                cache = new SlabCache();
+                for (String clip : clips)
+                    cache.beat = unionSlabs(cache.beat, rig.sweptSlabs(clip, pose.pitch, pose.lift));
+                cache.posed = posedSlabs(body, rig, pose);
+                body.slabs.put(key, cache);
+            }
+            List<TreeMap<Integer, double[]>> beat = cache.beat, posed = ColossoteusRig.turn(cache.posed, pose.yaw);
+            // Head, jaw and body as posed; its tail where its path put it, up and down all its beat sweeps; its fins.
+            for (int i = 0; i < 3; i++) front(out, beat.get(i), posed.get(i));
+            body.tail.parts(pose, new double[][] { height(bounds[3]), height(bounds[4]), height(bounds[5]) }, out);
+            for (int i = 6; i < 8; i++) front(out, beat.get(i), posed.get(i));
+        }
+
+        /** Its slabs as it holds itself at the pose's pitch and stroke, in its model's frame. */
+        private static List<TreeMap<Integer, double[]>> posedSlabs(EntityColossoteus body, ColossoteusRig rig,
+            BodyPose pose) {
             // Across, the pose it holds now, so it fits by banks as slim as it is; up and down, all its beat sweeps.
             float oldPitch = body.rotationPitch, oldPrevPitch = body.prevRotationPitch, oldStroke = body.stroke,
                 oldPrevStroke = body.prevStroke;
@@ -482,9 +786,15 @@ public final class EntityColossoteus extends EntityMob
             // Its space is all its full beat sweeps, whether or not it shows it now.
             float oldBeat = body.beat, oldPrevBeat = body.prevBeat;
             body.beat = body.prevBeat = 1;
-            double[][] posed;
             try {
-                posed = rig.bounds(rig.pose(body, 1, false), pose.yaw);
+                // Planning where it would be, as it swims there, fins folded as by a bank, not as it is now.
+                if (body.planning >= 0) return rig.modelSlabs(
+                    rig.planPose(
+                        body.planning,
+                        body.animationTime(1) + body.getEntityId() * 17D,
+                        pose.pitch,
+                        pose.lift));
+                return rig.modelSlabs(rig.pose(body, 1, false));
             } finally {
                 body.rotationPitch = oldPitch;
                 body.prevRotationPitch = oldPrevPitch;
@@ -493,10 +803,6 @@ public final class EntityColossoteus extends EntityMob
                 body.beat = oldBeat;
                 body.prevBeat = oldPrevBeat;
             }
-            // Head, jaw and body as posed; its tail where its path put it, up and down all its beat sweeps; its fins.
-            for (int i = 0; i < 3; i++) front(out, bounds[i], posed[i]);
-            body.tail.parts(pose, new double[][] { height(bounds[3]), height(bounds[4]), height(bounds[5]) }, out);
-            for (int i = 6; i < 8; i++) front(out, bounds[i], posed[i]);
         }
 
         @Override
@@ -517,10 +823,41 @@ public final class EntityColossoteus extends EntityMob
             return beat == null ? null : new double[] { beat[1], beat[4] };
         }
 
-        /** A part of its head or body: across as posed, up and down all its beat sweeps. */
-        private static void front(Parts out, double[] beat, double[] now) {
-            if (beat == null || now == null || !Double.isFinite(now[0]) || !Double.isFinite(now[5])) out.none();
-            else out.add(now[0], beat[1], now[2], now[3], beat[4], now[5]);
+        /**
+         * A part of its head or body, a box a slab along it: across as posed, up and down as low and high as all its
+         * beat sweeps that slab.
+         */
+        private static void front(Parts out, TreeMap<Integer, double[]> beat, TreeMap<Integer, double[]> now) {
+            boolean first = true;
+            for (Map.Entry<Integer, double[]> slab : now.entrySet()) {
+                double[] box = slab.getValue(), sweep = beat.get(slab.getKey());
+                double low = sweep == null ? box[1] : Math.min(box[1], sweep[0]),
+                    high = sweep == null ? box[4] : Math.max(box[4], sweep[1]);
+                if (!Double.isFinite(box[0]) || !Double.isFinite(box[5])) continue;
+                if (first) out.add(box[0], low, box[2], box[3], high, box[5]);
+                else out.also(box[0], low, box[2], box[3], high, box[5]);
+                first = false;
+            }
+            if (first) out.none();
+        }
+
+        private static List<TreeMap<Integer, double[]>> unionSlabs(List<TreeMap<Integer, double[]>> into,
+            List<TreeMap<Integer, double[]>> more) {
+            if (into == null) {
+                into = new ArrayList<>();
+                for (TreeMap<Integer, double[]> part : more) into.add(new TreeMap<>(part));
+                return into;
+            }
+            for (int i = 0; i < into.size(); i++) for (Map.Entry<Integer, double[]> slab : more.get(i)
+                .entrySet()) {
+                    double[] was = into.get(i)
+                        .get(slab.getKey()), now = slab.getValue();
+                    into.get(i)
+                        .put(
+                            slab.getKey(),
+                            was == null ? now : new double[] { Math.min(was[0], now[0]), Math.max(was[1], now[1]) });
+                }
+            return into;
         }
 
         private static void union(double[][] into, double[][] more) {
@@ -540,16 +877,28 @@ public final class EntityColossoteus extends EntityMob
             .wayBlocked(this, -Math.sin(yaw) * distance, 0, Math.cos(yaw) * distance);
     }
 
-    /** Gives up its prey as out of reach: its target goals pass over it for {@link #GIVE_UP_TIME} ticks. */
+    /**
+     * Gives up its prey as out of reach: its target goals pass over it, and other prey within {@link #GIVE_UP_REACH}
+     * blocks of where it was, for {@link #GIVE_UP_TIME} ticks, as what kept it from them keeps it from those too.
+     */
     public void giveUp(EntityLivingBase target) {
-        if (target != null) givenUp.put(target, ticksExisted + GIVE_UP_TIME);
+        if (target != null) {
+            givenUp.put(target, ticksExisted + GIVE_UP_TIME);
+            givenUpAt.add(new double[] { target.posX, target.posZ, ticksExisted + GIVE_UP_TIME });
+        }
         traceCombat("GIVE_UP", "target=" + (target == null ? "none" : target.getEntityId()));
         setAttackTarget(null);
     }
 
     public boolean gaveUpOn(Entity target) {
         Integer until = givenUp.get(target);
-        return until != null && ticksExisted < until;
+        if (until != null && ticksExisted < until) return true;
+        givenUpAt.removeIf(at -> ticksExisted >= at[2]);
+        for (double[] at : givenUpAt) {
+            double dx = target.posX - at[0], dz = target.posZ - at[1];
+            if (dx * dx + dz * dz < GIVE_UP_REACH * GIVE_UP_REACH) return true;
+        }
+        return false;
     }
 
     public boolean isLunging() {
@@ -600,13 +949,24 @@ public final class EntityColossoteus extends EntityMob
         super.onLivingUpdate();
         prevStroke = stroke;
         prevBeat = beat;
+        prevFold = fold;
         // Its full beat from three twentieths of a block a tick, or turning; it eases in quicker than it settles.
         double dx = posX - prevPosX, dy = posY - prevPosY, dz = posZ - prevPosZ;
         double moving = Math.sqrt(dx * dx + dy * dy + dz * dz)
             + Math.abs(MathHelper.wrapAngleTo180_float(rotationYaw - prevRotationYaw)) * .02;
-        beat += MathHelper.clamp_float((float) MathHelper.clamp_double(moving / .15, .1, 1) - beat, -.02F, .05F);
-        if (worldObj.isRemote) stroke = dataWatcher.getWatchableObjectFloat(27);
-        else {
+        beat += MathHelper.clamp_float((float) MathHelper.clamp_double(moving / .15, .3, 1) - beat, -.02F, .05F);
+        if (worldObj.isRemote) {
+            stroke = dataWatcher.getWatchableObjectFloat(27);
+            fold = dataWatcher.getWatchableObjectFloat(28);
+        } else {
+            // Its fins fold flat as a bank comes within a few blocks of them spread, and spread again once well clear,
+            // taking a second either way.
+            if (foldHeld > 0) {
+                foldHeld--;
+                foldWanted = 1;
+            } else if (ticksExisted % 4 == 0) foldWanted = finsCrowded(fold > 0 ? FIN_CLEAR : FIN_NEAR) ? 1 : 0;
+            fold += MathHelper.clamp_float(foldWanted - fold, -1F / FOLD_TICKS, 1F / FOLD_TICKS);
+            dataWatcher.updateObject(28, fold);
             // The fullest stroke that keeps its beat clear: cut back quickly near the bed or the roof, regained slowly.
             // Held up by its own beat, it beats shorter to get through.
             float fits = Math.min(
@@ -627,8 +987,7 @@ public final class EntityColossoteus extends EntityMob
         if (biteCooldown > 0) biteCooldown--;
         if (sonarCooldown > 0) sonarCooldown--;
         if (leapCooldown > 0) leapCooldown--;
-        if (reengageTicks > 0) reengageTicks--;
-        if (quietTicks < ColossoteusCombatRules.RETREAT_TIME) quietTicks++;
+        if (comeBackTicks > 0) comeBackTicks--;
         if (!announced && ticksExisted > 1) {
             announced = true;
             if (!noAI && isInWater() && getActionAnimation() == 0) roar(false);
@@ -648,8 +1007,16 @@ public final class EntityColossoteus extends EntityMob
             : target.attackEntityFrom(
                 DamageSource.causeMobDamage(this),
                 (float) getEntityAttribute(SharedMonsterAttributes.attackDamage).getAttributeValue());
-        if (accepted) playAction(BITE, 16);
-        trace("BITE", "target=" + target.getEntityId() + " accepted=" + accepted);
+        if (accepted) {
+            playAction(BITE, 16);
+            // A short snarl as its jaws close: one of its three growls, picked at random by the sound itself, lower
+            // than when it is hurt and a little different each time.
+            playSound(BITE_SOUND, 3, .65F + rand.nextFloat() * .15F);
+        }
+        trace(
+            "BITE",
+            "target=" + target
+                .getEntityId() + " accepted=" + accepted + " gapeOff=" + Math.sqrt(mouthDistanceSq(target)));
         return accepted;
     }
 
@@ -664,6 +1031,95 @@ public final class EntityColossoteus extends EntityMob
             false) == null;
     }
 
+    /** Turns added to its model's bones by hand in Behavioral's pose editor, radians, by bone. */
+    private final Map<String, float[]> boneTurns = new HashMap<>();
+    /** Its bones' middles as last drawn, kept for the frame they were worked out for. */
+    private Map<String, double[]> boneCenters = Collections.emptyMap();
+    private float boneCentersPartial = Float.NaN;
+    private int boneCentersTick = -1;
+
+    @Override
+    public List<String> boneNames() {
+        ColossoteusRig rig = ColossoteusRig.get();
+        return rig == null ? Collections.emptyList()
+            : new ArrayList<>(
+                rig.model()
+                    .boneLookup()
+                    .keySet());
+    }
+
+    @Override
+    public Map<String, double[]> boneCenters(float partial) {
+        ColossoteusRig rig = ColossoteusRig.get();
+        if (rig == null) return Collections.emptyMap();
+        if (partial != boneCentersPartial || ticksExisted != boneCentersTick) {
+            float yaw = prevRotationYaw + (rotationYaw - prevRotationYaw) * partial;
+            double x = lastTickPosX + (posX - lastTickPosX) * partial,
+                y = lastTickPosY + (posY - lastTickPosY) * partial, z = lastTickPosZ + (posZ - lastTickPosZ) * partial;
+            Map<String, double[]> centers = new HashMap<>();
+            for (Map.Entry<String, double[]> each : rig.boneCenters(rig.pose(this, partial), yaw)
+                .entrySet()) {
+                double[] c = each.getValue();
+                centers.put(each.getKey(), new double[] { x + c[0], y + c[1], z + c[2] });
+            }
+            boneCenters = centers;
+            boneCentersPartial = partial;
+            boneCentersTick = ticksExisted;
+        }
+        return boneCenters;
+    }
+
+    @Override
+    public float[] boneTurn(String bone) {
+        return boneTurns.get(bone);
+    }
+
+    @Override
+    public void setBoneTurn(String bone, float[] turn) {
+        if (turn == null) boneTurns.remove(bone);
+        else boneTurns.put(bone, turn.clone());
+        boneCentersTick = -1;
+    }
+
+    @Override
+    public Map<String, float[]> boneTurns() {
+        return Collections.unmodifiableMap(boneTurns);
+    }
+
+    /** Where its gape is from its root, and which of its parts its pose as drawn puts in blocks. */
+    @Override
+    public List<String> poseReport() {
+        List<String> lines = new ArrayList<>();
+        double yaw = Math.toRadians(rotationYaw), fx = -Math.sin(yaw), fz = Math.cos(yaw), rx = -Math.cos(yaw),
+            rz = -Math.sin(yaw), dx = mouthX() - posX, dz = mouthZ() - posZ;
+        lines.add(
+            String.format(
+                java.util.Locale.ROOT,
+                "its gape at %.3f %.3f %.3f: %.2f ahead of its root, %.2f to its right, %.2f up",
+                mouthX(),
+                mouthY(),
+                mouthZ(),
+                fx * dx + fz * dz,
+                rx * dx + rz * dz,
+                mouthY() - posY));
+        ColossoteusRig rig = ColossoteusRig.get();
+        if (rig != null) {
+            double[][] bounds = rig.bounds(rig.pose(this, 1), rotationYaw);
+            List<String> in = new ArrayList<>();
+            for (int i = 0; i < bounds.length; i++) {
+                double[] b = bounds[i];
+                if (!Double.isFinite(b[0])) continue;
+                AxisAlignedBB box = AxisAlignedBB
+                    .getBoundingBox(posX + b[0], posY + b[1], posZ + b[2], posX + b[3], posY + b[4], posZ + b[5])
+                    .contract(.05, .05, .05);
+                if (!worldObj.func_147461_a(box)
+                    .isEmpty()) in.add(ColossoteusRig.PARTS[i]);
+            }
+            lines.add("its parts in blocks as posed: " + (in.isEmpty() ? "none" : String.join(", ", in)));
+        }
+        return lines;
+    }
+
     /**
      * The front of its gape, where it bites, as its model has it after its last move; three blocks ahead without one.
      */
@@ -672,7 +1128,7 @@ public final class EntityColossoteus extends EntityMob
     }
 
     public double mouthY() {
-        return mouth != null ? mouth[1] : posY + 4;
+        return mouth != null ? mouth[1] : posY + 4 + ColossoteusRig.LIFT;
     }
 
     public double mouthZ() {
@@ -713,8 +1169,9 @@ public final class EntityColossoteus extends EntityMob
             updateGait();
             return;
         }
-        // Lunging, it never climbs out onto the bank, whose edge it stops at; swimming, it noses over a block.
-        stepHeight = isLunging() ? 0 : 1;
+        // It noses over a block swimming, and lunging slides up a shelving bed a block at a time, as an orca up a
+        // beach.
+        stepHeight = 1;
         if (isInWater() || isLunging()) {
             // 1.7 zeros sub-.005 residual motion before travel. Restore neutral buoyancy instead of adding
             // .005 anew every idle tick (which would turn that legacy cutoff into a permanent upward drift).
@@ -856,7 +1313,7 @@ public final class EntityColossoteus extends EntityMob
         int changed = 0, cx = MathHelper.floor_double(posX), cy = MathHelper.floor_double(posY),
             cz = MathHelper.floor_double(posZ);
         for (int x = cx - 5; x <= cx + 5; x++)
-            for (int y = cy - 1; y <= cy + 8; y++) for (int z = cz - 5; z <= cz + 5; z++) {
+            for (int y = cy - 1; y <= cy + 11; y++) for (int z = cz - 5; z <= cz + 5; z++) {
                 if (!worldObj.blockExists(x, y, z) || worldObj.getTileEntity(x, y, z) != null) continue;
                 Block block = worldObj.getBlock(x, y, z);
                 Material material = block.getMaterial();
@@ -959,6 +1416,19 @@ public final class EntityColossoteus extends EntityMob
         sonarCooldown = MathHelper.clamp_int(ticks, 0, ColossoteusCombatRules.SONAR_COOLDOWN);
     }
 
+    /** Until when it opens on its prey with its sonar before charging in, ticks it has lived; see the hunt. */
+    private int openingUntil;
+
+    /** Opens on its prey with its sonar for so many ticks at most before charging in. */
+    public void openWithSonar(int ticks) {
+        openingUntil = ticksExisted + ticks;
+    }
+
+    /** Whether it holds off its prey to open with its sonar. */
+    public boolean opensWithSonar() {
+        return ticksExisted < openingUntil;
+    }
+
     /** A sonar charge broken off: it waits at least two seconds for the next. */
     public void cancelSonar() {
         sonarCooldown = Math.max(40, sonarCooldown);
@@ -967,37 +1437,30 @@ public final class EntityColossoteus extends EntityMob
     /** True when the root sits too near the surface to submerge the body, in shallows or beached on a shelf. */
     public boolean isBeachedShallow() {
         double surface = ColossoteusMotor.surface(this, posX, posZ);
-        if (Double.isFinite(surface) && posY > surface - 5) return true;
+        if (Double.isFinite(surface) && posY > surface - 5 - ColossoteusRig.LIFT) return true;
         // Resting on a shelf well above the depth it wants: it can't sink through rock and would lie with its head
         // out.
         return isCollidedVertically && posY > waterCeiling + 2;
     }
 
-    /** Every damaging arrow or other projectile that lands. */
+    /**
+     * Every damaging arrow or other projectile that lands. Shot from where it can't get at the shooter, on a ledge or
+     * inland, it leaves, at once; shot again as it goes, it goes further. A shooter in the water, or on the shore
+     * within its lunge, gets a fight.
+     */
     private void rangedHit(EntityLivingBase attacker) {
         if (noAI || attacker == this || !eligible(attacker)) return;
         shooter = attacker;
         threat = Vec3.createVectorHelper(attacker.posX, attacker.posY, attacker.posZ);
-        quietTicks = 0;
-        // A foe who comes into the water gets a fight, not another flight.
-        if (ColossoteusCombatRules
-            .swimmerEndsRetreat(true, ColossoteusBoatCombat.aquatic(attacker), getDistanceSqToEntity(attacker))) {
-            pressure.reset();
-            if (retreating) retreating = false;
-            else {
-                reengageTicks = ColossoteusCombatRules.REENGAGE_TIME;
-                setAttackTarget(attacker);
-            }
-            return;
-        }
         if (retreating) {
             hitWhileRetreating = true;
             return;
         }
-        if (pressure.record(worldObj.getTotalWorldTime())) {
-            retreating = true;
-            reengageTicks = 0;
-        }
+        if (ColossoteusGoals.canReach(this, attacker)) return;
+        retreating = true;
+        shotAt = Vec3.createVectorHelper(posX, posY, posZ);
+        comeBackTicks = 0;
+        traceCombat("SHOT_OUT_OF_REACH", "shooter=" + attacker.getEntityId());
     }
 
     public boolean retreatRequested() {
@@ -1011,20 +1474,25 @@ public final class EntityColossoteus extends EntityMob
         return hit;
     }
 
-    /** The flight is over: it comes back for the shooter for the next thirty seconds. */
+    /**
+     * Its retreat is over: it lets the shooter go, and comes back to where it was shot, on its own, unless it finds
+     * something to hunt first.
+     */
     public void finishRetreat() {
-        pressure.reset();
         retreating = hitWhileRetreating = false;
-        reengageTicks = ColossoteusCombatRules.REENGAGE_TIME;
-        if (eligible(shooter)) setAttackTarget(shooter);
+        if (getAttackTarget() == shooter) setAttackTarget(null);
+        comeBackTicks = shotAt == null ? 0 : ColossoteusCombatRules.COME_BACK;
         traceCombat("RETREAT_END", "shooter=" + (shooter == null ? -1 : shooter.getEntityId()));
     }
 
-    /** The shooter it is coming back for, while it still is and they are within 256 blocks. */
-    public EntityLivingBase reengageTarget() {
-        return reengageTicks > 0 && !retreating && eligible(shooter) && getDistanceSqToEntity(shooter) <= 256 * 256
-            ? shooter
-            : null;
+    /** Where it was shot from out of its reach, while it is coming back there after its retreat, or null. */
+    public Vec3 comeBackTo() {
+        return comeBackTicks > 0 ? shotAt : null;
+    }
+
+    /** It is back where it was shot, or gives coming back up. */
+    public void cameBack() {
+        comeBackTicks = 0;
     }
 
     public EntityLivingBase shooter() {
@@ -1034,10 +1502,6 @@ public final class EntityColossoteus extends EntityMob
     public Vec3 threat() {
         if (eligible(shooter)) threat = Vec3.createVectorHelper(shooter.posX, shooter.posY, shooter.posZ);
         return threat;
-    }
-
-    public int quietTicks() {
-        return quietTicks;
     }
 
     private boolean eligible(EntityLivingBase target) {
@@ -1068,8 +1532,8 @@ public final class EntityColossoteus extends EntityMob
             + leapCooldown
             + " retreating="
             + retreating
-            + " reengage="
-            + reengageTicks
+            + " comeBack="
+            + comeBackTicks
             + " shooter="
             + diagnostics.subject(shooter);
     }

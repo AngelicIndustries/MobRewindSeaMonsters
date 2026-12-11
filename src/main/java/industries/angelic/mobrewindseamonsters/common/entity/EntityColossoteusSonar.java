@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
@@ -36,7 +37,10 @@ public final class EntityColossoteusSonar extends Entity {
         this(world);
         this.owner = owner;
         ownerId = owner.getUniqueID();
-        setPosition(owner.posX, owner.posY + 2.5, owner.posZ);
+        setPosition(
+            owner.posX,
+            owner.posY + industries.angelic.mobrewindseamonsters.common.entity.ai.ColossoteusCombatRules.SONAR_HEIGHT,
+            owner.posZ);
         double yaw = Math.toRadians(owner.rotationYaw), pitch = Math.toRadians(owner.rotationPitch);
         motionX = -Math.sin(yaw) * Math.cos(pitch) * SPEED;
         motionY = -Math.sin(pitch) * SPEED;
@@ -71,13 +75,15 @@ public final class EntityColossoteusSonar extends Entity {
         AxisAlignedBB swept = boundingBox.addCoord(motionX, motionY, motionZ)
             .expand(.25, .25, .25);
         setPosition(posX + motionX, posY + motionY, posZ + motionZ);
-        for (Object value : worldObj.getEntitiesWithinAABB(EntityPlayer.class, swept)) {
-            EntityPlayer player = (EntityPlayer) value;
-            if (!player.isEntityAlive() || player.capabilities.isCreativeMode
-                || player.isBlocking()
-                || hit.contains(player.getUniqueID())) continue;
-            hit.add(player.getUniqueID());
-            player.attackEntityFrom(
+        // Anything alive in its way but itself.
+        for (Object value : worldObj.getEntitiesWithinAABB(EntityLivingBase.class, swept)) {
+            EntityLivingBase prey = (EntityLivingBase) value;
+            if (prey == owner || !prey.isEntityAlive()
+                || prey instanceof EntityPlayer
+                    && (((EntityPlayer) prey).capabilities.isCreativeMode || ((EntityPlayer) prey).isBlocking())
+                || hit.contains(prey.getUniqueID())) continue;
+            hit.add(prey.getUniqueID());
+            prey.attackEntityFrom(
                 new EntityDamageSource("colossoteus_sonar", owner).setDamageBypassesArmor()
                     .setMagicDamage(),
                 18);

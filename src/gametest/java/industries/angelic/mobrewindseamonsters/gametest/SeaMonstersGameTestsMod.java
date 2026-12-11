@@ -19,5 +19,6 @@ public class SeaMonstersGameTestsMod {
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         GameTests.register(SeaMonstersColossoteusGameTests.class);
+        GameTests.register(ColossoteusScenesGameTests.class);
     }
 }

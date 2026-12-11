@@ -19,8 +19,12 @@ out of the game.
 `config/mobrewindseamonsters/mobrewindseamonsters.cfg`: spawning, spawn weight, block breaking, despawn range and
 tracing switches for tuning its AI.
 
+`config/behavioral/mobrewindseamonsters/colossoteus.json`: what the Colossoteus hunts, players and villagers unless
+changed, as Behavioral's tuning files take it. `"hunts+": ["#water"]` adds fish and squid; `"hunts-": ["Villager"]`
+leaves villagers alone. `colossoteus.defaults.json` beside it lists the selectors.
+
 ## Development
 
 * Builds against Mob Rewind and Behavioral from the Angelic Maven; `-PmobRewindJar=<dev jar>` and
   `-PbehavioralJar=<dev jar>`, or the same keys in `local.properties`, use local builds.
-* `./gradlew runServer -PgameTests=seamonsters` runs the game tests headless.
+* `./gradlew runServer -PgameTests=seamonsterscolossoteus,colossoteusscenes` runs the game tests headless.

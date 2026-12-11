@@ -31,8 +31,8 @@ public class ColossoteusRigTest {
         double[][] boxes = rig.bounds(rig.sample(0, 0, 0, false), 0);
         assertEquals(-3D / 16, boxes[0][0], .0001);
         assertEquals(3D / 16, boxes[0][3], .0001);
-        assertEquals(.26, boxes[0][1], .0001);
-        assertEquals(.635, boxes[0][4], .0001);
+        assertEquals(.26 + ColossoteusRig.LIFT, boxes[0][1], .0001);
+        assertEquals(.635 + ColossoteusRig.LIFT, boxes[0][4], .0001);
         assertEquals(.375, boxes[0][2], .0001);
         assertEquals(.75, boxes[0][5], .0001);
         assertEquals(-1.5, boxes[2][2], .0001);

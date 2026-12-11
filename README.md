@@ -18,8 +18,8 @@ Thalassophobia's sea monsters, backported to Minecraft 1.7.10 as an add-on to Mo
 
 ## Features
 
-* The Colossoteus, a deep-ocean leviathan 28 blocks long that hunts sea life, boats and swimmers, with its sonar
-  and fossil.
+* The Colossoteus, a deep-ocean leviathan 28 blocks long that hunts players and villagers, in boats, swimming or on
+  the shore, with its sonar and fossil.
 * Its models, textures and sounds come from the original Thalassophobia jar, which
   [Dep Ensurer](https://github.com/AngelicIndustries/DepEnsurer) fetches; nothing from it is redistributed.
 * AI on [Behavioral](https://github.com/AngelicIndustries/Behavioral), turning at the pace of its size.

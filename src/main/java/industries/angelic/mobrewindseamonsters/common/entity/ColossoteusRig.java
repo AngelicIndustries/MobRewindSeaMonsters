@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.util.ResourceLocation;
@@ -24,6 +25,7 @@ import com.geckolib.loading.math.MolangContext;
 import com.geckolib.renderer.base.GeoModelRenderer;
 import com.geckolib.renderer.base.GeoRenderTransforms;
 
+import industries.angelic.behavioral.entity.body.PartSlabs;
 import industries.angelic.behavioral.entity.body.Tail;
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
 import industries.angelic.mobrewindseamonsters.thirdparty.ThirdPartyAssets;
@@ -33,6 +35,12 @@ public final class ColossoteusRig {
 
     public static final String[] PARTS = { "head", "jaw", "body", "bone", "bone2", "bone3", "f1", "f2" };
     public static final double MAX_REACH = 40;
+    /**
+     * How far its model is raised to stand on its box, blocks: as authored its jaw and fins hang this far under its
+     * root at its shortest stroke, so drawn as authored it lay sunk into any bed its box rested on. Raised, the bottom
+     * of its box is the bottom of its body, and its box, its paths and its collisions all mean the same body.
+     */
+    public static final double LIFT = 2.5;
     private static boolean attempted;
     private static ColossoteusRig cached;
     private final BakedGeoModel model;
@@ -91,9 +99,17 @@ public final class ColossoteusRig {
                 stroke,
                 beat),
             (float) age / 4);
+        applyFold(pose, mob.finFold(partial));
         float pitch = mob.prevRotationPitch + (mob.rotationPitch - mob.prevRotationPitch) * partial;
         applyPitch(pose, pitch);
         if (bent) fitTail(pose, mob, partial);
+        // Bones turned by hand in the pose editor, on top of all that.
+        for (Map.Entry<String, float[]> turn : mob.boneTurns()
+            .entrySet()) {
+            float[] t = turn.getValue();
+            pose.get(turn.getKey())
+                .ifPresent(b -> b.setRotation(b.getRotX() + t[0], b.getRotY() + t[1], b.getRotZ() + t[2]));
+        }
         return pose;
     }
 
@@ -248,6 +264,24 @@ public final class ColossoteusRig {
         return out;
     }
 
+    /**
+     * Folds its fins back flat along its flanks as far as {@code fold}, 0 spread and 1 flat, as a fish draws its fins
+     * in
+     * to slip through a gap: the right fin turns about its own up axis, the left, whose bone the model rolls on its
+     * side, about its own across axis, and both tuck in a little.
+     */
+    public static void applyFold(ModelPose pose, float fold) {
+        if (fold <= 0) return;
+        float sweep = FOLD_SWEEP * fold, tuck = FOLD_TUCK * fold;
+        pose.get("f1")
+            .ifPresent(fin -> fin.setRotation(fin.getRotX(), fin.getRotY() + sweep, fin.getRotZ() + tuck));
+        pose.get("f2")
+            .ifPresent(fin -> fin.setRotation(fin.getRotX() - sweep, fin.getRotY(), fin.getRotZ() - tuck));
+    }
+
+    /** How far its fins turn back to lie flat along its flanks, and tuck in, radians. */
+    private static final float FOLD_SWEEP = (float) Math.toRadians(80), FOLD_TUCK = (float) Math.toRadians(30);
+
     public static void applyPitch(ModelPose pose, float pitch) {
         // Minecraft's negative pitch is nose-up. Gecko's model-space X rotation has the opposite sign.
         pose.get("all")
@@ -285,7 +319,18 @@ public final class ColossoteusRig {
             pose.apply(AnimationProcessor.evaluate(animation, time, MolangContext.EMPTY), false);
             damp(pose, stroke, rest(clip, animation));
         }
+        lift(pose);
         return pose;
+    }
+
+    /** Raises its model onto its box; see {@link #LIFT}. */
+    private static void lift(ModelPose pose) {
+        pose.get("all")
+            .ifPresent(
+                root -> root.setTranslation(
+                    root.getTranslateX(),
+                    root.getTranslateY() + (float) (LIFT * 16),
+                    root.getTranslateZ()));
     }
 
     /**
@@ -340,6 +385,35 @@ public final class ColossoteusRig {
         });
     }
 
+    /**
+     * Each bone's middle as posed, from its root, world-oriented: the mean of its own points and those of every bone
+     * under it, so a bone that only groups others has one too.
+     */
+    public Map<String, double[]> boneCenters(ModelPose pose, float yaw) {
+        Map<String, double[]> sums = new HashMap<>();
+        double sin = Math.sin(Math.toRadians(yaw)), cos = Math.cos(Math.toRadians(yaw));
+        com.geckolib.cache.model.GeoBone[] current = { null };
+        GeoModelRenderer.render(model, pose, bone -> {
+            current[0] = bone;
+            return true;
+        }, (x, y, z, u, v, nx, ny, nz, r, g, b, a) -> {
+            double wx = -cos * x + sin * z, wz = -sin * x - cos * z;
+            for (com.geckolib.cache.model.GeoBone at = current[0]; at != null; at = at.parent()) {
+                double[] sum = sums.computeIfAbsent(at.name(), k -> new double[4]);
+                sum[0] += wx;
+                sum[1] += y;
+                sum[2] += wz;
+                sum[3]++;
+            }
+        }, 1, 1, 1, 1);
+        Map<String, double[]> centers = new HashMap<>();
+        for (Map.Entry<String, double[]> each : sums.entrySet()) {
+            double[] sum = each.getValue();
+            centers.put(each.getKey(), new double[] { sum[0] / sum[3], sum[1] / sum[3], sum[2] / sum[3] });
+        }
+        return centers;
+    }
+
     /** Tight per-bone world-oriented AABBs, including the original cube and hierarchy transforms. */
     public double[][] bounds(ModelPose pose, float yaw) {
         double[][] bounds = new double[PARTS.length][6];
@@ -365,6 +439,92 @@ public final class ColossoteusRig {
             box[5] = Math.max(box[5], wz);
         }, 1, 1, 1, 1);
         return bounds;
+    }
+
+    /** How long along its body the slabs its parts are cut into are, blocks. */
+    public static final double SLAB = 1;
+
+    /**
+     * It as it swims, whatever it is doing now, its fins folded, as they are by a bank: for planning where it would
+     * be, at a moment {@code loop} ticks into its swim.
+     */
+    public ModelPose planPose(int action, double loop, float pitch, float stroke) {
+        ModelPose pose = clipPose(action, 0, loop, true, stroke, 1);
+        applyFold(pose, 1);
+        applyPitch(pose, pitch);
+        return pose;
+    }
+
+    /**
+     * Per part, its slabs as posed, each a box at a heading, by their place along its body: a long part pitched, as
+     * its jaw lunging, fills only the slabs along it, not the whole space over and under it. Empty for a part with no
+     * cube.
+     */
+    public List<TreeMap<Integer, double[]>> slabs(ModelPose pose, float yaw) {
+        return turn(modelSlabs(pose), yaw);
+    }
+
+    /** Per part, its slabs as posed in its model's own frame, before any heading; see {@link #turn}. */
+    public List<TreeMap<Integer, double[]>> modelSlabs(ModelPose pose) {
+        PartSlabs slabs = new PartSlabs(PARTS.length, SLAB);
+        GeoModelRenderer.render(model, pose, bone -> {
+            int part = Arrays.asList(PARTS)
+                .indexOf(bone.name());
+            slabs.part(part);
+            return part >= 0;
+        }, (x, y, z, u, v, nx, ny, nz, r, g, b, a) -> slabs.vertex(x, y + .01, z), 1, 1, 1, 1);
+        List<TreeMap<Integer, double[]>> out = new ArrayList<>();
+        for (int i = 0; i < PARTS.length; i++) out.add(slabs.slabs(i));
+        return out;
+    }
+
+    /** Slabs in its model's frame as boxes at a heading. */
+    public static List<TreeMap<Integer, double[]>> turn(List<TreeMap<Integer, double[]>> model, float yaw) {
+        double sin = Math.sin(Math.toRadians(yaw)), cos = Math.cos(Math.toRadians(yaw));
+        List<TreeMap<Integer, double[]>> out = new ArrayList<>();
+        for (TreeMap<Integer, double[]> part : model) {
+            TreeMap<Integer, double[]> turned = new TreeMap<>();
+            for (Map.Entry<Integer, double[]> slab : part.entrySet()) {
+                double[] m = slab.getValue(), box = { Double.POSITIVE_INFINITY, m[1], Double.POSITIVE_INFINITY,
+                    Double.NEGATIVE_INFINITY, m[4], Double.NEGATIVE_INFINITY };
+                for (double x : new double[] { m[0], m[3] }) for (double z : new double[] { m[2], m[5] }) {
+                    double wx = -cos * x + sin * z, wz = -sin * x - cos * z;
+                    box[0] = Math.min(box[0], wx);
+                    box[3] = Math.max(box[3], wx);
+                    box[2] = Math.min(box[2], wz);
+                    box[5] = Math.max(box[5], wz);
+                }
+                turned.put(slab.getKey(), box);
+            }
+            out.add(turned);
+        }
+        return out;
+    }
+
+    /**
+     * Per part, how low and high each of its slabs goes over everything a clip sweeps through at a pitch and stroke,
+     * {low, high} by its place along its body, as {@link #slabs} places them: so its swim's beat and its bite's gape
+     * are kept clear of blocks a stretch of it at a time.
+     */
+    public List<TreeMap<Integer, double[]>> sweptSlabs(String clip, float pitch, float stroke) {
+        int below = (int) Math.floor(pitch / PITCH_STEP) * PITCH_STEP, above = below + PITCH_STEP;
+        int steps = Math.max(1, Math.min(STROKE_STEPS, (int) Math.ceil(stroke * STROKE_STEPS - 1e-4)));
+        Sweep[] sweeps = below == pitch ? new Sweep[] { sweep(clip, below, steps) }
+            : new Sweep[] { sweep(clip, below, steps), sweep(clip, above, steps) };
+        List<TreeMap<Integer, double[]>> out = new ArrayList<>();
+        for (int i = 0; i < PARTS.length; i++) {
+            TreeMap<Integer, double[]> heights = new TreeMap<>();
+            for (Sweep sweep : sweeps) for (Map.Entry<Integer, double[]> slab : sweep.slabs.get(i)
+                .entrySet()) {
+                    double[] was = heights.get(slab.getKey()), now = slab.getValue();
+                    heights.put(
+                        slab.getKey(),
+                        was == null ? new double[] { now[1], now[4] }
+                            : new double[] { Math.min(was[0], now[1]), Math.max(was[1], now[4]) });
+                }
+            out.add(heights);
+        }
+        return out;
     }
 
     /**
@@ -412,6 +572,8 @@ public final class ColossoteusRig {
         /** Per part: the x, z corners of the outline of its points seen from above, in turn. */
         final double[][] outline = new double[PARTS.length][];
         final double[] low = new double[PARTS.length], high = new double[PARTS.length];
+        /** Per part: its slabs over the whole sweep, in its own frame; see {@link #sweptSlabs}. */
+        final List<TreeMap<Integer, double[]>> slabs = new ArrayList<>();
     }
 
     private Sweep sweep(String clip, int pitch, int steps) {
@@ -446,6 +608,7 @@ public final class ColossoteusRig {
             sweep.high[i] = Double.NEGATIVE_INFINITY;
         }
         int[] current = { -1 };
+        PartSlabs slabs = new PartSlabs(PARTS.length, SLAB);
         for (int n = 0; n < poses; n++) {
             ModelPose pose = ModelPose.create(model);
             if (animation != null) {
@@ -455,10 +618,12 @@ public final class ColossoteusRig {
                     false);
                 damp(pose, stroke, rest(clip, animation));
             }
+            lift(pose);
             applyPitch(pose, pitch);
             GeoModelRenderer.render(model, pose, bone -> {
                 current[0] = Arrays.asList(PARTS)
                     .indexOf(bone.name());
+                slabs.part(current[0]);
                 return current[0] >= 0;
             }, (x, y, z, u, v, nx, ny, nz, r, g, b, a) -> {
                 int i = current[0];
@@ -466,9 +631,13 @@ public final class ColossoteusRig {
                     .add(new double[] { x, z });
                 sweep.low[i] = Math.min(sweep.low[i], y + .01);
                 sweep.high[i] = Math.max(sweep.high[i], y + .01);
+                slabs.vertex(x, y + .01, z);
             }, 1, 1, 1, 1);
         }
-        for (int i = 0; i < PARTS.length; i++) sweep.outline[i] = hull(points.get(i));
+        for (int i = 0; i < PARTS.length; i++) {
+            sweep.outline[i] = hull(points.get(i));
+            sweep.slabs.add(slabs.slabs(i));
+        }
         return sweep;
     }
 
