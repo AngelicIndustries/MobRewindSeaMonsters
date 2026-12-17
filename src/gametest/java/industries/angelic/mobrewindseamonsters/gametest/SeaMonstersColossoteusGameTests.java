@@ -54,6 +54,21 @@ public final class SeaMonstersColossoteusGameTests {
                 .hasFailed());
     }
 
+    @GameTest(description = "stranded travel decays the colossoteus's gait once per tick")
+    public static void strandedGait(TestContext t) {
+        EntityColossoteus mob = t.spawn(EntityColossoteus::new, 0, 0);
+        mob.prevPosX = mob.posX;
+        mob.prevPosZ = mob.posZ;
+        mob.limbSwingAmount = .5F;
+        mob.limbSwing = 0;
+        mob.moveEntityWithHeading(0, 0);
+        t.check(Math.abs(mob.prevLimbSwingAmount - .5F) < .001, "lost the previous gait");
+        t.check(Math.abs(mob.limbSwingAmount - .3F) < .001, "wrong gait decay");
+        t.check(Math.abs(mob.limbSwing - .3F) < .001, "wrong gait phase");
+        t.sequence()
+            .succeed();
+    }
+
     @GameTest(
         timeout = 1700,
         description = "a colossoteus lunges at a villager at a ledge's edge, bites it, and gets its head out of the ledge")

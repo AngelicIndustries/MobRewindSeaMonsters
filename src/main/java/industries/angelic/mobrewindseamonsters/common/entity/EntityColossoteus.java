@@ -1220,6 +1220,7 @@ public final class EntityColossoteus extends EntityMob
             setAIMoveSpeed(Math.min(speed, .08F));
             super.moveEntityWithHeading(noAI ? 0 : strafe, noAI ? 0 : forward);
             setAIMoveSpeed(speed);
+            return; // Vanilla land travel already advanced the gait.
         }
         updateGait();
     }
