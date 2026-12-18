@@ -40,6 +40,7 @@ import industries.angelic.behavioral.core.nav.Footprint;
 import industries.angelic.behavioral.core.nav.Free;
 import industries.angelic.behavioral.core.nav.Level;
 import industries.angelic.behavioral.core.node.Nodes;
+import industries.angelic.behavioral.core.steer.Chain;
 import industries.angelic.behavioral.core.tune.Relation;
 import industries.angelic.behavioral.core.tune.Tuning;
 import industries.angelic.behavioral.entity.Behavior;
@@ -62,7 +63,7 @@ import io.netty.buffer.ByteBuf;
 
 /** Original 1.7.10 implementation. Geometry, animations and sounds come only from the user's original jar. */
 public final class EntityColossoteus extends EntityMob
-    implements GeoEntity, IEntityMultiPart, IEntityAdditionalSpawnData, PosableBones {
+    implements GeoEntity, IEntityMultiPart, IEntityAdditionalSpawnData, PosableBones, Chain.Room {
 
     public static final int ROAR = 1, BITE = 2, SONAR = 3;
     /**
@@ -574,6 +575,14 @@ public final class EntityColossoteus extends EntityMob
         updateBodyParts();
     }
 
+    private double tailSurface = Double.POSITIVE_INFINITY;
+
+    /** Keep the joints underwater even on the reversing stroke. If a breach lifted the root, bend back down. */
+    @Override
+    public boolean clear(int segment, double ax, double ay, double az, double bx, double by, double bz) {
+        return by < Math.max(tailSurface, ay - 1);
+    }
+
     /** Its tail, whose joints its renderer fits the model's tail bones to. */
     public Tail tail() {
         return tail;
@@ -586,6 +595,7 @@ public final class EntityColossoteus extends EntityMob
         // Its
         // gape, where it bites, from the same pose.
         ColossoteusRig rig = ColossoteusRig.get();
+        tailSurface = isInWater() ? ColossoteusMotor.surface(this, posX, posZ) : Double.POSITIVE_INFINITY;
         if (rig == null) tail.update(this);
         else {
             ModelPose pose = rig.pose(this, 1, false);

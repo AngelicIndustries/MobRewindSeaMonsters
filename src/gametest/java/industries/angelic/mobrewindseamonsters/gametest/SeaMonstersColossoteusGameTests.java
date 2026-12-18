@@ -148,6 +148,46 @@ public final class SeaMonstersColossoteusGameTests {
     }
 
     @GameTest(
+        timeout = 250,
+        description = "a colossoteus lined up obliquely at the edge waits through its head sway and lunges")
+    public static void lurksThroughHeadSway(TestContext t) {
+        tank(t);
+        EntityVillager edge = t.spawnAt(EntityVillager::new, -18, 22, 16, true);
+        edge.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
+            .setBaseValue(0);
+        // A pose reached during passesOverPreyOutOfReach. The stroke takes its jaws in and out of reach.
+        EntityColossoteus mob = t.spawnAt(EntityColossoteus::new, -8.88, 7.34, 11.57, false);
+        mob.rotationYaw = mob.prevRotationYaw = 64.5F;
+        mob.getRNG()
+            .setSeed(1);
+        mob.setAttackTarget(edge);
+        runs(t, mob);
+        t.sequence()
+            .waitUntil("it lunges without losing the prey to its own head movement", mob::isLunging, 200)
+            .then(() -> t.check(t.tick() >= 20, "it skipped the lurk"))
+            .succeed();
+    }
+
+    @GameTest(description = "a rising tail stroke during withdrawal stays in the water")
+    public static void tailFoldsBelowSurface(TestContext t) {
+        tank(t);
+        EntityColossoteus mob = t.spawnAt(EntityColossoteus::new, 0, 10, 0, false);
+        mob.onUpdate();
+        // At a river step the last segment rose clear of the water as the body backed up. Drive that
+        // upward pose repeatedly so the same constraint has to hold while easing back to the model.
+        double[][] raised = { { t.x(0), t.y(19), t.z(-8) }, { t.x(0), t.y(21), t.z(-13) },
+            { t.x(0), t.y(23), t.z(-18) }, { t.x(0), t.y(26), t.z(-24) } };
+        Tail tail = mob.tail();
+        for (int tick = 0; tick < 20; tick++) {
+            tail.update(mob, raised);
+            for (int i = 1; i <= tail.segments(); i++)
+                t.check(tail.y(i) < t.y(22), "joint " + i + " rose above the surface on tick " + tick);
+        }
+        t.sequence()
+            .succeed();
+    }
+
+    @GameTest(
         timeout = 2700,
         description = "a colossoteus gives up a villager out of its reach behind the shore, and bites one at the edge")
     public static void passesOverPreyOutOfReach(TestContext t) {

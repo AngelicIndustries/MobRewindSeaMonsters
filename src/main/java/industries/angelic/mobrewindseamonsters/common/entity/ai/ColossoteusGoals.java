@@ -741,7 +741,11 @@ public final class ColossoteusGoals {
         /** The nearest its gape has come to the prey this lunge, blocks. */
         private double nearest;
 
-        /** Checks, every other tick, it may miss them before its lurk starts over. */
+        private static final int SWAY_TICKS = 40;
+        private int preyId, lastStrikeTick;
+        private double preyX, preyY, preyZ;
+
+        /** Checks, every other tick, it may lose alignment or sight before its lurk starts over. */
         private static final int MISSES = 5;
 
         public Leap(String path, NavProfile nav) {
@@ -752,19 +756,29 @@ public final class ColossoteusGoals {
         @Override
         public boolean canUse() {
             EntityLivingBase target = mob.getAttackTarget();
-            if (!ready(target)) {
-                // Its head swaying with its swim may take them past its reach for a moment; only half a second
-                // without them in it starts its lurk over.
+            if (target == null || target.getEntityId() != preyId
+                || mob.ticksExisted - lastStrikeTick > SWAY_TICKS
+                || target.getDistanceSq(preyX, preyY, preyZ) > 1) seenSince = -1;
+            if (!linedUp(target)) {
                 if (++missed > MISSES) seenSince = -1;
                 return false;
             }
             missed = 0;
+            // At a slant to the bank its head can swing out of reach for most of each stroke. Count the time
+            // it stays lined up, but never launch on an earlier stroke's prediction.
+            strike = lungeStrike(mob, mob.posX, mob.posZ, target);
+            if (strike == null) return false;
+            lastStrikeTick = mob.ticksExisted;
+            preyId = target.getEntityId();
+            preyX = target.posX;
+            preyY = target.posY;
+            preyZ = target.posZ;
             if (seenSince < 0) seenSince = mob.ticksExisted;
             if (lurk < 0) lurk = 20 + random().nextInt(41);
             return mob.ticksExisted - seenSince >= lurk && mob.leapCooldown() == 0;
         }
 
-        private boolean ready(EntityLivingBase target) {
+        private boolean linedUp(EntityLivingBase target) {
             if (target == null || ColossoteusBoatCombat.aquatic(target) || !mob.isInWater() || mob.biteCooldown() > 0)
                 return false;
             double surface = ColossoteusMotor.surface(mob, mob.posX, mob.posZ);
@@ -781,12 +795,7 @@ public final class ColossoteusGoals {
                 && mob.worldObj.rayTraceBlocks(
                     Vec3.createVectorHelper(mob.mouthX(), surface + .5, mob.mouthZ()),
                     Vec3.createVectorHelper(target.posX, target.posY + target.getEyeHeight(), target.posZ),
-                    false) == null
-                && strike(target, surface) != null;
-        }
-
-        private Strike strike(EntityLivingBase target, double surface) {
-            return lungeStrike(mob, mob.posX, mob.posZ, target);
+                    false) == null;
         }
 
         @Override
@@ -806,10 +815,6 @@ public final class ColossoteusGoals {
             double surface = ColossoteusMotor.surface(mob, mob.posX, mob.posZ);
             double dx = target.posX - mob.posX, dz = target.posZ - mob.posZ;
             double length = Math.max(.001, Math.sqrt(dx * dx + dz * dz));
-            strike = strike(target, surface);
-            if (strike == null) strike = new Strike(
-                Vec3.createVectorHelper(mob.posX, mob.posY, mob.posZ),
-                ColossoteusCombatRules.LUNGE_PITCHES[0]);
             mob.playAction(EntityColossoteus.BITE, ColossoteusCombatRules.LUNGE);
             moveControl()
                 .launch(mob.motionX + dx / length * .5, Math.max(mob.motionY, .2), mob.motionZ + dz / length * .5);
