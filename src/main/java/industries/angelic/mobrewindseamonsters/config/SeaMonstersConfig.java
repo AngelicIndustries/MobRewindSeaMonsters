@@ -54,5 +54,11 @@ public final class SeaMonstersConfig {
     @Config.RequiresMcRestart
     public static int oarfishSpawnWeight = 15;
 
+    @Config.Comment("Set to zero to disable natural Manta spawns.")
+    @Config.DefaultInt(25)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int mantaSpawnWeight = 25;
+
     private SeaMonstersConfig() {}
 }

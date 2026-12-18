@@ -32,10 +32,10 @@ import industries.angelic.mobrewindseamonsters.common.entity.ai.OceanFishMotor;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 import industries.angelic.mobrewindseamonsters.thirdparty.ThirdPartyAssets;
 
-/** Passive swimmers sharing Thalassophobia's water controller and delayed stranding damage. */
+/** Swimmers sharing Thalassophobia's water controller and delayed stranding damage. */
 public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntity {
 
-    private static final NavProfile WATER = NavProfile.of(Free.swimmer());
+    protected static final NavProfile WATER = NavProfile.of(Free.swimmer());
 
     protected static <E extends EntityOceanFish> Behavior<E> swimming(double cruise, double panic) {
         return EntityOceanFish.<E>swimmer(cruise, panic)
@@ -54,15 +54,29 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final RawAnimation swim, idle;
-    private final FishSounds sounds;
+    private final String hurtSound, deathSound;
     private final int armor;
     private int dryTicks;
     private boolean killedByPlayer;
 
     protected EntityOceanFish(World world, String id, FishSounds sounds, float width, float height, int armor, int xp) {
+        this(
+            world,
+            id,
+            FishSounds.DOMAIN + ":" + sounds.hurt,
+            FishSounds.DOMAIN + ":" + sounds.death,
+            width,
+            height,
+            armor,
+            xp);
+    }
+
+    protected EntityOceanFish(World world, String id, String hurtSound, String deathSound, float width, float height,
+        int armor, int xp) {
         super(world);
         setSize(width, height);
-        this.sounds = sounds;
+        this.hurtSound = hurtSound;
+        this.deathSound = deathSound;
         this.armor = armor;
         experienceValue = xp;
         swim = RawAnimation.begin()
@@ -86,17 +100,22 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
     // The tropical fish and salmon ambient events have no clips in 1.20.1.
     @Override
     protected String getHurtSound() {
-        return FishSounds.DOMAIN + ":" + sounds.hurt;
+        return hurtSound;
     }
 
     @Override
     protected String getDeathSound() {
-        return FishSounds.DOMAIN + ":" + sounds.death;
+        return deathSound;
     }
 
     @Override
     public int getTotalArmorValue() {
         return armor;
+    }
+
+    @Override
+    public boolean isPushedByWater() {
+        return false;
     }
 
     @Override

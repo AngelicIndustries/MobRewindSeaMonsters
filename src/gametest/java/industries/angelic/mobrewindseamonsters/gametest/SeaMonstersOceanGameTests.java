@@ -2,11 +2,15 @@ package industries.angelic.mobrewindseamonsters.gametest;
 
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.passive.EntitySquid;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.util.DamageSource;
+import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.WorldSettings;
 
 import org.joml.Vector3f;
@@ -20,8 +24,10 @@ import com.geckolib.renderer.base.GeoModelRenderer;
 
 import industries.angelic.behavioral.gametest.GameTest;
 import industries.angelic.behavioral.gametest.TestContext;
+import industries.angelic.behavioral.gametest.TestPlayer;
 import industries.angelic.mobrewindseamonsters.client.model.ModelOceanFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityBaskingShark;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityManta;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOarfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOceanFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySunfish;
@@ -269,13 +275,143 @@ public final class SeaMonstersOceanGameTests {
         return total;
     }
 
+    @GameTest(
+        timeout = 210,
+        description = "Manta pursues a survival player, bites in reach and drops a creative target")
+    public static void mantaHunt(TestContext t) {
+        tank(t);
+        EntityManta mob = t.spawnAt(EntityManta::new, 0, 1, -8, false);
+        mob.getRNG()
+            .setSeed(42);
+        TestPlayer diver = t.player("Diver", 0, 0);
+        EntityPlayer player = diver.entity();
+        t.check(
+            mob.width == 1.69F && mob.height == .39F && mob.getHealth() == 25 && mob.getTotalArmorValue() == 3,
+            "wrong Manta attributes");
+        t.always(
+            "no chase speed spike",
+            () -> t.tick() < 2 || mob.getDistanceSq(mob.prevPosX, mob.prevPosY, mob.prevPosZ) < .27 * .27);
+        t.always("stays wet", () -> t.tick() < 2 || mob.isInWater());
+        t.sequence()
+            .waitUntil("targets the diver", () -> mob.getAttackTarget() == player, 60)
+            .waitUntil("lands a bite", () -> player.getHealth() < 20, 120)
+            .then(() -> {
+                t.check(mob.getDistanceSqToEntity(player) < 5, "hit out of reach");
+                EnumDifficulty difficulty = t.world().difficultySetting;
+                int damage = difficulty == EnumDifficulty.EASY ? 4 : difficulty == EnumDifficulty.HARD ? 9 : 6;
+                t.check(
+                    player.getHealth() == 20 - damage,
+                    "wrong bite on " + difficulty + ", health " + player.getHealth());
+                diver.gameMode(WorldSettings.GameType.CREATIVE);
+            })
+            .waitUntil("lets go", () -> mob.getAttackTarget() == null, 10)
+            .waitTicks(10)
+            .succeed();
+    }
+
+    @GameTest(
+        description = "Manta contact poison is separate from attacks and respects blocking, creative and dry land")
+    public static void mantaContact(TestContext t) {
+        tank(t);
+        EntityManta mob = t.spawnAt(EntityManta::new, 0, 1, 0, false);
+        TestPlayer diver = t.player("Diver", 0, 0);
+        EntityPlayer player = diver.entity();
+        for (double y : new double[] { 0, .1, .75, 1, 1.99 }) {
+            mob.setPosition(t.x(0), t.y(y), t.z(0));
+            t.check(mob.handleWaterMovement(), "water missed at " + y);
+        }
+        diver.gameMode(WorldSettings.GameType.CREATIVE);
+        contact(mob, player);
+        t.check(!player.isPotionActive(Potion.poison), "creative stung");
+        diver.gameMode(WorldSettings.GameType.SURVIVAL);
+        player.setItemInUse(new ItemStack(Items.iron_sword), 100);
+        t.check(player.isBlocking(), "sword did not block");
+        contact(mob, player);
+        t.check(!player.isPotionActive(Potion.poison), "blocked sting");
+        player.clearItemInUse();
+        mob.setPosition(t.x(0), t.y(12), t.z(0));
+        contact(mob, player);
+        t.check(!player.isPotionActive(Potion.poison) && player.getHealth() == 20, "dry sting");
+        mob.setPosition(t.x(0), t.y(0), t.z(0));
+        contact(mob, player);
+        t.check(
+            player.getHealth() == 17 && player.isPotionActive(Potion.poison)
+                && player.getActivePotionEffect(Potion.poison)
+                    .getDuration() == 100,
+            "missing three damage or five seconds of poison");
+        t.sequence()
+            .succeed();
+    }
+
+    private static void contact(EntityManta mob, EntityPlayer player) {
+        mob.getRNG()
+            .setSeed(4640); // First float is .04916, just below the contact threshold.
+        mob.onCollideWithPlayer(player);
+    }
+
+    @GameTest(timeout = 60, description = "A hurt Manta alerts a nearby idle Manta to its attacker")
+    public static void mantaAlert(TestContext t) {
+        tank(t);
+        EntityManta first = t.spawnAt(EntityManta::new, 0, 4, 0, false);
+        EntityManta other = t.spawnAt(EntityManta::new, 8, 4, 0, false);
+        EntitySquid squid = t.spawnAt(EntitySquid::new, -4, 4, 0, true);
+        t.sequence()
+            .waitTicks(5)
+            .then(() -> {
+                t.check(
+                    first.getAttackTarget() == null && other.getAttackTarget() == null,
+                    "attacked before provocation");
+                t.check(first.attackEntityFrom(DamageSource.causeMobDamage(squid), 2), "hit rejected");
+            })
+            .waitUntil("both retaliate", () -> first.getAttackTarget() == squid && other.getAttackTarget() == squid, 15)
+            .succeed();
+    }
+
+    @GameTest(
+        description = "Manta variant persists, attack clip loads and player kills can drop meat, scales and a fin")
+    public static void mantaVariant(TestContext t) {
+        EntityPlayer angler = t.player("Angler", 9, 0)
+            .entity();
+        EntityManta mob = t.spawn(EntityManta::new, 0, 0);
+        mob.getRNG()
+            .setSeed(4640);
+        mob.onSpawnWithEgg(null);
+        t.check(mob.alternateTexture(), "no second skin");
+        mob = Reload.of(t, mob);
+        t.check(mob.alternateTexture(), "skin lost on reload");
+        ModelOceanFish model = new ModelOceanFish("manta");
+        t.check(
+            model.getTextureResource(mob)
+                .getResourcePath()
+                .endsWith("/manta1.png"),
+            "wrong second texture");
+        t.check(
+            model.getBakedAnimation(mob, "animation.manta.attack")
+                .length() == .5,
+            "attack duration");
+        assets(t, "manta", mob);
+        mob.getRNG()
+            .setSeed(17);
+        mob.attackEntityFrom(DamageSource.causePlayerDamage(angler), 200);
+        int meat = count(mob, SeaMonstersItems.THALASSOPHOBIA_RAW_FISH),
+            scales = count(mob, SeaMonstersItems.FISH_SCALE), fin = count(mob, SeaMonstersItems.FIN);
+        t.check(
+            meat <= 2 && scales <= 2 && fin <= 1 && meat + scales + fin > 0,
+            "wrong seeded catch " + meat + " " + scales + " " + fin);
+        t.sequence()
+            .succeed();
+    }
+
     @GameTest(description = "natural spawn checks require water in both blocks and use the water cap")
     public static void habitat(TestContext t) {
         for (EntityOceanFish fish : new EntityOceanFish[] { new EntitySunfish(t.world()),
-            new EntityBaskingShark(t.world()), new EntityTuna(t.world()), new EntityOarfish(t.world()) }) {
+            new EntityBaskingShark(t.world()), new EntityTuna(t.world()), new EntityOarfish(t.world()),
+            new EntityManta(t.world()) }) {
             fish.setPosition(t.x(0), t.y(0), t.z(0));
             t.fill(-3, 0, -3, 3, 3, 3, Blocks.water);
             t.check(fish.getCanSpawnHere(), "open water rejected");
+            t.check(!fish.isPushedByWater(), "current changes swimming velocity");
+            t.check(!fish.isCreatureType(EnumCreatureType.monster, true), "double counted against hostile cap");
             t.check(fish.isCreatureType(EnumCreatureType.waterCreature, true), "not in water cap");
             t.fill(-3, 1, -3, 3, 3, 3, Blocks.air);
             t.check(!fish.getCanSpawnHere(), "shallow spawn");
@@ -290,6 +426,7 @@ public final class SeaMonstersOceanGameTests {
     public static void assets(TestContext t) {
         assets(t, "basking_shark", new EntityBaskingShark(t.world()));
         assets(t, "sunfish", new EntitySunfish(t.world()));
+        assets(t, "manta", new EntityManta(t.world()));
         assets(t, "tuna", new EntityTuna(t.world()));
         assets(t, "oarfish", new EntityOarfish(t.world()));
         t.sequence()

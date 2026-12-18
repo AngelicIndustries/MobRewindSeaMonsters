@@ -49,6 +49,8 @@ public final class SeaMonstersEntities {
         Replacements.own(mod + ".tuna", EntityTuna.class, EntityTuna.BEHAVIOR);
         EntityRegistry.registerModEntity(EntityOarfish.class, "oarfish", 6, MobRewindSeaMonsters.instance, 64, 3, true);
         Replacements.own(mod + ".oarfish", EntityOarfish.class, EntityOarfish.BEHAVIOR);
+        EntityRegistry.registerModEntity(EntityManta.class, "manta", 7, MobRewindSeaMonsters.instance, 64, 3, true);
+        Replacements.own(mod + ".manta", EntityManta.class, EntityManta.BEHAVIOR);
         // The Colossoteus' rear hitboxes reach far past its own box; Mob Rewind offers them to projectiles and the
         // crosshair.
         MultipartRegistry.register(
@@ -88,6 +90,14 @@ public final class SeaMonstersEntities {
             1,
             1,
             EnumCreatureType.waterCreature,
+            BiomeGenBase.deepOcean);
+        if (SeaMonstersConfig.mantaSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntityManta.class,
+            SeaMonstersConfig.mantaSpawnWeight,
+            6,
+            12,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.ocean,
             BiomeGenBase.deepOcean);
         if (SeaMonstersConfig.enableColossoteusSpawning && SeaMonstersConfig.colossoteusSpawnWeight > 0)
             EntityRegistry.addSpawn(

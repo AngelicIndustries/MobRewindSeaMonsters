@@ -12,12 +12,16 @@ import com.geckolib.loading.loader.GeckoLibGsonLoader;
 import com.geckolib.model.GeoModel;
 
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityManta;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOceanFish;
 import industries.angelic.mobrewindseamonsters.thirdparty.ThirdPartyAssets;
 
 /** One lazy bake per species. Dep Ensurer's jar is outside Salamander's resource pack scan. */
 public final class ModelOceanFish extends GeoModel<EntityOceanFish> {
 
+    private static final ResourceLocation MANTA_ALT = new ResourceLocation(
+        "thalassophobia",
+        "textures/entities/manta1.png");
     private final ResourceLocation geometry, clips, texture;
     private BakedGeoModel model;
     private BakedAnimations animations = BakedAnimations.empty();
@@ -50,7 +54,7 @@ public final class ModelOceanFish extends GeoModel<EntityOceanFish> {
 
     @Override
     public ResourceLocation getTextureResource(EntityOceanFish fish) {
-        return texture;
+        return fish instanceof EntityManta && ((EntityManta) fish).alternateTexture() ? MANTA_ALT : texture;
     }
 
     @Override

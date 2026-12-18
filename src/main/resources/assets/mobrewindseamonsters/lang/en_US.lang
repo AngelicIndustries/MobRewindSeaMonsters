@@ -26,3 +26,6 @@ mobrewindseamonsters.config.mobs.tunaSpawnWeight=Tuna spawn weight
 item.spawn_egg_oarfish.name=Spawn Oarfish
 entity.mobrewindseamonsters.oarfish.name=Oarfish
 mobrewindseamonsters.config.mobs.oarfishSpawnWeight=Oarfish spawn weight
+item.spawn_egg_manta.name=Spawn Manta
+entity.mobrewindseamonsters.manta.name=Manta
+mobrewindseamonsters.config.mobs.mantaSpawnWeight=Manta spawn weight

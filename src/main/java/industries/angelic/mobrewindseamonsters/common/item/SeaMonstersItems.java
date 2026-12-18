@@ -12,6 +12,7 @@ import industries.angelic.mobrewind.common.item.ItemMobSpawnEgg;
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityBaskingShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteus;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityManta;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOarfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySunfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityTuna;
@@ -54,6 +55,13 @@ public final class SeaMonstersItems {
         0xD9325C,
         EntityOarfish::new,
         () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemMobSpawnEgg MANTA_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "manta",
+        0x2B3844,
+        0x3F4B59,
+        EntityManta::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
     public static final Item FIN = new ItemThirdPartyAsset("fin");
     public static final Item FISH_SCALE = new ItemThirdPartyAsset("fish_scale");
     public static final Item COLOSSOTEUS_SONAR_ORGAN = new ItemThirdPartyAsset("sonar_organ");
@@ -88,6 +96,8 @@ public final class SeaMonstersItems {
         TUNA_SPAWN_EGG.registerDispenserBehavior();
         GameRegistry.registerItem(OARFISH_SPAWN_EGG, "spawn_egg_oarfish");
         OARFISH_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(MANTA_SPAWN_EGG, "spawn_egg_manta");
+        MANTA_SPAWN_EGG.registerDispenserBehavior();
         GameRegistry.registerItem(FIN, "thalassophobia_fin");
         GameRegistry.registerItem(FISH_SCALE, "thalassophobia_fish_scale");
         GameRegistry.registerItem(COLOSSOTEUS_SONAR_ORGAN, "colossoteus_sonar_organ");

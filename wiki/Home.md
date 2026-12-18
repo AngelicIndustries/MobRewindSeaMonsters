@@ -16,6 +16,7 @@ For the swimmers' vanilla sounds, the client downloads individual files from Moj
 ## Mobs
 
 * Adult Colossoteus
+* [Manta](Open-water-swimmers.md#manta), a hostile swimmer with a poisonous sting
 * Basking Shark, Sunfish, Tuna and Oarfish, four passive [open-water swimmers](Open-water-swimmers.md)
 
 Sea Bird is excluded from the backport. Mob Rewind already provides Blobfish, Catfish (including the large

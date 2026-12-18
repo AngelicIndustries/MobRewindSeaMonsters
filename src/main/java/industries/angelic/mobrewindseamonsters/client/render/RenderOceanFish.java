@@ -24,11 +24,15 @@ public final class RenderOceanFish extends GeoEntityRenderer<EntityOceanFish> {
     };
 
     public RenderOceanFish(String id, float scale) {
-        this(new ModelOceanFish(id), scale);
+        this(id, scale, .9F);
     }
 
-    private RenderOceanFish(ModelOceanFish model, float scale) {
-        super(model, .9F);
+    public RenderOceanFish(String id, float scale, float shadow) {
+        this(new ModelOceanFish(id), scale, shadow);
+    }
+
+    private RenderOceanFish(ModelOceanFish model, float scale, float shadow) {
+        super(model, shadow);
         fishModel = model;
         withScale(scale);
     }
