@@ -10,7 +10,9 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.mobrewind.common.item.ItemMobSpawnEgg;
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityBaskingShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteus;
+import industries.angelic.mobrewindseamonsters.common.entity.EntitySunfish;
 import industries.angelic.mobrewindseamonsters.thirdparty.ThirdPartyAssets;
 
 public final class SeaMonstersItems {
@@ -22,6 +24,22 @@ public final class SeaMonstersItems {
         0xADB8AB,
         EntityColossoteus::new,
         () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemMobSpawnEgg BASKING_SHARK_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "basking_shark",
+        0x3A2D24,
+        0x4F3D34,
+        EntityBaskingShark::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemMobSpawnEgg SUNFISH_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "sunfish",
+        0x677E83,
+        0xB5C1CB,
+        EntitySunfish::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final Item FIN = new ItemThirdPartyAsset("fin");
+    public static final Item FISH_SCALE = new ItemThirdPartyAsset("fish_scale");
     public static final Item COLOSSOTEUS_SONAR_ORGAN = new ItemThirdPartyAsset("sonar_organ");
     public static final Item COLOSSOTEUS_FOSSIL = new ItemColossoteusFossil();
     public static final Item THALASSOPHOBIA_RAW_FISH = new ItemFood(2, .1F, true) {
@@ -46,6 +64,12 @@ public final class SeaMonstersItems {
     public static void register() {
         GameRegistry.registerItem(COLOSSOTEUS_SPAWN_EGG, "spawn_egg_colossoteus");
         ((ItemMobSpawnEgg) COLOSSOTEUS_SPAWN_EGG).registerDispenserBehavior();
+        GameRegistry.registerItem(BASKING_SHARK_SPAWN_EGG, "spawn_egg_basking_shark");
+        BASKING_SHARK_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(SUNFISH_SPAWN_EGG, "spawn_egg_sunfish");
+        SUNFISH_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(FIN, "thalassophobia_fin");
+        GameRegistry.registerItem(FISH_SCALE, "thalassophobia_fish_scale");
         GameRegistry.registerItem(COLOSSOTEUS_SONAR_ORGAN, "colossoteus_sonar_organ");
         GameRegistry.registerItem(COLOSSOTEUS_FOSSIL, "colossoteus_fossil");
         GameRegistry.registerItem(THALASSOPHOBIA_RAW_FISH, "thalassophobia_raw_fish_meat");

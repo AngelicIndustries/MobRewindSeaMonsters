@@ -20,8 +20,11 @@ Thalassophobia's sea monsters, backported to Minecraft 1.7.10 as an add-on to Mo
 
 * The Colossoteus, a deep-ocean leviathan 28 blocks long that hunts players and villagers, in boats, swimming or on
   the shore, with its sonar and fossil.
-* Its models, textures and sounds come from the original Thalassophobia jar, which
+* [Basking Shark and Sunfish](wiki/Open-water-swimmers.md), passive swimmers with separate spawn weights,
+  spawn eggs and player-kill drops.
+* The original models, textures and Colossoteus sounds come from the original Thalassophobia jar, which
   [Dep Ensurer](https://github.com/AngelicIndustries/DepEnsurer) fetches; nothing from it is redistributed.
+* [MCLib](https://github.com/makamys/MCLib) fetches and caches the swimmers' vanilla 1.20.1 sounds on the client.
 * AI on [Behavioral](https://github.com/AngelicIndustries/Behavioral), turning at the pace of its size.
 * Camera shakes with An Extra Touch.
 

@@ -10,9 +10,16 @@ downloads the original Thalassophobia 1.7.2 jar from Modrinth or CurseForge on f
 serves the files listed as `depensurer.thalassophobia.include` in `gradle.properties`. Without the jar the mobs stay
 out of the game.
 
+For the swimmers' vanilla sounds, the client downloads individual files from Mojang with the bundled
+[MCLib Asset Director](https://github.com/makamys/MCLib/wiki/AssetDirector). No separate installation is needed.
+
 ## Mobs
 
-* Colossoteus
+* Adult Colossoteus
+* Basking Shark and Sunfish, two passive [open-water swimmers](Open-water-swimmers.md)
+
+Sea Bird is excluded from the backport. Mob Rewind already provides Blobfish, Catfish (including the large
+variant), Frilled Shark and Hammerhead Shark through Alex's Mobs. Sea Monsters skips those duplicates.
 
 ## Configuration
 
@@ -32,8 +39,9 @@ Maven, build the two sibling checkouts together. Run these commands from MobRewi
 (cd ../Behavioral && VERSION=0.3.3 ./gradlew build)
 behavioral="$PWD/../Behavioral/build/libs/behavioral-0.3.3-dev.jar"
 ./gradlew build -PbehavioralJar="$behavioral"
-./gradlew runServer -PbehavioralJar="$behavioral" -PgameTests=seamonsterscolossoteus,colossoteusscenes
+./gradlew runServer -PbehavioralJar="$behavioral" -PgameTests=seamonsters,colossoteusscenes
 ```
 
-To test unpublished Mob Rewind changes too, add `-PmobRewindJar=<path to its dev jar>` to both Sea Monsters
+For the swimmer damage and animation checks, build the sibling Mob Rewind checkout with the Sea Monsters
+gait guard and add `-PmobRewindJar=<path to its dev jar>` to both Sea Monsters
 commands. The same keys work in a gitignored `local.properties`. Rebuild the dev jars after changing either library.

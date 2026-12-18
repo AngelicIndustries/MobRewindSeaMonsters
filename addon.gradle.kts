@@ -46,3 +46,8 @@ tasks.withType<JavaExec>().configureEach {
         }
     }
 }
+
+// Asset Director has no use for MCLib's CodeChickenLib inventory helper.
+tasks.named<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shadowJar") {
+    exclude("makamys/mclib/ccl/**")
+}

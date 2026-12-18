@@ -5,6 +5,7 @@ import org.apache.logging.log4j.Logger;
 
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.SidedProxy;
+import cpw.mods.fml.common.event.FMLConstructionEvent;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
@@ -34,6 +35,12 @@ public class MobRewindSeaMonsters {
         clientSide = MODGROUP + "." + MODID + ".ClientProxy",
         serverSide = MODGROUP + "." + MODID + ".CommonProxy")
     public static CommonProxy proxy;
+
+    @Mod.EventHandler
+    public void construct(FMLConstructionEvent event) {
+        if (event.getSide()
+            .isClient()) industries.angelic.mobrewindseamonsters.client.OceanSounds.request();
+    }
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {

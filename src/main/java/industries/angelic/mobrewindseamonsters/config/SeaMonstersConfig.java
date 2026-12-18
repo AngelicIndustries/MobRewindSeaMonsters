@@ -30,5 +30,17 @@ public final class SeaMonstersConfig {
     @Config.DefaultBoolean(false)
     public static boolean colossoteusTraceAll = false;
 
+    @Config.Comment("Set to zero to disable natural Basking Shark spawns.")
+    @Config.DefaultInt(16)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int baskingSharkSpawnWeight = 16;
+
+    @Config.Comment("Set to zero to disable natural Sunfish spawns.")
+    @Config.DefaultInt(20)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int sunfishSpawnWeight = 20;
+
     private SeaMonstersConfig() {}
 }

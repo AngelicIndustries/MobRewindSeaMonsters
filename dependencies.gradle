@@ -68,6 +68,11 @@ dependencies {
     implementation("industries.angelic.salamander:Salamander:c897c64-snapshot:dev")
     implementation(depEnsurerDependency)
 
+    // Asset Director supplies the original vanilla sounds on clients, including packs without Et Futurum.
+    shadowImplementation("com.github.makamys:MCLib:0.4") {
+        exclude group: "codechicken"
+    }
+
     // Optional integrations
     // Transitives are its own obfuscated dev mods (Dynamic Surroundings, Shoulder Surfing) plus a second AngelLib;
     // GTNHLib/AngelLib/UniMixins are already pinned above, so take the jar alone.

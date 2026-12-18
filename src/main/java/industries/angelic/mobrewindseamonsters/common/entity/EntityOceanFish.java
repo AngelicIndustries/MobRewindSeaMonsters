@@ -1,0 +1,193 @@
+package industries.angelic.mobrewindseamonsters.common.entity;
+
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.entity.passive.EntityWaterMob;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.DamageSource;
+import net.minecraft.util.MathHelper;
+import net.minecraft.world.World;
+
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
+
+import industries.angelic.behavioral.compat.modern.ModernGoals;
+import industries.angelic.behavioral.compat.modern.goal.PanicGoal;
+import industries.angelic.behavioral.compat.modern.goal.RandomSwimmingGoal;
+import industries.angelic.behavioral.core.nav.Free;
+import industries.angelic.behavioral.core.node.Nodes;
+import industries.angelic.behavioral.entity.Behavior;
+import industries.angelic.behavioral.entity.nav.NavProfile;
+import industries.angelic.mobrewind.common.entity.MobLocomotion;
+import industries.angelic.mobrewindseamonsters.common.entity.ai.OceanFishMotor;
+import industries.angelic.mobrewindseamonsters.thirdparty.ThirdPartyAssets;
+
+/** Passive swimmers sharing Thalassophobia's water controller and delayed stranding damage. */
+public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntity {
+
+    private static final NavProfile WATER = NavProfile.of(Free.swimmer());
+
+    protected static <E extends EntityOceanFish> Behavior<E> swimming(double cruise, double panic) {
+        // The original prioritises finishing a random swim over starting a panic dash.
+        return Behavior.builder(
+            Nodes.parallel(
+                "ai",
+                ModernGoals.<E>goalSelector()
+                    .add(1, "swim", path -> new RandomSwimmingGoal<>(path, WATER, cruise, 40))
+                    .add(2, "panic", path -> new PanicGoal<>(path, WATER, panic))
+                    .build(),
+                ModernGoals.controls()))
+            .motor((body, behavior) -> new OceanFishMotor(body))
+            .headAlongBody()
+            .build();
+    }
+
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private final RawAnimation swim, idle;
+    private final FishSounds sounds;
+    private final int armor;
+    private int dryTicks;
+    private boolean killedByPlayer;
+
+    protected EntityOceanFish(World world, String id, FishSounds sounds, float width, float height, int armor, int xp) {
+        super(world);
+        setSize(width, height);
+        this.sounds = sounds;
+        this.armor = armor;
+        experienceValue = xp;
+        swim = RawAnimation.begin()
+            .thenLoop("animation." + id + ".swim");
+        idle = RawAnimation.begin()
+            .thenLoop("animation." + id + ".idle");
+    }
+
+    @Override
+    public boolean isAIEnabled() {
+        return true;
+    }
+
+    protected void attributes(double health, double speed, double range, double resistance) {
+        getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(health);
+        getEntityAttribute(SharedMonsterAttributes.movementSpeed).setBaseValue(speed);
+        getEntityAttribute(SharedMonsterAttributes.followRange).setBaseValue(range);
+        getEntityAttribute(SharedMonsterAttributes.knockbackResistance).setBaseValue(resistance);
+    }
+
+    // The shared tropical fish ambient event has no clips in 1.20.1.
+    @Override
+    protected String getHurtSound() {
+        return FishSounds.DOMAIN + ":" + sounds.hurt;
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return FishSounds.DOMAIN + ":" + sounds.death;
+    }
+
+    @Override
+    public int getTotalArmorValue() {
+        return armor;
+    }
+
+    @Override
+    public boolean getCanSpawnHere() {
+        int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(posY), z = MathHelper.floor_double(posZ);
+        return ThirdPartyAssets.has("thalassophobia") && worldObj.getBlock(x, y, z)
+            .getMaterial() == Material.water
+            && worldObj.getBlock(x, y + 1, z)
+                .getMaterial() == Material.water
+            && worldObj.checkNoEntityCollision(boundingBox)
+            && worldObj.getCollidingBoundingBoxes(this, boundingBox)
+                .isEmpty();
+    }
+
+    @Override
+    public void moveEntityWithHeading(float strafe, float forward) {
+        if (worldObj.isRemote) {
+            // The tracker supplies positions. Never apply the last server velocity a second time.
+            motionX = motionY = motionZ = 0;
+        } else if (isInWater()) {
+            moveEntity(motionX, motionY, motionZ);
+            motionX *= .8;
+            motionY = motionY * .8 - .005;
+            motionZ *= .8;
+        } else {
+            super.moveEntityWithHeading(strafe, forward);
+            return;
+        }
+        MobLocomotion.updateHorizontalGait(this);
+    }
+
+    @Override
+    protected int getExperiencePoints(EntityPlayer player) {
+        return experienceValue;
+    }
+
+    @Override
+    public boolean attackEntityFrom(DamageSource source, float amount) {
+        return source != DamageSource.drown && super.attackEntityFrom(source, amount);
+    }
+
+    @Override
+    public void onLivingUpdate() {
+        super.onLivingUpdate();
+        if (worldObj.isRemote || !isEntityAlive()) return;
+        if (ridingEntity != null) mountEntity(null);
+        if (isInWater()) {
+            dryTicks = 0;
+            if (isPotionActive(Potion.wither)) removePotionEffect(Potion.wither.id);
+        } else if (worldObj
+            .isAirBlock(MathHelper.floor_double(posX), MathHelper.floor_double(posY), MathHelper.floor_double(posZ))) {
+                addPotionEffect(new PotionEffect(Potion.moveSlowdown.id, 3, 100, true));
+                // One counter per animal instead of scheduling a callback on every dry tick.
+                if (dryTicks < 200) dryTicks++;
+                else addPotionEffect(new PotionEffect(Potion.wither.id, 20, 1, true));
+            }
+    }
+
+    @Override
+    public void writeEntityToNBT(NBTTagCompound tag) {
+        super.writeEntityToNBT(tag);
+        tag.setInteger("DryTicks", dryTicks);
+    }
+
+    @Override
+    public void readEntityFromNBT(NBTTagCompound tag) {
+        super.readEntityFromNBT(tag);
+        dryTicks = MathHelper.clamp_int(tag.getInteger("DryTicks"), 0, 200);
+    }
+
+    @Override
+    public void onDeath(DamageSource source) {
+        killedByPlayer = source.getEntity() instanceof EntityPlayer;
+        super.onDeath(source);
+    }
+
+    @Override
+    protected final void dropFewItems(boolean recentlyHit, int looting) {
+        if (killedByPlayer) dropCatch();
+    }
+
+    protected abstract void dropCatch();
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(
+            new AnimationController<EntityOceanFish>(
+                "movement",
+                4,
+                test -> test.setAndContinue(isInWater() ? swim : idle)));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return cache;
+    }
+}

@@ -34,7 +34,19 @@ public final class SeaMonstersEntities {
             224,
             1,
             true);
-        // Its rear hitboxes reach far past its own box; Mob Rewind offers them to projectiles and the crosshair.
+        EntityRegistry.registerModEntity(
+            EntityBaskingShark.class,
+            "basking_shark",
+            3,
+            MobRewindSeaMonsters.instance,
+            64,
+            3,
+            true);
+        Replacements.own(mod + ".basking_shark", EntityBaskingShark.class, EntityBaskingShark.BEHAVIOR);
+        EntityRegistry.registerModEntity(EntitySunfish.class, "sunfish", 4, MobRewindSeaMonsters.instance, 64, 3, true);
+        Replacements.own(mod + ".sunfish", EntitySunfish.class, EntitySunfish.BEHAVIOR);
+        // The Colossoteus' rear hitboxes reach far past its own box; Mob Rewind offers them to projectiles and the
+        // crosshair.
         MultipartRegistry.register(
             EntityColossoteus.class,
             ColossoteusRig.MAX_REACH,
@@ -42,6 +54,21 @@ public final class SeaMonstersEntities {
     }
 
     public static void registerSpawns() {
+        if (SeaMonstersConfig.baskingSharkSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntityBaskingShark.class,
+            SeaMonstersConfig.baskingSharkSpawnWeight,
+            1,
+            4,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.deepOcean);
+        if (SeaMonstersConfig.sunfishSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntitySunfish.class,
+            SeaMonstersConfig.sunfishSpawnWeight,
+            1,
+            4,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.ocean,
+            BiomeGenBase.deepOcean);
         if (SeaMonstersConfig.enableColossoteusSpawning && SeaMonstersConfig.colossoteusSpawnWeight > 0)
             EntityRegistry.addSpawn(
                 EntityColossoteus.class,

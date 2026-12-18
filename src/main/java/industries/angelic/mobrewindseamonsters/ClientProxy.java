@@ -6,15 +6,21 @@ import industries.angelic.mobrewindseamonsters.client.ColossoteusCameraShake;
 import industries.angelic.mobrewindseamonsters.client.render.RenderColossoteus;
 import industries.angelic.mobrewindseamonsters.client.render.RenderColossoteusFossil;
 import industries.angelic.mobrewindseamonsters.client.render.RenderColossoteusSonar;
+import industries.angelic.mobrewindseamonsters.client.render.RenderOceanFish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityBaskingShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteusFossil;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteusSonar;
+import industries.angelic.mobrewindseamonsters.common.entity.EntitySunfish;
 
 public class ClientProxy extends CommonProxy {
 
     @Override
     public void preInit(FMLPreInitializationEvent event) {
         super.preInit(event);
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityBaskingShark.class, new RenderOceanFish("basking_shark", 2));
+        RenderingRegistry.registerEntityRenderingHandler(EntitySunfish.class, new RenderOceanFish("sunfish", 1.5F));
         RenderingRegistry.registerEntityRenderingHandler(EntityColossoteus.class, new RenderColossoteus());
         RenderingRegistry.registerEntityRenderingHandler(EntityColossoteusSonar.class, new RenderColossoteusSonar());
         RenderingRegistry.registerEntityRenderingHandler(EntityColossoteusFossil.class, new RenderColossoteusFossil());
