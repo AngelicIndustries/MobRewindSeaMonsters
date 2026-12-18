@@ -141,6 +141,23 @@ public final class ColossoteusMotor implements Motor {
                 return;
             }
             if (!nose) risen = 0;
+            // At a river mouth the nose may point into one bank while the next node lies up the channel.
+            // Try the small turn onto the route before backing out and blocking the route for five seconds.
+            if (nose && asternTicks == 0 && move.isPlanned()) {
+                float yaw = move.yawFrom(mob.posX, mob.posZ);
+                float off = Math.abs(MathHelper.wrapAngleTo180_float(yaw - mob.rotationYaw));
+                if (off > ColossoteusCombatRules.YAW_SPEED && off < 90) {
+                    float before = mob.rotationYaw;
+                    turn(yaw, true);
+                    if (before != mob.rotationYaw) {
+                        pitch(0, 2);
+                        stuckTicks = 0;
+                        submerge();
+                        keepDepth(base);
+                        return;
+                    }
+                }
+            }
             if (headIn || nose) {
                 if (asternTicks == 0 && mob.diagnostics.enabled()) mob.traceCombat(
                     "NOSE_BLOCKED",

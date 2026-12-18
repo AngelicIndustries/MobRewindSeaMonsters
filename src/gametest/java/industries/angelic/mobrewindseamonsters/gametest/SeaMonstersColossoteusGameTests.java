@@ -16,12 +16,14 @@ import com.geckolib.animation.state.BoneSnapshot;
 import com.geckolib.animation.state.ModelPose;
 
 import industries.angelic.behavioral.compat.modern.Controls;
+import industries.angelic.behavioral.core.motion.Move;
 import industries.angelic.behavioral.entity.body.Tail;
 import industries.angelic.behavioral.gametest.GameTest;
 import industries.angelic.behavioral.gametest.TestContext;
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
 import industries.angelic.mobrewindseamonsters.common.entity.ColossoteusRig;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteus;
+import industries.angelic.mobrewindseamonsters.common.entity.ai.ColossoteusMotor;
 
 /**
  * The colossoteus in a tank like the review aquarium: it breaches at prey on a ledge and bites it, and backs its head
@@ -184,6 +186,33 @@ public final class SeaMonstersColossoteusGameTests {
                 t.check(tail.y(i) < t.y(22), "joint " + i + " rose above the surface on tick " + tick);
         }
         t.sequence()
+            .succeed();
+    }
+
+    @GameTest(description = "a planned course along the bank turns a clear head away from the wall before backing up")
+    public static void turnsOntoChannel(TestContext t) {
+        tank(t);
+        EntityColossoteus mob = t.spawnAt(EntityColossoteus::new, -9, 7, 0, false);
+        mob.rotationYaw = mob.prevRotationYaw = 60;
+        noAI(mob, true);
+        t.sequence()
+            .waitTicks(4)
+            .then(() -> {
+                noAI(mob, false);
+                // Find where one more block forward would hit the bank. The jaw moves with the swim cycle.
+                for (double x = -9; x >= -14; x -= .1) {
+                    mob.setPosition(t.x(x), t.y(7), t.z(0));
+                    if (mob.noseBlocked() && !mob.foldsToPass()) break;
+                }
+                t.check(
+                    mob.noseBlocked() && (mob.partsInBlocks(mob.rotationYaw) & FRONT) == 0,
+                    "expected a clear head pointing into the bank");
+                float yaw = mob.rotationYaw;
+                new ColossoteusMotor(mob).commit(
+                    Move.toward(mob.posX, mob.posY, mob.posZ + 6, 1)
+                        .planned());
+                t.check(mob.rotationYaw < yaw && mob.moveForward == 0, "backed up instead of turning along the bank");
+            })
             .succeed();
     }
 
