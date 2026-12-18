@@ -215,6 +215,9 @@ public final class ColossoteusMotor implements Motor {
             pitch(submergedPitch(pitch, surface - mob.posY), 2);
             submerge();
             keepDepth(base);
+            if (move.isInputs() && move.forwardInput() < 0
+                && Math.abs(MathHelper.wrapAngleTo180_float(move.facingYaw() - mob.rotationYaw)) < 20
+                && !mob.wayBlocked(-1)) astern(base);
             return;
         }
 

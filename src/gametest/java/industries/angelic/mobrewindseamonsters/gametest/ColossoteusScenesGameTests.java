@@ -464,8 +464,27 @@ public final class ColossoteusScenesGameTests {
         timeout = 900,
         description = "opening on a villager afloat 25 blocks off, a colossoteus holds off and hits it with its sonar before it charges in and bites")
     public static void opensOnAVillagerWithItsSonar(TestContext t) {
+        sonarOpening(t, 25);
+    }
+
+    @GameTest(timeout = 950, description = "it rises to aim when the opening hunt starts exactly at the hold distance")
+    public static void sonarAtHoldDistance(TestContext t) {
+        sonarOpening(t, 14);
+    }
+
+    @GameTest(timeout = 950, description = "it rises even when the hold point is within a block")
+    public static void sonarNearHoldDistance(TestContext t) {
+        sonarOpening(t, 15);
+    }
+
+    @GameTest(timeout = 950, description = "it makes room to aim at a swimmer too close and high for its pitch")
+    public static void sonarUnderSwimmer(TestContext t) {
+        sonarOpening(t, 6);
+    }
+
+    private static void sonarOpening(TestContext t, int distance) {
         sea(t, 22, 55);
-        EntityVillager prey = villager(t, t.spawnAt(EntityVillager::new, 25, 21, 0, true));
+        EntityVillager prey = villager(t, t.spawnAt(EntityVillager::new, distance, 21, 0, true));
         // Held afloat where it is: a villager that doesn't swim sinks, and near the bottom is shore prey, not water
         // prey.
         double px = prey.posX, py = prey.posY, pz = prey.posZ;
@@ -478,6 +497,8 @@ public final class ColossoteusScenesGameTests {
         });
         EntityColossoteus mob = t.spawnAt(EntityColossoteus::new, 0, 3.5, 0, false);
         mob.rotationYaw = mob.prevRotationYaw = -90;
+        // At short range, start the hunt here before wandering can change the angle.
+        if (distance <= 15) mob.setAttackTarget(prey);
         // It opens with its sonar three times in four; here always.
         mob.openWithSonar(200);
         HurtRecorder hurts = nevers(t, mob, prey);

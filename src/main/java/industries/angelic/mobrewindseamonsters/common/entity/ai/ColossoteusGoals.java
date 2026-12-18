@@ -95,6 +95,15 @@ public final class ColossoteusGoals {
             moveControl().face(yaw, pitch);
         }
 
+        /** Rise and face the prey. If too close to aim up, make room for the shot without turning away. */
+        void lineUp(EntityLivingBase target, double horizontal) {
+            double rise = ColossoteusBoatCombat.aimY(target) - mob.posY - ColossoteusCombatRules.SONAR_HEIGHT;
+            if (mob.sonarCooldown() == 0 && horizontal < Hunt.HOLD_OFF
+                && rise > horizontal * Math.tan(Math.toRadians(ColossoteusCombatRules.SWIM_PITCH_LIMIT))) {
+                moveControl().strafe(-1, 0, target);
+            } else face(target);
+        }
+
         /**
          * Toward a point, or, {@code shorter}, after a search there found no way, as far as 24 blocks toward it. A
          * point
@@ -916,12 +925,12 @@ public final class ColossoteusGoals {
             double horizontal = Math.sqrt(dx * dx + dz * dz);
             if (ColossoteusBoatCombat.boat(target) != null || !mob.opensWithSonar())
                 moveControl().setWantedPosition(target.posX, ColossoteusBoatCombat.aimY(target), target.posZ, 1);
-            else if (horizontal > Hunt.HOLD_OFF) moveControl().setWantedPosition(
+            else if (horizontal > Hunt.HOLD_OFF + 1) moveControl().setWantedPosition(
                 target.posX - dx * Hunt.HOLD_OFF / horizontal,
                 ColossoteusBoatCombat.aimY(target),
                 target.posZ - dz * Hunt.HOLD_OFF / horizontal,
                 horizontal > Hunt.HOLD_OFF + 8 ? 1 : .4);
-            else face(target);
+            else lineUp(target, horizontal);
             mob.aim(
                 ColossoteusCombatRules.bodyPitch(
                     ColossoteusBoatCombat.aimY(target) - mob.posY - ColossoteusCombatRules.SONAR_HEIGHT,
@@ -1057,10 +1066,11 @@ public final class ColossoteusGoals {
                 // Opening with its sonar, it holds off out of its bite's way, risen to its engaging depth and facing
                 // them, until its sonar takes over, or for ten seconds at most.
                 if (mob.opensWithSonar() && ColossoteusBoatCombat.boat(target) == null) {
-                    if (horizontal < HOLD_OFF) {
+                    // A move to a point already within arrival tolerance supplies no vertical thrust.
+                    if (horizontal <= HOLD_OFF + 1) {
                         navigation().stop();
                         mob.setSwimDepth(ColossoteusMotor.Depth.ENGAGE);
-                        face(target);
+                        lineUp(target, horizontal);
                         return;
                     }
                     // Nearing where it holds off, it slows, so it doesn't glide on into its bite's way.

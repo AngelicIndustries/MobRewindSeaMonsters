@@ -82,8 +82,10 @@ public final class ColossoteusCombatRules {
             : Math.min(MAX_RANGE, Math.max(range + FURTHER, distance + 24));
     }
 
+    static final float SWIM_PITCH_LIMIT = 25;
+
     public static float bodyPitch(double vertical, double horizontal, boolean shore) {
-        float limit = shore ? 8 : 25;
+        float limit = shore ? 8 : SWIM_PITCH_LIMIT;
         float desired = (float) -Math.toDegrees(Math.atan2(vertical, Math.max(.001, horizontal)));
         return Math.max(-limit, Math.min(limit, desired));
     }
