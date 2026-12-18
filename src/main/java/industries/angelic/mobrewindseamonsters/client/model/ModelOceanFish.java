@@ -84,11 +84,12 @@ public final class ModelOceanFish extends GeoModel<EntityOceanFish> {
         float body = fish.prevRenderYawOffset
             + net.minecraft.util.MathHelper.wrapAngleTo180_float(fish.renderYawOffset - fish.prevRenderYawOffset)
                 * partialTicks;
+        // The model faces -Z. A positive Minecraft pitch lowers the nose and a positive yaw turns it toward -X.
         pose.get("all")
             .ifPresent(
                 root -> root.setRotation(
-                    (float) Math.toRadians(pitch),
-                    (float) Math.toRadians(net.minecraft.util.MathHelper.wrapAngleTo180_float(head - body)),
+                    (float) Math.toRadians(-pitch),
+                    (float) Math.toRadians(net.minecraft.util.MathHelper.wrapAngleTo180_float(body - head)),
                     root.getRotZ()));
     }
 }

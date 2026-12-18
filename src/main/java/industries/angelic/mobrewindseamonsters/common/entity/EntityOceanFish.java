@@ -4,6 +4,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.passive.EntityWaterMob;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Items;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
@@ -27,6 +29,7 @@ import industries.angelic.behavioral.entity.Behavior;
 import industries.angelic.behavioral.entity.nav.NavProfile;
 import industries.angelic.mobrewind.common.entity.MobLocomotion;
 import industries.angelic.mobrewindseamonsters.common.entity.ai.OceanFishMotor;
+import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 import industries.angelic.mobrewindseamonsters.thirdparty.ThirdPartyAssets;
 
 /** Passive swimmers sharing Thalassophobia's water controller and delayed stranding damage. */
@@ -35,18 +38,18 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
     private static final NavProfile WATER = NavProfile.of(Free.swimmer());
 
     protected static <E extends EntityOceanFish> Behavior<E> swimming(double cruise, double panic) {
-        // The original prioritises finishing a random swim over starting a panic dash.
-        return Behavior.builder(
-            Nodes.parallel(
-                "ai",
-                ModernGoals.<E>goalSelector()
-                    .add(1, "swim", path -> new RandomSwimmingGoal<>(path, WATER, cruise, 40))
-                    .add(2, "panic", path -> new PanicGoal<>(path, WATER, panic))
-                    .build(),
-                ModernGoals.controls()))
-            .motor((body, behavior) -> new OceanFishMotor(body))
-            .headAlongBody()
+        return EntityOceanFish.<E>swimmer(cruise, panic)
             .build();
+    }
+
+    /** Panic is optional. A Tuna only has the random swim goal. */
+    protected static <E extends EntityOceanFish> Behavior.Builder<E> swimmer(double cruise, double panic) {
+        ModernGoals.Builder<E> goals = ModernGoals.<E>goalSelector()
+            .add(1, "swim", path -> new RandomSwimmingGoal<>(path, WATER, cruise, 40));
+        if (panic > 0) goals.add(2, "panic", path -> new PanicGoal<>(path, WATER, panic));
+        return Behavior.builder(Nodes.parallel("ai", goals.build(), ModernGoals.controls()))
+            .motor((body, behavior) -> new OceanFishMotor(body))
+            .headAlongBody();
     }
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -80,7 +83,7 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
         getEntityAttribute(SharedMonsterAttributes.knockbackResistance).setBaseValue(resistance);
     }
 
-    // The shared tropical fish ambient event has no clips in 1.20.1.
+    // The tropical fish and salmon ambient events have no clips in 1.20.1.
     @Override
     protected String getHurtSound() {
         return FishSounds.DOMAIN + ":" + sounds.hurt;
@@ -176,6 +179,16 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
     }
 
     protected abstract void dropCatch();
+
+    /** Sunfish and Oarfish have the same drop rolls. */
+    protected final void dropSunfishCatch() {
+        int meat = 1;
+        for (int i = 0; i < 4; i++) if (rand.nextFloat() < .6F) meat++;
+        dropItem(SeaMonstersItems.THALASSOPHOBIA_RAW_FISH, meat);
+        if (rand.nextFloat() < .8F) entityDropItem(new ItemStack(Items.dye, 1, 15), 0);
+        if (rand.nextFloat() < .8F) dropItem(Items.bone, 1);
+        for (int i = 0; i < 3; i++) if (rand.nextFloat() < .8F) dropItem(SeaMonstersItems.FISH_SCALE, 1);
+    }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {

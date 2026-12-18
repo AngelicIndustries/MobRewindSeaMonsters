@@ -12,7 +12,9 @@ import industries.angelic.mobrewind.common.item.ItemMobSpawnEgg;
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityBaskingShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteus;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityOarfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySunfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityTuna;
 import industries.angelic.mobrewindseamonsters.thirdparty.ThirdPartyAssets;
 
 public final class SeaMonstersItems {
@@ -37,6 +39,20 @@ public final class SeaMonstersItems {
         0x677E83,
         0xB5C1CB,
         EntitySunfish::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemMobSpawnEgg TUNA_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "tuna",
+        0x1E2D51,
+        0xE5CD3C,
+        EntityTuna::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemMobSpawnEgg OARFISH_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "oarfish",
+        0xC4D5D9,
+        0xD9325C,
+        EntityOarfish::new,
         () -> ThirdPartyAssets.has("thalassophobia"));
     public static final Item FIN = new ItemThirdPartyAsset("fin");
     public static final Item FISH_SCALE = new ItemThirdPartyAsset("fish_scale");
@@ -68,6 +84,10 @@ public final class SeaMonstersItems {
         BASKING_SHARK_SPAWN_EGG.registerDispenserBehavior();
         GameRegistry.registerItem(SUNFISH_SPAWN_EGG, "spawn_egg_sunfish");
         SUNFISH_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(TUNA_SPAWN_EGG, "spawn_egg_tuna");
+        TUNA_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(OARFISH_SPAWN_EGG, "spawn_egg_oarfish");
+        OARFISH_SPAWN_EGG.registerDispenserBehavior();
         GameRegistry.registerItem(FIN, "thalassophobia_fin");
         GameRegistry.registerItem(FISH_SCALE, "thalassophobia_fish_scale");
         GameRegistry.registerItem(COLOSSOTEUS_SONAR_ORGAN, "colossoteus_sonar_organ");

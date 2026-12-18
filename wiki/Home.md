@@ -16,7 +16,7 @@ For the swimmers' vanilla sounds, the client downloads individual files from Moj
 ## Mobs
 
 * Adult Colossoteus
-* Basking Shark and Sunfish, two passive [open-water swimmers](Open-water-swimmers.md)
+* Basking Shark, Sunfish, Tuna and Oarfish, four passive [open-water swimmers](Open-water-swimmers.md)
 
 Sea Bird is excluded from the backport. Mob Rewind already provides Blobfish, Catfish (including the large
 variant), Frilled Shark and Hammerhead Shark through Alex's Mobs. Sea Monsters skips those duplicates.

@@ -9,12 +9,23 @@ import net.minecraft.potion.Potion;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.WorldSettings;
 
+import org.joml.Vector3f;
+
+import com.geckolib.animation.AnimationProcessor;
+import com.geckolib.animation.state.ModelPose;
+import com.geckolib.cache.animation.Animation;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.loading.math.MolangContext;
+import com.geckolib.renderer.base.GeoModelRenderer;
+
 import industries.angelic.behavioral.gametest.GameTest;
 import industries.angelic.behavioral.gametest.TestContext;
 import industries.angelic.mobrewindseamonsters.client.model.ModelOceanFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityBaskingShark;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityOarfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOceanFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySunfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityTuna;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 
 public final class SeaMonstersOceanGameTests {
@@ -122,6 +133,84 @@ public final class SeaMonstersOceanGameTests {
             .succeed();
     }
 
+    @GameTest(timeout = 380, description = "Tuna cruises after a hit while Oarfish can panic")
+    public static void pelagicHit(TestContext t) {
+        tank(t);
+        EntityTuna tuna = t.spawnAt(EntityTuna::new, -6, 4, 0, false);
+        EntityOarfish oar = t.spawnAt(EntityOarfish::new, 6, 4, 0, false);
+        EntityPlayer diver = t.player("Diver", 0, -4)
+            .entity();
+        t.check(
+            tuna.width == 1.2F && tuna.height == .8F && tuna.getHealth() == 20 && tuna.getTotalArmorValue() == 3,
+            "Tuna attributes");
+        t.check(
+            oar.width == 2.6F && oar.height == 1.2F && oar.getHealth() == 50 && oar.getTotalArmorValue() == 2,
+            "Oarfish attributes");
+        tuna.getRNG()
+            .setSeed(17);
+        oar.getRNG()
+            .setSeed(42);
+        t.always("Tuna has no panic goal", () -> !"panic".equals(t.activity(tuna)));
+        t.always("neither retaliates", () -> tuna.getAttackTarget() == null && oar.getAttackTarget() == null);
+        t.always(
+            "no speed spike after knockback",
+            () -> t.tick() < 25 || tuna.getDistanceSq(tuna.prevPosX, tuna.prevPosY, tuna.prevPosZ) < .32 * .32
+                && oar.getDistanceSq(oar.prevPosX, oar.prevPosY, oar.prevPosZ) < .13 * .13);
+        t.sequence()
+            .waitTicks(3)
+            .then(() -> {
+                t.check(tuna.attackEntityFrom(DamageSource.causePlayerDamage(diver), 4), "Tuna hit rejected");
+                t.check(oar.attackEntityFrom(DamageSource.causePlayerDamage(diver), 4), "Oarfish hit rejected");
+            })
+            .waitUntil("Oarfish panics", () -> "panic".equals(t.activity(oar)), 15)
+            .waitUntil(
+                "Tuna swims away under its own power",
+                () -> "swim".equals(t.activity(tuna)) && tuna.getDistanceSq(t.x(-6), t.y(4), t.z(0)) > 16,
+                250)
+            .waitTicks(100)
+            .succeed();
+    }
+
+    @GameTest(
+        timeout = 1100,
+        description = "Oarfish can turn in a glass tank without sweeping its tail through the sides")
+    public static void oarfishTurns(TestContext t) {
+        tank(t);
+        // Continue the glass above the waterline, as in the comparison tanks.
+        for (int wall : new int[] { -16, 16 }) {
+            t.fill(wall, 11, -16, wall, 20, 16, Blocks.glass);
+            t.fill(-16, 11, wall, 16, 20, wall, Blocks.glass);
+        }
+        EntityOarfish fish = t.spawnAt(EntityOarfish::new, 0, 4, 0, false);
+        fish.getRNG()
+            .setSeed(528);
+        ModelOceanFish model = new ModelOceanFish("oarfish");
+        BakedGeoModel geo = model.getBakedModel(fish);
+        Animation swim = model.getBakedAnimation(fish, "animation.oarfish.swim");
+        double[] max = { 0, 0 };
+        t.always("swims inside glass", () -> {
+            if (t.tick() % 4 != 0) return true;
+            ModelPose pose = ModelPose.create(geo);
+            pose.apply(AnimationProcessor.evaluate(swim, (t.tick() / 20.) % swim.length(), MolangContext.EMPTY), false);
+            model.setCustomAnimations(fish, 1, pose, 1);
+            double angle = Math.toRadians(fish.renderYawOffset), sin = Math.sin(angle), cos = Math.cos(angle);
+            GeoModelRenderer.render(geo, pose, bone -> true, (x, y, z, u, v, nx, ny, nz, r, g, b, a) -> {
+                double wx = fish.posX - t.x(0) + 2 * (-cos * x + sin * z),
+                    wz = fish.posZ - t.z(0) + 2 * (-sin * x - cos * z);
+                max[0] = Math.max(max[0], Math.max(Math.abs(wx), Math.abs(wz)));
+            }, 1, 1, 1, 1);
+            max[1] = Math.max(max[1], fish.getDistanceSq(t.x(0), t.y(4), t.z(0)));
+            return fish.isInWater();
+        });
+        t.sequence()
+            .waitTicks(1000)
+            .then(() -> {
+                t.check(max[1] > 36, "Oarfish stayed near spawn");
+                t.check(max[0] < 15.5, "Oarfish swept through glass at " + max[0]);
+            })
+            .succeed();
+    }
+
     @GameTest(description = "player kills give the species' catch and a non-player kill gives none")
     public static void catchDrops(TestContext t) {
         EntityPlayer player = t.player("Angler", 10, 0)
@@ -145,6 +234,31 @@ public final class SeaMonstersOceanGameTests {
             .succeed();
     }
 
+    @GameTest(description = "named Tuna and Oarfish survive a reload and keep their distinct catches")
+    public static void pelagicCatch(TestContext t) {
+        EntityPlayer angler = t.player("Angler", 10, 0)
+            .entity();
+        EntityTuna tuna = t.spawn(EntityTuna::new, 0, -4);
+        EntityOarfish oar = t.spawn(EntityOarfish::new, 0, 4);
+        tuna.setCustomNameTag("Bluefin");
+        oar.setCustomNameTag("Ribbon");
+        tuna = Reload.of(t, tuna);
+        oar = Reload.of(t, oar);
+        t.check("Bluefin".equals(tuna.getCustomNameTag()) && "Ribbon".equals(oar.getCustomNameTag()), "lost names");
+        tuna.getRNG()
+            .setSeed(42);
+        tuna.attackEntityFrom(DamageSource.causePlayerDamage(angler), 200);
+        oar.attackEntityFrom(DamageSource.causePlayerDamage(angler), 200);
+        int meat = count(tuna, SeaMonstersItems.THALASSOPHOBIA_RAW_FISH);
+        t.check(
+            meat > 0 && meat <= 8 && tuna.capturedDrops.size() == 1,
+            "expected only meat for seeded Tuna, got " + meat);
+        int fillets = count(oar, SeaMonstersItems.THALASSOPHOBIA_RAW_FISH);
+        t.check(fillets >= 1 && fillets <= 5 && count(oar, SeaMonstersItems.FISH_SCALE) <= 3, "wrong Oarfish catch");
+        t.sequence()
+            .succeed();
+    }
+
     private static int count(EntityOceanFish fish, Item item) {
         int total = 0;
         for (EntityItem drop : fish.capturedDrops) {
@@ -158,7 +272,7 @@ public final class SeaMonstersOceanGameTests {
     @GameTest(description = "natural spawn checks require water in both blocks and use the water cap")
     public static void habitat(TestContext t) {
         for (EntityOceanFish fish : new EntityOceanFish[] { new EntitySunfish(t.world()),
-            new EntityBaskingShark(t.world()) }) {
+            new EntityBaskingShark(t.world()), new EntityTuna(t.world()), new EntityOarfish(t.world()) }) {
             fish.setPosition(t.x(0), t.y(0), t.z(0));
             t.fill(-3, 0, -3, 3, 3, 3, Blocks.water);
             t.check(fish.getCanSpawnHere(), "open water rejected");
@@ -176,6 +290,8 @@ public final class SeaMonstersOceanGameTests {
     public static void assets(TestContext t) {
         assets(t, "basking_shark", new EntityBaskingShark(t.world()));
         assets(t, "sunfish", new EntitySunfish(t.world()));
+        assets(t, "tuna", new EntityTuna(t.world()));
+        assets(t, "oarfish", new EntityOarfish(t.world()));
         t.sequence()
             .succeed();
     }
@@ -189,6 +305,21 @@ public final class SeaMonstersOceanGameTests {
             id + " has no root");
         for (String clip : new String[] { "idle", "swim" }) {
             t.check(model.getBakedAnimation(fish, "animation." + id + "." + clip) != null, id + " missing " + clip);
+        }
+        BakedGeoModel geo = model.getBakedModel(fish);
+        for (int pitch : new int[] { 25, -25 }) {
+            ModelPose pose = ModelPose.create(geo);
+            fish.prevRotationPitch = fish.rotationPitch = pitch;
+            fish.prevRotationYawHead = fish.rotationYawHead = 20;
+            fish.prevRenderYawOffset = fish.renderYawOffset = 0;
+            model.setCustomAnimations(fish, 1, pose, 0);
+            Vector3f nose = GeoModelRenderer.captureTransforms(geo, pose)
+                .getBone("all")
+                .get()
+                .geometryMatrix()
+                .transformDirection(new Vector3f(0, 0, -1));
+            t.check(nose.y * pitch < -9, id + " wrong pitch " + pitch + " nose " + nose);
+            t.check(nose.x > .25, id + " faces away from turn " + nose);
         }
         try (java.io.InputStream texture = industries.angelic.depensurer.api.DepEnsurerAPI.open(
             "mobrewindseamonsters",

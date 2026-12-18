@@ -4,7 +4,8 @@ package industries.angelic.mobrewindseamonsters.common.entity;
 public enum FishSounds {
 
     GUARDIAN("guardian"),
-    PUFFER_FISH("puffer_fish");
+    PUFFER_FISH("puffer_fish"),
+    SALMON("salmon");
 
     public static final String VERSION = "1.20.1";
     public static final String DOMAIN = "minecraft_" + VERSION;

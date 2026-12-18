@@ -42,5 +42,17 @@ public final class SeaMonstersConfig {
     @Config.RequiresMcRestart
     public static int sunfishSpawnWeight = 20;
 
+    @Config.Comment("Set to zero to disable natural Tuna spawns.")
+    @Config.DefaultInt(25)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int tunaSpawnWeight = 25;
+
+    @Config.Comment("Set to zero to disable natural Oarfish spawns.")
+    @Config.DefaultInt(15)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int oarfishSpawnWeight = 15;
+
     private SeaMonstersConfig() {}
 }

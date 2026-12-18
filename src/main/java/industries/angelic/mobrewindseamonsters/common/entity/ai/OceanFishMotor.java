@@ -35,7 +35,7 @@ public final class OceanFishMotor implements Motor {
         double input = move.speed() * speed;
         double forward = Math.cos(Math.toRadians(fish.rotationPitch)) * input;
         double up = dy * input;
-        // In the original both species have swim speed equal to their base movement speed.
+        // In the original these species have swim speed equal to their base movement speed.
         // Even the shark's 30x panic request is a unit input once normalized.
         double push = .02 * fish.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
             .getBaseValue() / Math.max(1, Math.hypot(forward, up));

@@ -11,7 +11,9 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityBaskingShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteusFossil;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteusSonar;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityOarfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySunfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityTuna;
 
 public class ClientProxy extends CommonProxy {
 
@@ -21,6 +23,8 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry
             .registerEntityRenderingHandler(EntityBaskingShark.class, new RenderOceanFish("basking_shark", 2));
         RenderingRegistry.registerEntityRenderingHandler(EntitySunfish.class, new RenderOceanFish("sunfish", 1.5F));
+        RenderingRegistry.registerEntityRenderingHandler(EntityTuna.class, new RenderOceanFish("tuna", 2));
+        RenderingRegistry.registerEntityRenderingHandler(EntityOarfish.class, new RenderOceanFish("oarfish", 2));
         RenderingRegistry.registerEntityRenderingHandler(EntityColossoteus.class, new RenderColossoteus());
         RenderingRegistry.registerEntityRenderingHandler(EntityColossoteusSonar.class, new RenderColossoteusSonar());
         RenderingRegistry.registerEntityRenderingHandler(EntityColossoteusFossil.class, new RenderColossoteusFossil());
