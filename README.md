@@ -30,14 +30,15 @@ Details are in the [wiki](wiki/Home.md).
 ## Dependencies
 
 * [Mob Rewind](https://github.com/AngelicIndustries/MobRewind) [![git](images/icons/git.png)](https://github.com/AngelicIndustries/MobRewind/releases)
-* [Behavioral](https://github.com/AngelicIndustries/Behavioral) [![67](images/icons/67.png)](https://67minecraft.com/mod/behavioral) [![git](images/icons/git.png)](https://github.com/AngelicIndustries/Behavioral/releases)
+* [Behavioral](https://github.com/AngelicIndustries/Behavioral) 0.3.3 or newer [![67](images/icons/67.png)](https://67minecraft.com/mod/behavioral) [![git](images/icons/git.png)](https://github.com/AngelicIndustries/Behavioral/releases)
 * [Salamander](https://github.com/AngelicIndustries/Salamander) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/salamander) [![67](images/icons/67.png)](https://67minecraft.com/mod/salamander) [![git](images/icons/git.png)](https://github.com/AngelicIndustries/Salamander/releases)
 * [Dep Ensurer](https://github.com/AngelicIndustries/DepEnsurer) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/dep-ensurer) [![67](images/icons/67.png)](https://67minecraft.com/mod/dep-ensurer) [![git](images/icons/git.png)](https://github.com/AngelicIndustries/DepEnsurer/releases)
 * [GTNHLib](https://github.com/GTNewHorizons/GTNHLib) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/gtnhlib) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/gtnhlib) [![git](images/icons/git.png)](https://github.com/GTNewHorizons/GTNHLib/releases)
 
 ## Building
 
-`./gradlew build`.
+`./gradlew build` requires Behavioral 0.3.3. Until it is published, follow the
+[local build instructions](wiki/Home.md#development).
 
 ## Credits
 

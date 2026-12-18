@@ -11,6 +11,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.IEntityMultiPart;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -340,7 +341,7 @@ public final class EntityColossoteus extends EntityMob
     protected void despawnEntity() {
         // Skip vanilla's twitchy >32-block random despawn. This mini-boss only despawns once every player is
         // beyond the configured range (0 = never), so it stays put while you fight and swim around it.
-        if (worldObj.isRemote) return;
+        if (worldObj.isRemote || isNoDespawnRequired() || hasCustomNameTag()) return;
         int range = SeaMonstersConfig.colossoteusDespawnRange;
         if (range <= 0) return;
         net.minecraft.entity.player.EntityPlayer closest = worldObj.getClosestPlayerToEntity(this, -1D);
@@ -1329,6 +1330,11 @@ public final class EntityColossoteus extends EntityMob
             }
         if (changed > 0) trace("BREAK", "count=" + changed);
         return changed;
+    }
+
+    @Override
+    public boolean isCreatureType(EnumCreatureType type, boolean forSpawnCount) {
+        return forSpawnCount ? type == EnumCreatureType.waterCreature : super.isCreatureType(type, false);
     }
 
     @Override

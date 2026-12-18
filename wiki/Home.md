@@ -25,6 +25,15 @@ leaves villagers alone. `colossoteus.defaults.json` beside it lists the selector
 
 ## Development
 
-* Builds against Mob Rewind and Behavioral from the Angelic Maven; `-PmobRewindJar=<dev jar>` and
-  `-PbehavioralJar=<dev jar>`, or the same keys in `local.properties`, use local builds.
-* `./gradlew runServer -PgameTests=seamonsterscolossoteus,colossoteusscenes` runs the game tests headless.
+Sea Monsters needs Behavioral 0.3.3 for its body, tail and navigation APIs. Until that version is on the Angelic
+Maven, build the two sibling checkouts together. Run these commands from MobRewindSeaMonsters.
+
+```sh
+(cd ../Behavioral && VERSION=0.3.3 ./gradlew build)
+behavioral="$PWD/../Behavioral/build/libs/behavioral-0.3.3-dev.jar"
+./gradlew build -PbehavioralJar="$behavioral"
+./gradlew runServer -PbehavioralJar="$behavioral" -PgameTests=seamonsterscolossoteus,colossoteusscenes
+```
+
+To test unpublished Mob Rewind changes too, add `-PmobRewindJar=<path to its dev jar>` to both Sea Monsters
+commands. The same keys work in a gitignored `local.properties`. Rebuild the dev jars after changing either library.

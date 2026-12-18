@@ -115,7 +115,7 @@ public final class ColossoteusScenesGameTests {
      * head, jaws, body and fins may in a lunge; it doesn't rock back and forth or twitch its heading at rest; it hurts
      * the prey only with its jaws.
      */
-    private static void nevers(TestContext t, EntityColossoteus mob, EntityLivingBase... prey) {
+    private static HurtRecorder nevers(TestContext t, EntityColossoteus mob, EntityLivingBase... prey) {
         t.always(
             "its brain runs",
             () -> !t.brain(mob)
@@ -197,50 +197,46 @@ public final class ColossoteusScenesGameTests {
             dump.run();
             return false;
         });
-        float[] health = new float[prey.length];
-        for (int i = 0; i < prey.length; i++) health[i] = prey[i].getHealth();
-        // What last hurt each, as its attack came: its sonar pulse hurts anything, else only its jaws may.
-        HurtRecorder hurts = new HurtRecorder();
+        HurtRecorder hurts = new HurtRecorder(mob, prey);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(hurts);
         t.onEnd(() -> net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(hurts));
-        t.always("it hurts prey only with its jaws", () -> {
-            for (int i = 0; i < prey.length; i++) {
-                float now = prey[i].getHealth();
-                boolean sonar = "colossoteus_sonar".equals(hurts.last.get(prey[i]));
-                boolean hurt = now < health[i] && prey[i].getAITarget() == mob && !sonar;
-                health[i] = now;
-                // Its jaws close on prey within 2 blocks of its gape; the hit knocks the prey a little further before
-                // this looks, so its gape may be 4.5 blocks from their middle by now, no more.
-                if (hurt && !mob.jawsOn(prey[i]) && mob.mouthDistanceSq(prey[i]) > 4.5 * 4.5) {
-                    MobRewindSeaMonsters.LOG.info(
-                        "[gametest] prey hurt by {} to {} health, its gape {} blocks off",
-                        hurts.last.get(prey[i]),
-                        now,
-                        Math.sqrt(mob.mouthDistanceSq(prey[i])));
-                    dump.run();
-                    return false;
-                }
-            }
-            return true;
+        t.always("it hurts prey only with its jaws or sonar", () -> {
+            if (!hurts.missed) return true;
+            dump.run();
+            return false;
         });
+        return hurts;
     }
 
-    /** What last hurt each entity, by its damage type, as Forge's attack event has it. */
+    /** Check contact at the damage event, before knockback. A sonar hit or drowning cannot pass a bite test. */
     public static final class HurtRecorder {
 
-        final java.util.Map<EntityLivingBase, String> last = new java.util.IdentityHashMap<>();
-        /** How often a colossoteus snarled as it bit: its growl below its pitch when hurt. */
-        int snarls;
+        private final EntityColossoteus mob;
+        private final java.util.List<EntityLivingBase> prey;
+        private final java.util.Map<EntityLivingBase, String> last = new java.util.IdentityHashMap<>();
+        private boolean missed;
+        private int snarls;
 
-        @cpw.mods.fml.common.eventhandler.SubscribeEvent
-        public void onSound(net.minecraftforge.event.entity.PlaySoundAtEntityEvent event) {
-            if (event.entity instanceof EntityColossoteus && EntityColossoteus.BITE_SOUND.equals(event.name)
-                && event.pitch < .9F) snarls++;
+        HurtRecorder(EntityColossoteus mob, EntityLivingBase[] prey) {
+            this.mob = mob;
+            this.prey = java.util.Arrays.asList(prey);
+        }
+
+        boolean bitten(EntityLivingBase target) {
+            return "mob".equals(last.get(target)) && hurt(target);
         }
 
         @cpw.mods.fml.common.eventhandler.SubscribeEvent
-        public void onAttack(net.minecraftforge.event.entity.living.LivingAttackEvent event) {
-            last.put(event.entityLiving, event.source.getDamageType());
+        public void onSound(net.minecraftforge.event.entity.PlaySoundAtEntityEvent event) {
+            if (event.entity == mob && EntityColossoteus.BITE_SOUND.equals(event.name) && event.pitch < .9F) snarls++;
+        }
+
+        @cpw.mods.fml.common.eventhandler.SubscribeEvent
+        public void onHurt(net.minecraftforge.event.entity.living.LivingHurtEvent event) {
+            if (event.source.getEntity() != mob || !prey.contains(event.entityLiving) || event.ammount <= 0) return;
+            String type = event.source.getDamageType();
+            last.put(event.entityLiving, type);
+            if (!"colossoteus_sonar".equals(type) && !mob.jawsOn(event.entityLiving)) missed = true;
         }
     }
 
@@ -271,7 +267,7 @@ public final class ColossoteusScenesGameTests {
         return cost[1] == 0 ? 0 : cost[0] / cost[1] / 1000;
     }
 
-    private static boolean bitten(EntityLivingBase prey) {
+    private static boolean hurt(EntityLivingBase prey) {
         return prey.getHealth() < prey.getMaxHealth() || !prey.isEntityAlive();
     }
 
@@ -283,9 +279,9 @@ public final class ColossoteusScenesGameTests {
         EntityVillager prey = villager(t, t.spawnAt(EntityVillager::new, 31, 21, 0, true));
         EntityColossoteus mob = t.spawnAt(EntityColossoteus::new, 20, 3.5, 0, false);
         mob.rotationYaw = mob.prevRotationYaw = -90;
-        nevers(t, mob, prey);
+        HurtRecorder hurts = nevers(t, mob, prey);
         t.sequence()
-            .waitUntil("the villager is bitten", () -> bitten(prey), 800)
+            .waitUntil("the villager is bitten", () -> hurts.bitten(prey), 800)
             .succeed();
     }
 
@@ -302,7 +298,7 @@ public final class ColossoteusScenesGameTests {
         mob.rotationYaw = mob.prevRotationYaw = 180;
         nevers(t, mob, prey);
         t.always("it never lunges", () -> !mob.isLunging());
-        t.always("the villager is never bitten", () -> !bitten(prey));
+        t.always("the villager is never bitten", () -> !hurt(prey));
         t.sequence()
             .waitUntil("it gives the villager up", () -> mob.gaveUpOn(prey), 1400)
             .succeed();
@@ -320,7 +316,7 @@ public final class ColossoteusScenesGameTests {
         mob.rotationYaw = mob.prevRotationYaw = 207.3F;
         nevers(t, mob, prey);
         t.always("it never lunges", () -> !mob.isLunging());
-        t.always("the villager is never bitten", () -> !bitten(prey));
+        t.always("the villager is never bitten", () -> !hurt(prey));
         t.sequence()
             .waitUntil("it gives the villager up", () -> mob.gaveUpOn(prey), 1400)
             .succeed();
@@ -338,7 +334,7 @@ public final class ColossoteusScenesGameTests {
         mob.rotationYaw = mob.prevRotationYaw = -90;
         nevers(t, mob, prey);
         t.always("it never lunges", () -> !mob.isLunging());
-        t.always("the villager is never bitten", () -> !bitten(prey));
+        t.always("the villager is never bitten", () -> !hurt(prey));
         t.sequence()
             .waitUntil("it gives the villager up", () -> mob.gaveUpOn(prey), 1400)
             .succeed();
@@ -354,7 +350,7 @@ public final class ColossoteusScenesGameTests {
         mob.rotationYaw = mob.prevRotationYaw = -90;
         nevers(t, mob, prey);
         t.always("it never lunges", () -> !mob.isLunging());
-        t.always("the villager is never bitten", () -> !bitten(prey));
+        t.always("the villager is never bitten", () -> !hurt(prey));
         t.sequence()
             .waitUntil("it gives the villager up", () -> mob.gaveUpOn(prey), 1400)
             .succeed();
@@ -385,7 +381,7 @@ public final class ColossoteusScenesGameTests {
         // minutes to line up with the river again. The river is what this tests, not that start.
         t.turnOff(mob, "wander");
         mob.setAttackTarget(prey);
-        nevers(t, mob, prey);
+        HurtRecorder hurts = nevers(t, mob, prey);
         boolean[] folded = { false };
         t.always("its fins fold in the river", () -> {
             if (mob.posX > t.x(24) && mob.finFold(1) > .5F) folded[0] = true;
@@ -396,7 +392,7 @@ public final class ColossoteusScenesGameTests {
             .then(
                 () -> t.brain(mob)
                     .toggleActivity("wander"))
-            .waitUntil("the villager is bitten", () -> bitten(prey), 1200)
+            .waitUntil("the villager is bitten", () -> hurts.bitten(prey), 1200)
             .then(() -> t.check(folded[0], "it swam the river with its fins spread"))
             .succeed();
     }
@@ -423,7 +419,7 @@ public final class ColossoteusScenesGameTests {
         // held from roaming till then. Backed out of the 40 blocks it notices prey at by then, it is given them: what
         // it does from wherever that left it is what this tests.
         t.turnOff(mob, "wander");
-        nevers(t, mob, prey);
+        HurtRecorder hurts = nevers(t, mob, prey);
         int[] noticed = { -1 };
         t.always("it has them within ten seconds", () -> {
             if (noticed[0] < 0 && mob.getAttackTarget() != prey && t.tick() >= 200) mob.setAttackTarget(prey);
@@ -437,7 +433,7 @@ public final class ColossoteusScenesGameTests {
         // Up the step and the river, and a second lunge if its first misses, which it makes ten seconds after.
         t.sequence()
             .waitUntil("it has the villager", () -> noticed[0] >= 0, 210)
-            .waitUntil("the villager is bitten", () -> bitten(prey), 600)
+            .waitUntil("the villager is bitten", () -> hurts.bitten(prey), 600)
             .succeed();
     }
 
@@ -449,15 +445,12 @@ public final class ColossoteusScenesGameTests {
         EntityVillager prey = villager(t, t.spawnAt(EntityVillager::new, 15, 21, 0, true));
         // Its box's top just under the surface.
         EntityColossoteus mob = t.spawnAt(EntityColossoteus::new, 0, 12.5, 0, false);
-        nevers(t, mob, prey);
+        HurtRecorder hurts = nevers(t, mob, prey);
         double[] cost = cost(t, mob, 20);
-        HurtRecorder heard = new HurtRecorder();
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(heard);
-        t.onEnd(() -> net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(heard));
         t.sequence()
-            .waitUntil("the villager is bitten", () -> bitten(prey), 500)
+            .waitUntil("the villager is bitten", () -> hurts.bitten(prey), 500)
             .then(() -> {
-                t.check(heard.snarls > 0, "it snarls as it bites");
+                t.check(hurts.snarls > 0, "it snarls as it bites");
                 MobRewindSeaMonsters.LOG.info(
                     "[gametest] its hunt cost {} us a tick on average, {} us at most",
                     meanMicros(cost),
@@ -487,10 +480,7 @@ public final class ColossoteusScenesGameTests {
         mob.rotationYaw = mob.prevRotationYaw = -90;
         // It opens with its sonar three times in four; here always.
         mob.openWithSonar(200);
-        nevers(t, mob, prey);
-        HurtRecorder hurts = new HurtRecorder();
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(hurts);
-        t.onEnd(() -> net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(hurts));
+        HurtRecorder hurts = nevers(t, mob, prey);
         boolean[] sonared = { false };
         t.always("it doesn't bite before its sonar hits", () -> {
             String last = hurts.last.get(prey);
@@ -499,7 +489,7 @@ public final class ColossoteusScenesGameTests {
         });
         t.sequence()
             .waitUntil("its sonar hits the villager", () -> sonared[0], 600)
-            .waitUntil("the villager is bitten", () -> !prey.isEntityAlive(), 300)
+            .waitUntil("the villager is bitten", () -> hurts.bitten(prey) && !prey.isEntityAlive(), 300)
             .succeed();
     }
 

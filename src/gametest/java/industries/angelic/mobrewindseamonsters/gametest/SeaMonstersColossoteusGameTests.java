@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
+import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.passive.EntitySquid;
 import net.minecraft.entity.passive.EntityVillager;
@@ -65,6 +66,34 @@ public final class SeaMonstersColossoteusGameTests {
         t.check(Math.abs(mob.prevLimbSwingAmount - .5F) < .001, "lost the previous gait");
         t.check(Math.abs(mob.limbSwingAmount - .3F) < .001, "wrong gait decay");
         t.check(Math.abs(mob.limbSwing - .3F) < .001, "wrong gait phase");
+        t.sequence()
+            .succeed();
+    }
+
+    @GameTest(description = "a named colossoteus stays in its tank when the player visits a distant tank")
+    public static void keepsItsNameTagAtADistance(TestContext t) {
+        t.fill(-14, 0, -14, 14, 10, 14, Blocks.water);
+        t.player("Visitor", 0, 180)
+            .gameMode(WorldSettings.GameType.CREATIVE);
+        EntityColossoteus mob = t.spawnAt(EntityColossoteus::new, 0, 3, 0, false);
+        mob.setCustomNameTag("Tank 91");
+        t.sequence()
+            .waitTicks(5)
+            .then(() -> t.check(mob.isEntityAlive() && mob.ticksExisted >= 4, "named mob did not stay active"))
+            .succeed();
+    }
+
+    @GameTest(description = "a colossoteus counts towards the water spawn cap and stays hostile")
+    public static void countsAgainstWaterCap(TestContext t) {
+        int before = t.world()
+            .countEntities(EnumCreatureType.waterCreature, true);
+        EntityColossoteus mob = t.spawn(EntityColossoteus::new, 0, 0);
+        t.check(
+            t.world()
+                .countEntities(EnumCreatureType.waterCreature, true) == before + 1,
+            "missing from water cap");
+        t.check(mob.isCreatureType(EnumCreatureType.monster, false), "lost its hostile classification");
+        t.check(!mob.isCreatureType(EnumCreatureType.monster, true), "counted twice");
         t.sequence()
             .succeed();
     }
