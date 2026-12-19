@@ -1,21 +1,26 @@
 package industries.angelic.mobrewindseamonsters;
 
+import java.util.Collections;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import cpw.mods.fml.common.Loader;
+import cpw.mods.fml.common.MissingModsException;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.SidedProxy;
 import cpw.mods.fml.common.event.FMLConstructionEvent;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import cpw.mods.fml.common.versioning.VersionParser;
 
 @Mod(
     modid = MobRewindSeaMonsters.MODID,
     version = Tags.VERSION,
     name = MobRewindSeaMonsters.MODNAME,
     acceptedMinecraftVersions = "[1.7.10]",
-    dependencies = "required-after:mobrewind;required-after:behavioral@[0.3.3,);required-after:salamander;"
+    dependencies = "required-after:mobrewind;required-after:behavioral;required-after:salamander;"
         + "required-after:depensurer@[0.0.1,);required-after:gtnhlib@[0.11.30,);after:etfuturum",
     customProperties = { @Mod.CustomProperty(k = "license", v = "LGPL-3.0-only"),
         @Mod.CustomProperty(
@@ -35,6 +40,23 @@ public class MobRewindSeaMonsters {
         clientSide = MODGROUP + "." + MODID + ".ClientProxy",
         serverSide = MODGROUP + "." + MODID + ".CommonProxy")
     public static CommonProxy proxy;
+
+    public MobRewindSeaMonsters() {
+        // FML cannot order hash snapshots by release date. Check the APIs used by Colossoteus.
+        for (String api : new String[] { "entity/body/PosableBones", "entity/body/PartSlabs", "entity/tune/Selectors",
+            "core/nav/Footprint", "core/nav/Level" }) {
+            if (MobRewindSeaMonsters.class.getResource("/industries/angelic/behavioral/" + api + ".class") != null)
+                continue;
+            LOG.error(
+                "Sea Monsters needs Behavioral b0a5a2b-snapshot or a compatible later build. Found {}.",
+                Loader.instance()
+                    .getIndexedModList()
+                    .get("behavioral")
+                    .getVersion());
+            throw new MissingModsException(
+                Collections.singleton(VersionParser.parseVersionReference("behavioral@[b0a5a2b-snapshot]")));
+        }
+    }
 
     @Mod.EventHandler
     public void construct(FMLConstructionEvent event) {

@@ -33,14 +33,12 @@ leaves villagers alone. `colossoteus.defaults.json` beside it lists the selector
 
 ## Development
 
-Sea Monsters needs Behavioral 0.3.3 for its body, tail and navigation APIs. Until that version is on the Angelic
-Maven, build the two sibling checkouts together. Run these commands from MobRewindSeaMonsters.
+The default build uses Behavioral `b0a5a2b-snapshot` for the body, targeting and navigation APIs.
+To test a local Behavioral build, add `-PbehavioralJar=<path to its dev jar>` to these commands.
 
 ```sh
-(cd ../Behavioral && VERSION=0.3.3 ./gradlew build)
-behavioral="$PWD/../Behavioral/build/libs/behavioral-0.3.3-dev.jar"
-./gradlew build -PbehavioralJar="$behavioral"
-./gradlew runServer -PbehavioralJar="$behavioral" -PgameTests=seamonsters,colossoteusscenes
+./gradlew build
+./gradlew runServer -PgameTests=seamonsters,colossoteusscenes
 ```
 
 For the swimmer damage and animation checks, build the sibling Mob Rewind checkout with the Sea Monsters
