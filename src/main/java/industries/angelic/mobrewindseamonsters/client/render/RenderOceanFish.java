@@ -44,6 +44,11 @@ public final class RenderOceanFish extends GeoEntityRenderer<EntityOceanFish> {
 
     private static String glowMask(String id) {
         switch (id) {
+            case "maka_maka":
+            case "maka_maka_swim":
+            case "maka_maka_digin":
+                return "maka_maka";
+            case "sea_sludge":
             case "helicoprion":
             case "glow_fish":
             case "anglerfish":

@@ -36,6 +36,7 @@ import com.geckolib.loading.math.MolangContext;
 import com.geckolib.renderer.base.GeoModelRenderer;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.registry.GameRegistry;
 import industries.angelic.behavioral.compat.modern.Controls;
 import industries.angelic.behavioral.entity.body.BodyClearance;
 import industries.angelic.behavioral.entity.body.BodyPose;
@@ -52,20 +53,27 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityAmmonita;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAnglerfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAnomalocaris;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityBaskingShark;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityBathotrap;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityBullShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityCnidaria;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityCookieCutterShark;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityCrab;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityElectricFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityElectrophorus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityEurypterid;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityGiantClam;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGlowFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGoldfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGulperEel;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityHelicoprion;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityJellyfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityMakaMaka;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityMakaMakaInGround;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityMakaMakaSwim;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityManta;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMegalodon;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMegapiranha;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityMegastar;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOarfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOceanFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOceanPredator;
@@ -77,13 +85,18 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityPuffer;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityReaverfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaHorse;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaPhantom;
+import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaPickle;
+import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaSludge;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaSnake;
+import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaUrchin;
+import industries.angelic.mobrewindseamonsters.common.entity.EntitySeafloor;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySunfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityTuna;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityVariantFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityVertebrat;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityXiphactinus;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityYetiCrab;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityZapfin;
 import industries.angelic.mobrewindseamonsters.common.item.ItemOceanBucket;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
@@ -754,6 +767,50 @@ public final class SeaMonstersOceanGameTests {
             "electrophorus4",
             "electrophorus5",
             "electrophorus6");
+        skins(
+            t,
+            new EntitySeaPickle(t.world()),
+            "sea_pickle",
+            "sea_pickle2",
+            "sea_pickle4",
+            "sea_pickle6",
+            "sea_pickle7",
+            "sea_pickle3",
+            "sea_pickle1",
+            "sea_pickle5");
+        skins(
+            t,
+            new EntitySeaSludge(t.world()),
+            "sea_sludge",
+            "sea_sludge1",
+            "sea_sludge2",
+            "sea_sludge3",
+            "sea_sludge4",
+            "sea_sludge5");
+        skins(
+            t,
+            new EntityGiantClam(t.world()),
+            "giant_clam",
+            "giant_clam",
+            "giant_clam8",
+            "giant_clam10",
+            "giant_clam6",
+            "giant_clam5",
+            "giant_clam4",
+            "giant_clam7",
+            "giant_clam2",
+            "giant_clam3",
+            "giant_clam9");
+        skins(
+            t,
+            new EntityMegastar(t.world()),
+            "megastar",
+            "megastar1",
+            "megastar2",
+            "megastar3",
+            "megastar4",
+            "megastar5",
+            "megastar6");
         skins(t, new EntityShark(t.world()), "shark", "shark", "shark2", "shark3");
         skins(t, new EntityHelicoprion(t.world()), "helicoprion", "helicoprion", "helicoprion2");
         skins(
@@ -1208,6 +1265,318 @@ public final class SeaMonstersOceanGameTests {
     public static void electrophorusHunt(TestContext t) {
         tank(t);
         sharkHunt(t, t.spawnAt(EntityElectrophorus::new, 0, 2, -4, false), 5);
+    }
+
+    @GameTest(description = "Free Maka Maka dives and turns about its center with the attack pivot untouched")
+    public static void makaTurn(TestContext t) {
+        EntityMakaMakaSwim fish = new EntityMakaMakaSwim(t.world());
+        ModelOceanFish model = new ModelOceanFish("maka_maka_swim");
+        BakedGeoModel geometry = model.getBakedModel(fish);
+        for (int pitch : new int[] { -45, 45 }) {
+            ModelPose pose = ModelPose.create(geometry);
+            fish.prevRotationPitch = fish.rotationPitch = pitch;
+            fish.prevRotationYawHead = fish.rotationYawHead = 30;
+            fish.prevRenderYawOffset = fish.renderYawOffset = 0;
+            model.setCustomAnimations(fish, 1, pose, 1);
+            org.joml.Matrix4f matrix = GeoModelRenderer.captureTransforms(geometry, pose)
+                .getBone("bone")
+                .get()
+                .geometryMatrix();
+            Vector3f center = matrix.transformPosition(new Vector3f(0, .25F, 0));
+            Vector3f nose = matrix.transformDirection(new Vector3f(0, 0, -1));
+            t.check(center.distance(0, .25F, 0) < .001F, "orbit " + center);
+            t.check(nose.y * pitch < -25 && nose.x > .3F, "wrong turn " + nose);
+        }
+        t.sequence()
+            .succeed();
+    }
+
+    @GameTest(description = "Seafloor models, textures and all their controller clips resolve from the original jar")
+    public static void bottomAssets(TestContext t) {
+        bottomModel(t, new EntityCrab(t.world()), "crab", "idle", "walk", "aggressive", "attack");
+        bottomModel(t, new EntityYetiCrab(t.world()), "yeti_crab", "idle", "walk", "aggressive", "attack");
+        bottomModel(t, new EntitySeaPickle(t.world()), "sea_pickle", "idle", "walk");
+        bottomModel(t, new EntitySeaSludge(t.world()), "sea_sludge", "idle", "walk");
+        bottomModel(t, new EntitySeaUrchin(t.world()), "sea_urchin", "idle");
+        bottomModel(t, new EntityGiantClam(t.world()), "giant_clam", "idle", "open");
+        bottomModel(t, new EntityMegastar(t.world()), "megastar", "idle", "walk", "attack");
+        bottomModel(t, new EntityBathotrap(t.world()), "bathotrap", "idle", "attack", "death");
+        bottomModel(t, new EntityMakaMakaInGround(t.world()), "maka_maka_digin", "idle", "spawn");
+        bottomModel(t, new EntityMakaMaka(t.world()), "maka_maka", "spawn", "idle", "attack");
+        bottomModel(t, new EntityMakaMakaSwim(t.world()), "maka_maka_swim", "idle", "swim", "attack");
+        t.sequence()
+            .succeed();
+    }
+
+    private static void bottomModel(TestContext t, EntityVariantFish fish, String id, String... clips) {
+        ModelOceanFish model = new ModelOceanFish(id);
+        t.check(model.getBakedModel(fish) != null, id + " model");
+        for (String clip : clips)
+            t.check(model.getBakedAnimation(fish, "animation." + id + "." + clip) != null, id + " " + clip);
+        t.check(
+            fish.getAnimatableInstanceCache()
+                .getManagerForId(fish.getEntityId())
+                .getAnimationControllers()
+                .containsKey("movement"),
+            id + " movement");
+        try (java.io.InputStream texture = industries.angelic.depensurer.api.DepEnsurerAPI.open(
+            "mobrewindseamonsters",
+            "thalassophobia",
+            "assets/thalassophobia/" + model.getTextureResource(fish)
+                .getResourcePath())) {
+            t.check(texture != null && texture.read() == 137, id + " texture");
+        } catch (java.io.IOException e) {
+            t.fail(e.toString());
+        }
+    }
+
+    @GameTest(description = "A player can cook the raw crab dropped by either species")
+    public static void crabDinner(TestContext t) {
+        EntityPlayer player = t.player("Cook", 8, 0)
+            .entity();
+        for (EntitySeafloor crab : new EntitySeafloor[] { t.spawn(EntityCrab::new, -3, 0),
+            t.spawn(EntityYetiCrab::new, 3, 0) }) {
+            crab.attackEntityFrom(DamageSource.causePlayerDamage(player), 200);
+            t.check(count(crab, SeaMonstersItems.RAW_CRAB) == 1, "raw crab");
+        }
+        ItemStack cooked = FurnaceRecipes.smelting()
+            .getSmeltingResult(new ItemStack(SeaMonstersItems.RAW_CRAB));
+        t.check(cooked != null && cooked.getItem() == SeaMonstersItems.COOKED_CRAB, "cooked crab");
+        t.sequence()
+            .succeed();
+    }
+
+    @GameTest(timeout = 350, description = "Crab climbs one submerged step without swimming over the seabed")
+    public static void crabStep(TestContext t) {
+        tank(t);
+        t.fill(-14, 0, 0, 14, 0, 14, Blocks.sandstone);
+        EntityCrab crab = t.spawn(EntityCrab::new, 0, -4);
+        EntitySeaPickle prey = t.spawnAt(EntitySeaPickle::new, 0, 1, 4, false);
+        t.turnOff(prey, "stroll");
+        crab.getRNG()
+            .setSeed(42);
+        t.always("stays near floor", () -> crab.posY < t.y(2));
+        t.sequence()
+            .waitUntil("climbs", () -> crab.posZ > t.z(0) && crab.posY >= t.y(1), 245)
+            .waitUntil("catches prey", () -> prey.getHealth() < 10, 95)
+            .succeed();
+    }
+
+    @GameTest(timeout = 300, description = "A free Maka Maka hunts a diver without a seafloor path")
+    public static void makaHunt(TestContext t) {
+        tank(t);
+        sharkHunt(t, t.spawnAt(EntityMakaMakaSwim::new, 0, 2, -4, false), 7);
+    }
+
+    @GameTest(description = "Five seafloor animals survive bucket capture and release")
+    public static void bottomBuckets(TestContext t) {
+        tank(t);
+        EntityPlayerMP p = t.player("Collector", 5, 5)
+            .entity();
+        bucket(t, p, t.spawnAt(EntityCrab::new, -8, 2, 3, false), SeaMonstersItems.CRAB_BUCKET, -8);
+        bucket(t, p, t.spawnAt(EntityYetiCrab::new, -4, 2, 3, false), SeaMonstersItems.YETI_CRAB_BUCKET, -4);
+        bucket(t, p, t.spawnAt(EntitySeaPickle::new, 0, 2, 3, false), SeaMonstersItems.SEA_PICKLE_BUCKET, 0);
+        bucket(t, p, t.spawnAt(EntitySeaSludge::new, 4, 2, 3, false), SeaMonstersItems.SEA_SLUDGE_BUCKET, 4);
+        bucket(t, p, t.spawnAt(EntitySeaUrchin::new, 8, 2, 3, false), SeaMonstersItems.SEA_URCHIN_BUCKET, 8);
+        t.sequence()
+            .succeed();
+    }
+
+    @GameTest(timeout = 330, description = "Both crabs walk the bottom and catch a Sea Pickle")
+    public static void crabHunt(TestContext t) {
+        tank(t);
+        EntityCrab crab = t.spawn(EntityCrab::new, -6, -3);
+        EntityYetiCrab yeti = t.spawn(EntityYetiCrab::new, 6, -3);
+        EntitySeaPickle left = t.spawn(EntitySeaPickle::new, -6, 3);
+        EntitySeaPickle right = t.spawn(EntitySeaPickle::new, 6, 3);
+        t.turnOff(left, "stroll");
+        t.turnOff(right, "stroll");
+        t.always("no floating", () -> crab.posY < t.y(.2) && yeti.posY < t.y(.2));
+        t.sequence()
+            .waitUntil("both hunt", () -> crab.getAttackTarget() == left && yeti.getAttackTarget() == right, 80)
+            .waitUntil("both bite", () -> left.getHealth() < 10 && right.getHealth() < 10, 230)
+            .succeed();
+    }
+
+    @GameTest(timeout = 200, description = "Megastar stalks a diver along the bottom")
+    public static void megastarHunt(TestContext t) {
+        tank(t);
+        EntityMegastar star = t.spawn(EntityMegastar::new, 0, -4);
+        EntityPlayer diver = t.player("Diver", 0, 3)
+            .entity();
+        t.sequence()
+            .waitUntil("targets diver", () -> star.getAttackTarget() == diver, 55)
+            .waitUntil("catches diver", () -> diver.getHealth() < 20, 140)
+            .succeed();
+    }
+
+    @GameTest(timeout = 230, description = "Clam and urchin settle without wandering or chasing")
+    public static void sessile(TestContext t) {
+        tank(t);
+        EntityGiantClam clam = t.spawnAt(EntityGiantClam::new, 3, 3, 0, false);
+        EntitySeaUrchin urchin = t.spawnAt(EntitySeaUrchin::new, -3, 3, 0, false);
+        t.sequence()
+            .waitUntil("on seabed", () -> clam.onGround && urchin.onGround, 175)
+            .waitTicks(30)
+            .then(
+                () -> t.check(
+                    Math.abs(clam.posX - t.x(3)) < .01 && Math.abs(urchin.posX - t.x(-3)) < .01
+                        && clam.getBoundingBox() != null
+                        && clam.getAttackTarget() == null,
+                    "drifted or clam lost solid shell"))
+            .succeed();
+    }
+
+    @GameTest(description = "Clam gives one pearl and saves its ten minute cooldown")
+    public static void clamHarvest(TestContext t) {
+        tank(t);
+        EntityGiantClam clam = t.spawn(EntityGiantClam::new, 0, 0);
+        EntityPlayer p = t.player("Pearl", 2, 0)
+            .entity();
+        clam.captureDrops = true;
+        p.interactWith(clam);
+        p.interactWith(clam);
+        t.check(
+            count(clam, SeaMonstersItems.PEARL) + count(clam, SeaMonstersItems.BLACK_PEARL) == 1,
+            "wrong pearl count");
+        net.minecraft.nbt.NBTTagCompound tag = new net.minecraft.nbt.NBTTagCompound();
+        clam.writeEntityToNBT(tag);
+        t.check(tag.getInteger("PearlTicks") == 12000, "cooldown length");
+        EntityGiantClam reload = new EntityGiantClam(t.world());
+        reload.readEntityFromNBT(tag);
+        reload.captureDrops = true;
+        p.interactWith(reload);
+        t.check(reload.capturedDrops.isEmpty(), "second pearl on reload");
+        t.sequence()
+            .succeed();
+    }
+
+    @GameTest(description = "Sludge trades aquatic grass and lily pads for slimeballs")
+    public static void sludgeMeal(TestContext t) {
+        tank(t);
+        EntitySeaSludge sludge = t.spawn(EntitySeaSludge::new, 0, 0);
+        EntityPlayer p = t.player("Feed", 2, 0)
+            .entity();
+        sludge.captureDrops = true;
+        p.inventory.setInventorySlotContents(p.inventory.currentItem, new ItemStack(Blocks.waterlily, 2));
+        t.check(
+            p.interactWith(sludge) && p.getHeldItem().stackSize == 1 && count(sludge, Items.slime_ball) == 1,
+            "meal");
+        sludge.capturedDrops.clear();
+        p.capabilities.isCreativeMode = true;
+        t.check(
+            p.interactWith(sludge) && p.getHeldItem().stackSize == 1 && count(sludge, Items.slime_ball) == 1,
+            "creative meal");
+        p.capabilities.isCreativeMode = false;
+        sludge.capturedDrops.clear();
+        p.inventory.setInventorySlotContents(p.inventory.currentItem, new ItemStack(Blocks.tallgrass, 1, 1));
+        t.check(!p.interactWith(sludge) && p.getHeldItem() != null && sludge.capturedDrops.isEmpty(), "ate land grass");
+
+        sludgeFood(t, sludge, p, "etfuturum", "seagrass", 0);
+        sludgeFood(t, sludge, p, "biomic", "seagrass", 0, 1, 2);
+        sludgeFood(t, sludge, p, "biomic", "port_seagrass", 0, 4, 8, 9);
+        sludgeFood(t, sludge, p, "biomic", "port_matted_seagrass", 0);
+        sludgeFood(t, sludge, p, "biomic", "flowering_lily_pad", 0);
+        sludgeFood(t, sludge, p, "biomic", "giant_lily_pad", 0);
+        sludgeFood(t, sludge, p, "plantmegapack", "oceanCommonEelgrass", 0);
+        sludgeFood(t, sludge, p, "plantmegapack", "riverEelgrass", 0);
+        sludgeFood(t, sludge, p, "plantmegapack", "waterDwarfHairGrass", 0);
+        sludgeFood(t, sludge, p, "plantmegapack", "waterMondoGrass", 0);
+        sludgeFood(t, sludge, p, "plantmegapack", "floatingWaterLily", 0, 1);
+        t.sequence()
+            .succeed();
+    }
+
+    private static void sludgeFood(TestContext t, EntitySeaSludge sludge, EntityPlayer p, String mod, String name,
+        int... variants) {
+        Item food = GameRegistry.findItem(mod, name);
+        if (food == null) return;
+        for (int meta : variants) {
+            sludge.capturedDrops.clear();
+            p.inventory.setInventorySlotContents(p.inventory.currentItem, new ItemStack(food, 1, meta));
+            t.check(
+                p.interactWith(sludge) && p.getHeldItem() == null && count(sludge, Items.slime_ball) == 1,
+                mod + ":" + name + " metadata " + meta);
+        }
+    }
+
+    @GameTest(description = "Urchins sting unguarded divers, crabs only pinch their target")
+    public static void seafloorContact(TestContext t) {
+        tank(t);
+        EntitySeaUrchin urchin = t.spawn(EntitySeaUrchin::new, 0, 0);
+        EntityCrab crab = t.spawn(EntityCrab::new, 4, 0);
+        EntityPlayer p = t.player("Diver", 1, 0)
+            .entity();
+        contact(crab, p);
+        t.check(p.getHealth() == 20, "neutral crab pinched");
+        crab.setAttackTarget(p);
+        contact(crab, p);
+        t.check(p.getHealth() == 18, "crab contact");
+        p.hurtResistantTime = 0;
+        p.setItemInUse(new ItemStack(Items.iron_sword), 100);
+        contact(urchin, p);
+        t.check(p.getHealth() == 18, "blocked sting");
+        p.clearItemInUse();
+        contact(urchin, p);
+        t.check(p.getHealth() < 18, "no sting");
+        t.sequence()
+            .succeed();
+    }
+
+    @GameTest(timeout = 80, description = "Bathotrap draws in wet prey and survival divers, sparing creative divers")
+    public static void trapPull(TestContext t) {
+        tank(t);
+        EntityBathotrap trap = t.spawn(EntityBathotrap::new, 0, 0);
+        EntityPlayer p = t.player("Diver", 7, 0)
+            .entity();
+        TestPlayer creative = t.player("Observer", -7, 0);
+        creative.gameMode(WorldSettings.GameType.CREATIVE);
+        EntityGlowFish fish = t.spawn(EntityGlowFish::new, 0, 4);
+        t.sequence()
+            .waitTicks(5)
+            .then(() -> {
+                t.check(fish.posZ < t.z(3.7), "fish not pulled");
+                t.check(p.motionX < -.05 || p.posX < t.x(6.9), "diver not pulled");
+                t.check(creative.entity().motionX == 0 && creative.entity().posX == t.x(-7), "creative pulled");
+                t.check(trap.posX == t.x(0) && trap.posZ == t.z(0), "trap moved");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Maka Maka emerges on damage, reburies on a kill and swims when defeated")
+    public static void makaCycle(TestContext t) {
+        tank(t);
+        EntityMakaMakaInGround buried = t.spawn(EntityMakaMakaInGround::new, 0, 0);
+        buried.setCustomNameTag("Hunter");
+        EntityPlayer p = t.player("Diver", 4, 0)
+            .entity();
+        DamageSource strike = DamageSource.causePlayerDamage(p);
+        buried.attackEntityFrom(strike, 2);
+        EntityMakaMaka raised = nextForm(t, buried, EntityMakaMaka.class);
+        EntitySeaPickle prey = t.spawn(EntitySeaPickle::new, 1, 0);
+        prey.setHealth(1);
+        raised.attackEntityAsMob(prey);
+        EntityMakaMakaInGround hidden = nextForm(t, raised, EntityMakaMakaInGround.class);
+        hidden.attackEntityFrom(strike, 1);
+        EntityMakaMaka second = nextForm(t, hidden, EntityMakaMaka.class);
+        second.attackEntityFrom(strike, 100);
+        EntityMakaMakaSwim swimmer = nextForm(t, second, EntityMakaMakaSwim.class);
+        t.check(swimmer.getHealth() == 40 && swimmer.posY == t.y(1.5), "wrong final form");
+        swimmer.setDead();
+        t.sequence()
+            .succeed();
+    }
+
+    private static <E extends EntityOceanFish> E nextForm(TestContext t, EntityOceanFish previous, Class<E> type) {
+        t.check(previous.isDead, "old form still present " + previous);
+        java.util.List<?> found = t.world()
+            .getEntitiesWithinAABB(type, previous.boundingBox.expand(3, 3, 3));
+        // The chunk retains discarded forms until the end of the tick.
+        found.removeIf(entity -> ((Entity) entity).isDead);
+        t.check(found.size() == 1, "expected one " + type + " got " + found.size());
+        E next = type.cast(found.get(0));
+        t.check("Hunter".equals(next.getCustomNameTag()) && next.isNoDespawnRequired(), "lost name or persistence");
+        return next;
     }
 
     @GameTest(description = "Zapfin survives a bucket round trip")

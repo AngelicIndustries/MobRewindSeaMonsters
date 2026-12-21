@@ -151,10 +151,7 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
             // The tracker supplies positions. Never apply the last server velocity a second time.
             motionX = motionY = motionZ = 0;
         } else if (isInWater()) {
-            moveEntity(motionX, motionY, motionZ);
-            motionX *= .8;
-            motionY = motionY * .8 - .005;
-            motionZ *= .8;
+            travelUnderwater(strafe, forward);
         } else {
             swimTicks = 0;
             super.moveEntityWithHeading(strafe, forward);
@@ -163,6 +160,17 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
         MobLocomotion.updateHorizontalGait(this);
         // Bridge the two quiet ticks between tracker updates without restarting the blend.
         swimTicks = SwimAnimation.speed(this) > 0 ? 3 : Math.max(0, swimTicks - 1);
+    }
+
+    protected void travelUnderwater(float strafe, float forward) {
+        moveEntity(motionX, motionY, motionZ);
+        motionX *= .8;
+        motionY = motionY * .8 - .005;
+        motionZ *= .8;
+    }
+
+    protected RawAnimation movementClip() {
+        return isInWater() && swimTicks > 0 ? swim : idle;
     }
 
     @Override
@@ -234,11 +242,8 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(
-            new AnimationController<EntityOceanFish>(
-                "movement",
-                4,
-                test -> test.setAndContinue(isInWater() && swimTicks > 0 ? swim : idle)));
+        controllers
+            .add(new AnimationController<EntityOceanFish>("movement", 4, test -> test.setAndContinue(movementClip())));
     }
 
     @Override

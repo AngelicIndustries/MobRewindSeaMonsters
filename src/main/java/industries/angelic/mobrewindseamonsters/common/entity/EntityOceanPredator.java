@@ -37,10 +37,23 @@ public abstract class EntityOceanPredator extends EntityVariantFish {
 
     protected EntityOceanPredator(World world, String id, String hurt, String death, float width, float height,
         int armor, int xp, String... skins) {
+        this(
+            world,
+            id,
+            hurt,
+            death,
+            width,
+            height,
+            armor,
+            xp,
+            !("panderodus".equals(id) || "nautilus".equals(id) || "cnidaria".equals(id) || "sea_phantom".equals(id)),
+            skins);
+    }
+
+    protected EntityOceanPredator(World world, String id, String hurt, String death, float width, float height,
+        int armor, int xp, boolean hasAttackClip, String... skins) {
         super(world, id, hurt, death, width, height, armor, xp, skins);
-        // Some swimmers bite without a separate attack clip.
-        attack = "panderodus".equals(id) || "nautilus".equals(id) || "cnidaria".equals(id) || "sea_phantom".equals(id)
-            ? null
+        attack = !hasAttackClip ? null
             : RawAnimation.begin()
                 .thenPlay("animation." + id + ".attack");
     }
@@ -152,7 +165,10 @@ public abstract class EntityOceanPredator extends EntityVariantFish {
         return player.isBlocking();
     }
 
-    // Octus and Alligator Gar only deal melee damage and always block the separate contact roll.
+    protected boolean requiresWetContact() {
+        return true;
+    }
+
     protected void contact(EntityPlayer player) {}
 
     protected final void dropShellAndPearls() {
@@ -181,7 +197,7 @@ public abstract class EntityOceanPredator extends EntityVariantFish {
         if (worldObj.isRemote || !isEntityAlive()
             || player.capabilities.isCreativeMode
             || blocksContact(player)
-            || worldObj
+            || requiresWetContact() && worldObj
                 .isAirBlock(MathHelper.floor_double(posX), MathHelper.floor_double(posY), MathHelper.floor_double(posZ))
             || rand.nextFloat() >= .05F) return;
         contact(player);
@@ -193,6 +209,7 @@ public abstract class EntityOceanPredator extends EntityVariantFish {
     public void onDeath(DamageSource source) {
         super.onDeath(source);
         if (!(this instanceof IMob) && !(this instanceof EntityGulperEel)
+            && (!(this instanceof EntitySeafloor) || this instanceof EntityMegastar)
             && !worldObj.isRemote
             && source.getEntity() instanceof EntityPlayer)
             ((EntityPlayer) source.getEntity()).triggerAchievement(AchievementList.killEnemy);

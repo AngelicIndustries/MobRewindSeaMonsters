@@ -20,6 +20,7 @@ Thalassophobia's sea monsters, backported to Minecraft 1.7.10 as an add-on to Mo
 
 * The Colossoteus, a deep-ocean leviathan 28 blocks long that hunts players and villagers, in boats, swimming or on
   the shore, with its sonar and fossil.
+* [Seafloor species](wiki/Seafloor.md) include Crab, Yeti Crab, Sea Pickle, Sea Sludge, Sea Urchin, Giant Clam, Megastar, Bathotrap and Maka Maka.
 * [Zapfin, Cnidaria, Sea Phantom and Electrophorus](wiki/Open-water-swimmers.md#electric-swimmers) can shock divers on contact.
 * [Sea Horse, Alligator Gar, Jellyfish, Sea Snake, Eurypterid, Ammonite, Orthoceras and Reaverfish](wiki/Open-water-swimmers.md#coastal-and-deep-water-species)
 * [Goldfish, Octus, Anomalocaris, Panderodus, Vertebrat, Cookie Cutter Shark, Megapiranha and Puffer](wiki/Open-water-swimmers.md#goldfish-and-small-predators)

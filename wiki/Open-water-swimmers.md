@@ -267,8 +267,7 @@ sounds. Ammonite and Orthoceras share the original ammonite sounds.
 Zapfin uses pufferfish hurt and death sounds. Cnidaria shares the Jellyfish sounds. Sea Phantom,
 Electrophorus and Electric Shock use their original sounds from Thalassophobia.
 
-MCLib's Asset Director requests 23 vanilla Minecraft 1.20.1 sound events and caches 60 distinct
-clips on the client. The tropical fish, pufferfish and salmon ambient events have no clips. Dedicated servers
+MCLib's Asset Director caches the vanilla Minecraft 1.20.1 sounds on the client. The tropical fish, pufferfish and salmon ambient events have no clips. Dedicated servers
 send the event name and do not download the audio.
 
 Basking Shark, Bull Shark, Shark and Helicoprion use guardian hurt and death sounds. Anglerfish

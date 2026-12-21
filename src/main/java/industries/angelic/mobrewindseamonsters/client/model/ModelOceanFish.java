@@ -16,10 +16,12 @@ import com.geckolib.model.GeoModel;
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGlowFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGoldfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityMakaMakaSwim;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMegalodon;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOceanFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOrthoceras;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaPhantom;
+import industries.angelic.mobrewindseamonsters.common.entity.EntitySeafloor;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityVariantFish;
 import industries.angelic.mobrewindseamonsters.thirdparty.ThirdPartyAssets;
 
@@ -89,6 +91,7 @@ public final class ModelOceanFish extends GeoModel<EntityOceanFish> {
 
     @Override
     public void setCustomAnimations(EntityOceanFish fish, long instanceId, ModelPose pose, float partialTicks) {
+        if (fish instanceof EntitySeafloor) return;
         float pitch = fish.prevRotationPitch + (fish.rotationPitch - fish.prevRotationPitch) * partialTicks;
         float head = fish.prevRotationYawHead
             + net.minecraft.util.MathHelper.wrapAngleTo180_float(fish.rotationYawHead - fish.prevRotationYawHead)
@@ -104,6 +107,21 @@ public final class ModelOceanFish extends GeoModel<EntityOceanFish> {
         boolean bodyRoot = fish instanceof EntityGlowFish || fish instanceof EntityGoldfish
             || fish instanceof EntitySeaPhantom;
         float yaw = (float) Math.toRadians(net.minecraft.util.MathHelper.wrapAngleTo180_float(body - head));
+        if (fish instanceof EntityMakaMakaSwim) {
+            // "all" is pitched 90 degrees at the tail for the bite. Its parent is 14 pixels
+            // forward. Rotate the parent around the center of the hitbox, preserving the bite.
+            float tilt = (float) Math.toRadians(-pitch);
+            float reach = 14 * (float) Math.cos(tilt);
+            pose.get("bone")
+                .ifPresent(root -> {
+                    root.setRotation(tilt, yaw, 0);
+                    root.setTranslation(
+                        reach * (float) Math.sin(yaw),
+                        14 * (float) Math.sin(tilt),
+                        14 - reach * (float) Math.cos(yaw));
+                });
+            return;
+        }
         if (fish instanceof EntityOrthoceras) {
             // Its root is rolled 180 degrees. Idle adds a half turn about Y, swimming about X and Z.
             // Keep the tentacles forward through the blend. The two clips still drive translation and limbs.

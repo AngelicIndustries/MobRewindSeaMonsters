@@ -25,6 +25,11 @@ public final class EntityAnomalocaris extends EntityOceanPredator implements IMo
                 12,
                 "cookieCutterShark",
                 p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityCookieCutterShark.class, false))
+            .add(13, "crab", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityCrab.class, false))
+            .add(14, "yetiCrab", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityYetiCrab.class, false))
+            .add(15, "megastar", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityMegastar.class, false))
+            .add(16, "seaSludge", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaSludge.class, false))
+            .add(17, "seaPickle", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaPickle.class, false))
             .add(18, "blobfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBlobfish.class, false)),
         EntityOceanPredator.<EntityAnomalocaris>attacks(4.0)
             .add(3, "swim", p -> new RandomSwimmingGoal<>(p, WATER, 1, 40))).build();

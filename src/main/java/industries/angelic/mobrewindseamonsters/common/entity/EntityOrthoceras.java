@@ -18,10 +18,16 @@ public final class EntityOrthoceras extends EntityOceanPredator implements IMob 
             .add(4, "eurypterid", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityEurypterid.class, false))
             .add(5, "glowFish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGlowFish.class, false))
             .add(6, "goldfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGoldfish.class, false))
+            .add(7, "crab", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityCrab.class, false))
+            .add(8, "yetiCrab", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityYetiCrab.class, false))
+            .add(9, "bathotrap", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBathotrap.class, false))
+            .add(10, "megastar", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityMegastar.class, false))
+            .add(11, "seaSludge", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaSludge.class, false))
             .add(
                 12,
                 "anomalocaris",
                 p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAnomalocaris.class, false))
+            .add(13, "seaPickle", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaPickle.class, false))
             .add(14, "seaSnake", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaSnake.class, false))
             .add(15, "blobfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBlobfish.class, false)),
         EntityOceanPredator.<EntityOrthoceras>attacks(20.0)

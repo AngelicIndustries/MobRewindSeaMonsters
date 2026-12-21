@@ -163,6 +163,50 @@ public final class SeaMonstersEntities {
             3,
             true);
         Replacements.own(mod + ".electrophorus", EntityElectrophorus.class, EntityElectrophorus.BEHAVIOR);
+        EntityRegistry.registerModEntity(EntityCrab.class, "crab", 37, MobRewindSeaMonsters.instance, 64, 3, true);
+        Replacements.own(mod + ".crab", EntityCrab.class, EntityCrab.BEHAVIOR);
+        EntityRegistry
+            .registerModEntity(EntityYetiCrab.class, "yeti_crab", 38, MobRewindSeaMonsters.instance, 64, 3, true);
+        Replacements.own(mod + ".yeti_crab", EntityYetiCrab.class, EntityYetiCrab.BEHAVIOR);
+        EntityRegistry
+            .registerModEntity(EntitySeaPickle.class, "sea_pickle", 39, MobRewindSeaMonsters.instance, 64, 3, true);
+        Replacements.own(mod + ".sea_pickle", EntitySeaPickle.class, EntitySeaPickle.BEHAVIOR);
+        EntityRegistry
+            .registerModEntity(EntitySeaSludge.class, "sea_sludge", 40, MobRewindSeaMonsters.instance, 64, 3, true);
+        Replacements.own(mod + ".sea_sludge", EntitySeaSludge.class, EntitySeaSludge.BEHAVIOR);
+        EntityRegistry
+            .registerModEntity(EntitySeaUrchin.class, "sea_urchin", 41, MobRewindSeaMonsters.instance, 64, 3, true);
+        Replacements.own(mod + ".sea_urchin", EntitySeaUrchin.class, EntitySeaUrchin.BEHAVIOR);
+        EntityRegistry
+            .registerModEntity(EntityGiantClam.class, "giant_clam", 42, MobRewindSeaMonsters.instance, 64, 3, true);
+        Replacements.own(mod + ".giant_clam", EntityGiantClam.class, EntityGiantClam.BEHAVIOR);
+        EntityRegistry
+            .registerModEntity(EntityMegastar.class, "megastar", 43, MobRewindSeaMonsters.instance, 64, 3, true);
+        Replacements.own(mod + ".megastar", EntityMegastar.class, EntityMegastar.BEHAVIOR);
+        EntityRegistry
+            .registerModEntity(EntityBathotrap.class, "bathotrap", 44, MobRewindSeaMonsters.instance, 64, 3, true);
+        Replacements.own(mod + ".bathotrap", EntityBathotrap.class, EntityBathotrap.BEHAVIOR);
+        EntityRegistry.registerModEntity(
+            EntityMakaMakaInGround.class,
+            "maka_maka_in_ground",
+            45,
+            MobRewindSeaMonsters.instance,
+            64,
+            3,
+            true);
+        Replacements.own(mod + ".maka_maka_in_ground", EntityMakaMakaInGround.class, EntityMakaMakaInGround.BEHAVIOR);
+        EntityRegistry
+            .registerModEntity(EntityMakaMaka.class, "maka_maka", 46, MobRewindSeaMonsters.instance, 64, 3, true);
+        Replacements.own(mod + ".maka_maka", EntityMakaMaka.class, EntityMakaMaka.BEHAVIOR);
+        EntityRegistry.registerModEntity(
+            EntityMakaMakaSwim.class,
+            "maka_maka_swim",
+            47,
+            MobRewindSeaMonsters.instance,
+            64,
+            3,
+            true);
+        Replacements.own(mod + ".maka_maka_swim", EntityMakaMakaSwim.class, EntityMakaMakaSwim.BEHAVIOR);
         // The Colossoteus' rear hitboxes reach far past its own box; Mob Rewind offers them to projectiles and the
         // crosshair.
         MultipartRegistry.register(
@@ -447,6 +491,100 @@ public final class SeaMonstersEntities {
             6,
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean);
+        if (SeaMonstersConfig.crabSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntityCrab.class,
+            SeaMonstersConfig.crabSpawnWeight,
+            3,
+            5,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.ocean,
+            BiomeGenBase.deepOcean,
+            BiomeGenBase.river,
+            BiomeGenBase.beach,
+            BiomeGenBase.stoneBeach);
+        if (SeaMonstersConfig.yetiCrabSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntityYetiCrab.class,
+            SeaMonstersConfig.yetiCrabSpawnWeight,
+            3,
+            5,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.frozenOcean,
+            BiomeGenBase.deepOcean);
+        if (SeaMonstersConfig.seaPickleSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntitySeaPickle.class,
+            SeaMonstersConfig.seaPickleSpawnWeight,
+            3,
+            5,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.ocean,
+            BiomeGenBase.deepOcean);
+        if (SeaMonstersConfig.seaSludgeSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntitySeaSludge.class,
+            SeaMonstersConfig.seaSludgeSpawnWeight,
+            1,
+            3,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.ocean,
+            BiomeGenBase.frozenOcean,
+            BiomeGenBase.deepOcean);
+        if (SeaMonstersConfig.seaUrchinSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntitySeaUrchin.class,
+            SeaMonstersConfig.seaUrchinSpawnWeight,
+            1,
+            6,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.ocean,
+            BiomeGenBase.frozenOcean,
+            BiomeGenBase.deepOcean);
+        if (SeaMonstersConfig.giantClamSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntityGiantClam.class,
+            SeaMonstersConfig.giantClamSpawnWeight,
+            1,
+            3,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.ocean,
+            BiomeGenBase.deepOcean);
+        if (SeaMonstersConfig.megastarSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntityMegastar.class,
+            SeaMonstersConfig.megastarSpawnWeight,
+            1,
+            8,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.ocean,
+            BiomeGenBase.frozenOcean,
+            BiomeGenBase.deepOcean);
+        if (SeaMonstersConfig.bathotrapSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntityBathotrap.class,
+            SeaMonstersConfig.bathotrapSpawnWeight,
+            1,
+            4,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.ocean,
+            BiomeGenBase.frozenOcean,
+            BiomeGenBase.deepOcean);
+        if (SeaMonstersConfig.makaMakaSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntityMakaMakaInGround.class,
+            SeaMonstersConfig.makaMakaSpawnWeight,
+            1,
+            3,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.ocean,
+            BiomeGenBase.deepOcean);
+        if (SeaMonstersConfig.makaMakaSwimSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntityMakaMakaSwim.class,
+            SeaMonstersConfig.makaMakaSwimSpawnWeight,
+            5,
+            12,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.ocean);
+        if (SeaMonstersConfig.shoreCrabSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntityCrab.class,
+            SeaMonstersConfig.shoreCrabSpawnWeight,
+            2,
+            4,
+            EnumCreatureType.monster,
+            BiomeGenBase.beach,
+            BiomeGenBase.stoneBeach);
         if (SeaMonstersConfig.enableColossoteusSpawning && SeaMonstersConfig.colossoteusSpawnWeight > 0)
             EntityRegistry.addSpawn(
                 EntityColossoteus.class,

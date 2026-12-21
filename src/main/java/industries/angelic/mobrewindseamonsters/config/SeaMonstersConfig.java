@@ -234,5 +234,71 @@ public final class SeaMonstersConfig {
     @Config.RequiresMcRestart
     public static int electricShockPotionId = 43;
 
+    @Config.Comment("Set to zero to disable natural Crab spawns.")
+    @Config.DefaultInt(20)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int crabSpawnWeight = 20;
+
+    @Config.Comment("Set to zero to disable natural Yeti Crab spawns.")
+    @Config.DefaultInt(25)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int yetiCrabSpawnWeight = 25;
+
+    @Config.Comment("Set to zero to disable natural Sea Pickle spawns.")
+    @Config.DefaultInt(25)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int seaPickleSpawnWeight = 25;
+
+    @Config.Comment("Set to zero to disable natural Sea Sludge spawns.")
+    @Config.DefaultInt(25)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int seaSludgeSpawnWeight = 25;
+
+    @Config.Comment("Set to zero to disable natural Sea Urchin spawns.")
+    @Config.DefaultInt(25)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int seaUrchinSpawnWeight = 25;
+
+    @Config.Comment("Set to zero to disable natural Giant Clam spawns.")
+    @Config.DefaultInt(18)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int giantClamSpawnWeight = 18;
+
+    @Config.Comment("Set to zero to disable natural Megastar spawns.")
+    @Config.DefaultInt(25)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int megastarSpawnWeight = 25;
+
+    @Config.Comment("Set to zero to disable natural Bathotrap spawns.")
+    @Config.DefaultInt(20)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int bathotrapSpawnWeight = 20;
+
+    @Config.Comment("Set to zero to disable natural Maka Maka spawns.")
+    @Config.DefaultInt(25)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int makaMakaSpawnWeight = 25;
+
+    @Config.Comment("Set to zero to disable natural Free-swimming Maka Maka spawns.")
+    @Config.DefaultInt(8)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int makaMakaSwimSpawnWeight = 8;
+
+    @Config.Comment("Set to zero to disable Crab spawns on dark beaches.")
+    @Config.DefaultInt(50)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int shoreCrabSpawnWeight = 50;
+
     private SeaMonstersConfig() {}
 }

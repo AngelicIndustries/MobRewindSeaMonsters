@@ -19,6 +19,7 @@ public final class EntityPanderodus extends EntityOceanPredator implements IMob 
             .add(6, "glowFish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGlowFish.class, false))
             .add(7, "goldfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGoldfish.class, false))
             .add(8, "seaHorse", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaHorse.class, false))
+            .add(9, "seaSludge", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaSludge.class, false))
             .add(10, "vertebrat", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityVertebrat.class, false))
             .add(11, "megapiranha", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityMegapiranha.class, false))
             .add(
@@ -27,6 +28,7 @@ public final class EntityPanderodus extends EntityOceanPredator implements IMob 
                 p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityCookieCutterShark.class, false))
             .add(13, "octus", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOctus.class, false))
             .add(15, "jellyfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityJellyfish.class, false))
+            .add(16, "seaPickle", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaPickle.class, false))
             .add(17, "catfish", EntityOceanPredator::smallCatfish)
             .add(
                 18,

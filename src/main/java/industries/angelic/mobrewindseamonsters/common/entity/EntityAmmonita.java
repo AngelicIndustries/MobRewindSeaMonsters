@@ -25,8 +25,13 @@ public final class EntityAmmonita extends EntityOceanPredator implements IMob {
             .add(4, "player", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityPlayer.class, false))
             .add(5, "glowFish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGlowFish.class, false))
             .add(6, "goldfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGoldfish.class, false))
+            .add(7, "crab", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityCrab.class, false))
+            .add(8, "yetiCrab", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityYetiCrab.class, false))
             .add(9, "eurypterid", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityEurypterid.class, false))
-            .add(12, "blobfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBlobfish.class, false)),
+            .add(10, "bathotrap", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBathotrap.class, false))
+            .add(11, "megastar", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityMegastar.class, false))
+            .add(12, "blobfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBlobfish.class, false))
+            .add(13, "seaPickle", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaPickle.class, false)),
         EntityOceanPredator.<EntityAmmonita>attacks(30.0, 2)
             .add(1, "panic", p -> new PanicGoal<>(p, WATER, 50))
             .add(15, "swim", p -> new RandomSwimmingGoal<>(p, WATER, 1, 40))).build();
