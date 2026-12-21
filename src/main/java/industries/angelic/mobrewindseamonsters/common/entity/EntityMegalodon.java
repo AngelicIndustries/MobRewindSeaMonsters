@@ -1,13 +1,10 @@
 package industries.angelic.mobrewindseamonsters.common.entity;
 
-import net.minecraft.block.material.Material;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
-import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.DamageSource;
-import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
 import industries.angelic.behavioral.compat.modern.goal.RandomSwimmingGoal;
@@ -16,7 +13,7 @@ import industries.angelic.behavioral.entity.Behavior;
 import industries.angelic.behavioral.entity.body.BodyClearance;
 import industries.angelic.behavioral.entity.body.BodyPose;
 import industries.angelic.behavioral.entity.body.BodyShape;
-import industries.angelic.mobrewindseamonsters.common.entity.ai.MegalodonMotor;
+import industries.angelic.mobrewindseamonsters.common.entity.ai.LongBodyMotor;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 
 public final class EntityMegalodon extends EntityOceanPredator implements IMob {
@@ -32,12 +29,14 @@ public final class EntityMegalodon extends EntityOceanPredator implements IMob {
             .add(10, "ammonita", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAmmonita.class, false))
             .add(11, "orthoceras", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOrthoceras.class, false))
             .add(13, "anglerfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAnglerfish.class, false))
+            .add(15, "whale", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityWhale.class, false))
             .add(16, "oarfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOarfish.class, false))
             .add(17, "largeCatfish", EntityOceanPredator::largeCatfish)
             .add(18, "tuna", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityTuna.class, false)),
         EntityOceanPredator.<EntityMegalodon>attacks(10)
             .add(20, "swim", p -> new RandomSwimmingGoal<>(p, WATER, 1, 40))
-            .add(21, "boat", EntityOceanPredator::followBoat)).motor((shark, behavior) -> new MegalodonMotor(shark))
+            .add(21, "boat", EntityOceanPredator::followBoat))
+                .motor((shark, behavior) -> new LongBodyMotor(shark, PIVOT))
                 .body(new SharkShape(), BodyClearance.Guard.MOVES, BodyClearance.Guard.TURNS)
                 .build();
 
@@ -67,6 +66,12 @@ public final class EntityMegalodon extends EntityOceanPredator implements IMob {
 
     public EntityMegalodon(World world) {
         super(world, "megalodon", SOUND + "hurt", SOUND + "death", 3, 2.5F, 10, 20);
+        ignoreFrustumCheck = true;
+    }
+
+    @Override
+    protected int surfaceOffset() {
+        return 3;
     }
 
     @Override
@@ -117,22 +122,6 @@ public final class EntityMegalodon extends EntityOceanPredator implements IMob {
             dy = motionY = 0;
         }
         super.moveEntity(dx, dy, dz);
-    }
-
-    @Override
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
-        if (worldObj.isRemote || !isEntityAlive() || !isInWater()) return;
-        int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(posY), z = MathHelper.floor_double(posZ);
-        // The original nudges a surfacing shark down only when no player is in a 60-block cube.
-        if (worldObj.isAirBlock(x, y + 3, z) && worldObj.getBlock(x, y - 1, z)
-            .getMaterial() == Material.water
-            && worldObj
-                .getEntitiesWithinAABB(
-                    EntityPlayer.class,
-                    AxisAlignedBB.getBoundingBox(posX - 30, posY - 30, posZ - 30, posX + 30, posY + 30, posZ + 30))
-                .isEmpty())
-            setPosition(posX, posY - .1, posZ);
     }
 
     @Override

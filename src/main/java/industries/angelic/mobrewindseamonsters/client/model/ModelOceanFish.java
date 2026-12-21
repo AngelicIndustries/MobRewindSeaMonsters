@@ -16,13 +16,17 @@ import com.geckolib.model.GeoModel;
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGlowFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGoldfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityLeedsichthys;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMakaMakaSwim;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMegalodon;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOceanFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOrthoceras;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityRiffhead;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaPhantom;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySeafloor;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityTusoteuthis;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityVariantFish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityWhale;
 import industries.angelic.mobrewindseamonsters.thirdparty.ThirdPartyAssets;
 
 /** One lazy bake per species. Dep Ensurer's jar is outside Salamander's resource pack scan. */
@@ -100,9 +104,15 @@ public final class ModelOceanFish extends GeoModel<EntityOceanFish> {
             + net.minecraft.util.MathHelper.wrapAngleTo180_float(fish.renderYawOffset - fish.prevRenderYawOffset)
                 * partialTicks;
         // The model faces -Z. A positive Minecraft pitch lowers the nose and a positive yaw turns it toward -X.
-        // Both original Megalodon clips carry a constant 3x scale. Keep it through controller transitions.
+        // Keep the authored root scale through controller transitions.
         if (fish instanceof EntityMegalodon) pose.get("all")
             .ifPresent(root -> root.setScale(3, 3, 3));
+        if (fish instanceof EntityWhale) pose.get("all")
+            .ifPresent(root -> root.setScale(2.3F, 2.3F, 2.3F));
+        if (fish instanceof EntityLeedsichthys) pose.get("all")
+            .ifPresent(root -> root.setScale(2, 2, 2));
+        // Riffhead's dangling tendrils stay vertical as the reef changes depth.
+        if (fish instanceof EntityRiffhead) return;
         // Preserve authored rotations when applying the turn, including the Anomalocaris lunge.
         boolean bodyRoot = fish instanceof EntityGlowFish || fish instanceof EntityGoldfish
             || fish instanceof EntitySeaPhantom;
@@ -129,7 +139,7 @@ public final class ModelOceanFish extends GeoModel<EntityOceanFish> {
                 .ifPresent(root -> root.setRotation((float) Math.toRadians(-pitch), yaw, (float) Math.PI));
             return;
         }
-        pose.get(bodyRoot ? "body" : "all")
+        pose.get(fish instanceof EntityTusoteuthis ? "bone" : bodyRoot ? "body" : "all")
             .ifPresent(
                 root -> root.setRotation(
                     root.getRotX() + (float) Math.toRadians(-pitch),

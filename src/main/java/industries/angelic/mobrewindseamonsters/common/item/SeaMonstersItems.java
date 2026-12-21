@@ -10,7 +10,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.mobrewind.common.item.ItemMobSpawnEgg;
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
-import industries.angelic.mobrewindseamonsters.common.block.BlockMegalodonJaw;
+import industries.angelic.mobrewindseamonsters.common.block.BlockOceanTrophy;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAlligatorGar;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAmmonita;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAnglerfish;
@@ -23,6 +23,7 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteusFossil;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityCookieCutterShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityCrab;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityDunkleosteus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityElectrophorus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityEurypterid;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGiantClam;
@@ -31,6 +32,7 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityGoldfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGulperEel;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityHelicoprion;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityJellyfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityLeedsichthys;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMakaMakaInGround;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityManta;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMegalodon;
@@ -43,6 +45,7 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityOrthocerasCon
 import industries.angelic.mobrewindseamonsters.common.entity.EntityPanderodus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityPuffer;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityReaverfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityRiffhead;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaHorse;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaPhantom;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaPickle;
@@ -52,7 +55,9 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaUrchin;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySunfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityTuna;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityTusoteuthis;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityVertebrat;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityWhale;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityXiphactinus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityYetiCrab;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityZapfin;
@@ -116,7 +121,8 @@ public final class SeaMonstersItems {
         0x7C7167,
         EntityMegalodon::new,
         () -> ThirdPartyAssets.has("thalassophobia"));
-    public static final BlockMegalodonJaw MEGALODON_JAW = new BlockMegalodonJaw();
+    public static final BlockOceanTrophy MEGALODON_JAW = new BlockOceanTrophy("megalodon_jaw", false);
+    public static final BlockOceanTrophy DUNKLEOSTEUS_SKULL = new BlockOceanTrophy("dunkleosteus_skull", true);
     public static final Item TOOTH = new ItemThirdPartyAsset("tooth");
     public static final Item PEARL = new ItemThirdPartyAsset("pearl");
     public static final Item FIN = new ItemThirdPartyAsset("fin");
@@ -428,7 +434,43 @@ public final class SeaMonstersItems {
         () -> ThirdPartyAssets.has("thalassophobia"));
     public static final Item RAW_CRAB = fishFood("raw_crab", 2, .3F, false);
     public static final Item COOKED_CRAB = fishFood("cooked_crab", 4, .3F, false);
-    public static final Item THALASSOPHOBIA_RAW_FISH = fishFood("raw_fish_meat", 2, .1F, true);
+    public static final ItemMobSpawnEgg WHALE_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "whale",
+        0x273441,
+        0xBBCED7,
+        EntityWhale::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemMobSpawnEgg LEEDSICHTHYS_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "leedsichthys",
+        0x38596B,
+        0x6099B6,
+        EntityLeedsichthys::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemMobSpawnEgg RIFFHEAD_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "riffhead",
+        0x7B756D,
+        0x116E00,
+        EntityRiffhead::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemMobSpawnEgg TUSOTEUTHIS_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "tusoteuthis",
+        0x8C1717,
+        0x24163A,
+        EntityTusoteuthis::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemMobSpawnEgg DUNKLEOSTEUS_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "dunkleosteus",
+        0x4E2E2C,
+        0x747474,
+        EntityDunkleosteus::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final Item THALASSOPHOBIA_RAW_FISH = fishFood("raw_fish_meat", 2, .3F, true);
+    public static final Item THALASSOPHOBIA_COOKED_FISH = fishFood("cooked_fish_meat", 6, 1F, false);
 
     private static Item fishFood(String name, int nutrition, float saturation, boolean wolfFood) {
         return new ItemFood(nutrition, saturation, wolfFood) {
@@ -471,6 +513,7 @@ public final class SeaMonstersItems {
         GameRegistry.registerItem(TOOTH, "thalassophobia_tooth");
         GameRegistry.registerItem(PEARL, "thalassophobia_pearl");
         GameRegistry.registerBlock(MEGALODON_JAW, "megalodon_jaw");
+        GameRegistry.registerBlock(DUNKLEOSTEUS_SKULL, "dunkleosteus_skull");
         GameRegistry.registerItem(FIN, "thalassophobia_fin");
         GameRegistry.registerItem(FISH_SCALE, "thalassophobia_fish_scale");
         GameRegistry.registerItem(COLOSSOTEUS_SONAR_ORGAN, "colossoteus_sonar_organ");
@@ -585,6 +628,19 @@ public final class SeaMonstersItems {
         GameRegistry.registerItem(RAW_CRAB, "thalassophobia_raw_crab");
         GameRegistry.registerItem(COOKED_CRAB, "thalassophobia_cooked_crab");
         GameRegistry.addSmelting(RAW_CRAB, new net.minecraft.item.ItemStack(COOKED_CRAB), 1F);
+        GameRegistry.registerItem(WHALE_SPAWN_EGG, "spawn_egg_whale");
+        WHALE_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(LEEDSICHTHYS_SPAWN_EGG, "spawn_egg_leedsichthys");
+        LEEDSICHTHYS_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(RIFFHEAD_SPAWN_EGG, "spawn_egg_riffhead");
+        RIFFHEAD_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(TUSOTEUTHIS_SPAWN_EGG, "spawn_egg_tusoteuthis");
+        TUSOTEUTHIS_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(DUNKLEOSTEUS_SPAWN_EGG, "spawn_egg_dunkleosteus");
+        DUNKLEOSTEUS_SPAWN_EGG.registerDispenserBehavior();
         GameRegistry.registerItem(THALASSOPHOBIA_RAW_FISH, "thalassophobia_raw_fish_meat");
+        GameRegistry.registerItem(THALASSOPHOBIA_COOKED_FISH, "thalassophobia_cooked_fish_meat");
+        GameRegistry
+            .addSmelting(THALASSOPHOBIA_RAW_FISH, new net.minecraft.item.ItemStack(THALASSOPHOBIA_COOKED_FISH), 1F);
     }
 }

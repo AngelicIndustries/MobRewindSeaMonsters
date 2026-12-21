@@ -1,12 +1,14 @@
 package industries.angelic.mobrewindseamonsters.gametest;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.entity.item.EntityBoat;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.passive.EntitySquid;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.InventoryCrafting;
@@ -18,6 +20,7 @@ import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.Vec3;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.WorldSettings;
@@ -44,10 +47,10 @@ import industries.angelic.behavioral.gametest.GameTest;
 import industries.angelic.behavioral.gametest.TestContext;
 import industries.angelic.behavioral.gametest.TestPlayer;
 import industries.angelic.mobrewind.api.boat.BoatRegistry;
-import industries.angelic.mobrewindseamonsters.client.model.JawGeometry;
 import industries.angelic.mobrewindseamonsters.client.model.ModelOceanFish;
+import industries.angelic.mobrewindseamonsters.client.model.TrophyGeometry;
 import industries.angelic.mobrewindseamonsters.common.PotionElectricShock;
-import industries.angelic.mobrewindseamonsters.common.block.BlockMegalodonJaw;
+import industries.angelic.mobrewindseamonsters.common.block.BlockOceanTrophy;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAlligatorGar;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAmmonita;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAnglerfish;
@@ -58,6 +61,7 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityBullShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityCnidaria;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityCookieCutterShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityCrab;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityDunkleosteus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityElectricFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityElectrophorus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityEurypterid;
@@ -67,6 +71,7 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityGoldfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGulperEel;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityHelicoprion;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityJellyfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityLeedsichthys;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMakaMaka;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMakaMakaInGround;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMakaMakaSwim;
@@ -83,6 +88,7 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityOrthocerasCon
 import industries.angelic.mobrewindseamonsters.common.entity.EntityPanderodus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityPuffer;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityReaverfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityRiffhead;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaHorse;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaPhantom;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaPickle;
@@ -93,11 +99,14 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntitySeafloor;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySunfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityTuna;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityTusoteuthis;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityVariantFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityVertebrat;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityWhale;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityXiphactinus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityYetiCrab;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityZapfin;
+import industries.angelic.mobrewindseamonsters.common.entity.ai.OceanFishMotor;
 import industries.angelic.mobrewindseamonsters.common.item.ItemOceanBucket;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 
@@ -492,7 +501,10 @@ public final class SeaMonstersOceanGameTests {
         contact(mob, player);
         t.check(!player.isPotionActive(Potion.poison), "blocked sting");
         player.clearItemInUse();
+        // The game test arena clears only ten layers between tests.
+        t.setBlock(0, 12, 0, Blocks.air);
         mob.setPosition(t.x(0), t.y(12), t.z(0));
+        t.check(!mob.handleWaterMovement(), "dry control is still in water");
         contact(mob, player);
         t.check(!player.isPotionActive(Potion.poison) && player.getHealth() == 20, "dry sting");
         mob.setPosition(t.x(0), t.y(0), t.z(0));
@@ -638,7 +650,8 @@ public final class SeaMonstersOceanGameTests {
                 float damage = mode == EnumDifficulty.EASY ? base / 2F + 1
                     : mode == EnumDifficulty.HARD ? base * 1.5F : base;
                 t.check(target.getHealth() == Math.max(0, 20 - damage), "bite damage " + (20 - target.getHealth()));
-                double reachSq = shark instanceof EntityMegalodon ? 6.25 : shark.width * shark.width + target.width;
+                double reachSq = shark instanceof EntityMegalodon || shark instanceof EntityDunkleosteus ? 6.25
+                    : shark instanceof EntityTusoteuthis ? 16 : shark.width * shark.width + target.width;
                 t.check(bite.distanceSq <= reachSq, "bite out of range " + bite.distanceSq);
                 diver.gameMode(WorldSettings.GameType.CREATIVE);
             })
@@ -1043,8 +1056,8 @@ public final class SeaMonstersOceanGameTests {
 
     @GameTest(description = "The original trophy bakes and the jaw opening and four colliders rotate with placement")
     public static void jaw(TestContext t) {
-        BlockMegalodonJaw jaw = SeaMonstersItems.MEGALODON_JAW;
-        JawGeometry.Vertex[][] mesh = JawGeometry.load();
+        BlockOceanTrophy jaw = SeaMonstersItems.MEGALODON_JAW;
+        TrophyGeometry.Vertex[][] mesh = TrophyGeometry.load("megalodon_jaw", 4);
         EntityPlayer player = t.player("Builder", 4, 0)
             .entity();
         int x = (int) Math.floor(t.x(0)), y = (int) t.y(0), z = (int) Math.floor(t.z(0));
@@ -1071,16 +1084,15 @@ public final class SeaMonstersOceanGameTests {
                 boxes,
                 player);
             t.check(boxes.size() == 4, "missing colliders");
-            for (AxisAlignedBB box : boxes) t.check(
-                !box.isVecInside(net.minecraft.util.Vec3.createVectorHelper(x + .5, y + 1, z + .5)),
-                "blocked mouth");
+            for (AxisAlignedBB box : boxes)
+                t.check(!box.isVecInside(Vec3.createVectorHelper(x + .5, y + 1, z + .5)), "blocked mouth");
             if (i > 0) {
                 AxisAlignedBB top = boxes.get(3);
                 t.check(
                     i == 1 ? top.minX > x + .5 : i == 2 ? top.minZ > z + .5 : top.maxX < x + .5,
                     "wrong jaw rotation");
                 for (int j = 0; j < mesh[i].length; j++) {
-                    JawGeometry.Vertex a = mesh[i - 1][j], b = mesh[i][j];
+                    TrophyGeometry.Vertex a = mesh[i - 1][j], b = mesh[i][j];
                     t.check(
                         Math.abs(a.x - b.z) + Math.abs(a.z + b.x - 1) + Math.abs(a.y - b.y) < .0001,
                         "misaligned mesh");
@@ -2305,5 +2317,338 @@ public final class SeaMonstersOceanGameTests {
         } catch (java.io.IOException e) {
             t.fail(e.toString());
         }
+    }
+
+    @GameTest(description = "Giant models, animation channels, textures and turn centers match the source geometry")
+    public static void giantModels(TestContext t) {
+        bottomModel(t, new EntityRiffhead(t.world()), "riffhead", "idle", "swim");
+        giantModel(t, new EntityWhale(t.world()), "whale", 1, EntityWhale.BEHAVIOR.clearance());
+        giantModel(t, new EntityLeedsichthys(t.world()), "leedsichthys", 1.2, EntityLeedsichthys.BEHAVIOR.clearance());
+        giantModel(t, new EntityTusoteuthis(t.world()), "tusoteuthis", 2.5, EntityTusoteuthis.BEHAVIOR.clearance());
+        giantModel(t, new EntityDunkleosteus(t.world()), "dunkleosteus", 2, EntityDunkleosteus.BEHAVIOR.clearance());
+        t.sequence()
+            .succeed();
+    }
+
+    private static <E extends EntityVariantFish> void giantModel(TestContext t, E fish, String id, double scale,
+        BodyClearance<E> guard) {
+        bottomModel(t, fish, id, "idle", "swim", "attack");
+        ModelOceanFish model = new ModelOceanFish(id);
+        BakedGeoModel geo = model.getBakedModel(fish);
+        ModelPose pose = ModelPose.create(geo);
+        fish.rotationYaw = fish.rotationPitch = 0;
+        model.setCustomAnimations(fish, 1, pose, 0);
+        double[] ends = { Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY };
+        GeoModelRenderer.render(geo, pose, bone -> true, (x, y, z, u, v, nx, ny, nz, r, g, b, a) -> {
+            ends[0] = Math.min(ends[0], z * scale);
+            ends[1] = Math.max(ends[1], z * scale);
+        }, 1, 1, 1, 1);
+        double center = (ends[0] + ends[1]) / 2;
+        BodyPose start = guard.pose(fish);
+        BodyPose turned = guard.turned(fish, start, 90, 0);
+        t.check(
+            Math.abs(start.x - turned.x - center) < .05,
+            id + " pivot " + center + " ends " + java.util.Arrays.toString(ends));
+    }
+
+    @GameTest(timeout = 210, description = "Dunkleosteus pursues a diver and bites within 2.5 blocks")
+    public static void giantDunkleosteus(TestContext t) {
+        tank(t);
+        sharkHunt(t, t.spawnAt(EntityDunkleosteus::new, 0, 2, -4, false), 18);
+    }
+
+    @GameTest(timeout = 210, description = "Tusoteuthis follows a diver and strikes within four blocks")
+    public static void giantTusoteuthis(TestContext t) {
+        tank(t);
+        sharkHunt(t, t.spawnAt(EntityTusoteuthis::new, 0, 2, -4, false), 15);
+    }
+
+    @GameTest(description = "Tusoteuthis ink spares creative players and divers beyond ten blocks")
+    public static void giantInk(TestContext t) {
+        tank(t);
+        EntityTusoteuthis squid = t.spawn(EntityTusoteuthis::new, 0, 0);
+        EntityPlayer near = t.player("Diver", 4, 0)
+            .entity();
+        EntityPlayer far = t.player("Far", 11, 0)
+            .entity();
+        EntityPlayer creative = t.player("Builder", 3, 0)
+            .gameMode(WorldSettings.GameType.CREATIVE)
+            .entity();
+        squid.getRNG()
+            .setSeed(4640);
+        squid.attackEntityFrom(DamageSource.causePlayerDamage(creative), 2);
+        t.check(!near.isPotionActive(Potion.blindness), "ink from creative");
+        squid.getRNG()
+            .setSeed(4640);
+        squid.attackEntityFrom(DamageSource.causePlayerDamage(near), 4);
+        t.check(
+            near.isPotionActive(Potion.blindness) && near.getActivePotionEffect(Potion.blindness)
+                .getDuration() == 300,
+            "missing ink");
+        t.check(
+            !far.isPotionActive(Potion.blindness) && !creative.isPotionActive(Potion.blindness),
+            "ink out of range");
+        t.sequence()
+            .succeed();
+    }
+
+    @GameTest(description = "Armor 25 still takes damage and every skull facing has a mesh and collider")
+    public static void giantSkull(TestContext t) {
+        EntityDunkleosteus fish = t.spawn(EntityDunkleosteus::new, 0, 0);
+        EntityPlayer player = t.player("Builder", 6, 0)
+            .entity();
+        fish.attackEntityFrom(DamageSource.causePlayerDamage(player), 10);
+        t.check(fish.getHealth() == 118, "armor loss " + fish.getHealth());
+        BlockOceanTrophy skull = SeaMonstersItems.DUNKLEOSTEUS_SKULL;
+        TrophyGeometry.Vertex[][] mesh = TrophyGeometry.load("dunkleosteus_skull", 6);
+        int x = (int) Math.floor(t.x(4)), y = (int) t.y(0), z = (int) Math.floor(t.z(0));
+        t.fill(4, 0, 0, 4, 0, 0, skull);
+        for (int i = 0; i < 6; i++) {
+            player.rotationPitch = i < 4 ? 0 : i == 4 ? 90 : -90;
+            player.rotationYaw = i * 90;
+            skull.onBlockPlacedBy(t.world(), x, y, z, player, new ItemStack(skull));
+            t.check(
+                t.world()
+                    .getBlockMetadata(x, y, z) == i && mesh[i].length == 504,
+                "skull facing " + i);
+            java.util.List<AxisAlignedBB> boxes = new java.util.ArrayList<>();
+            skull.addCollisionBoxesToList(
+                t.world(),
+                x,
+                y,
+                z,
+                AxisAlignedBB.getBoundingBox(x, y, z, x + 1, y + 1, z + 1),
+                boxes,
+                player);
+            t.check(boxes.size() == 1, "skull collision " + i);
+        }
+        t.sequence()
+            .succeed();
+    }
+
+    @GameTest(
+        timeout = 90,
+        description = "Harvest locks immediately, costs health next tick and triggers delayed retaliation")
+    public static void giantHarvest(TestContext t) {
+        tank(t);
+        EntityLeedsichthys fish = t.spawnAt(EntityLeedsichthys::new, 0, 2, 0, false);
+        EntityPlayer player = t.player("Fisher", 6, 0)
+            .entity();
+        ItemStack tagItem = new ItemStack(Items.name_tag);
+        tagItem.setStackDisplayName("Leeds");
+        player.inventory.setInventorySlotContents(player.inventory.currentItem, tagItem);
+        fish.setLocationAndAngles(fish.posX, fish.posY, fish.posZ, 0, 0);
+        Entity body = bodyAt(fish, 0, 2.5, -12);
+        t.check(player.interactWith(body) && "Leeds".equals(fish.getCustomNameTag()), "tag caused harvest");
+        t.check(player.interactWith(body), "no harvest");
+        t.check(!player.interactWith(fish), "duplicate harvest");
+        t.check(
+            player.getHeldItem() != null && player.getHeldItem()
+                .getItem() == SeaMonstersItems.THALASSOPHOBIA_RAW_FISH && player.getHeldItem().stackSize == 20,
+            "meat count");
+        ItemStack cooked = FurnaceRecipes.smelting()
+            .getSmeltingResult(player.getHeldItem());
+        t.check(cooked != null && cooked.getItem() == SeaMonstersItems.THALASSOPHOBIA_COOKED_FISH, "harvest smelting");
+        net.minecraft.nbt.NBTTagCompound tag = new net.minecraft.nbt.NBTTagCompound();
+        fish.writeEntityToNBT(tag);
+        fish.readEntityFromNBT(tag);
+        t.check(!player.interactWith(fish) && fish.getHealth() == 300, "reload bypass");
+        t.sequence()
+            .waitTicks(3)
+            .then(() -> t.check(fish.getHealth() == 250, "harvest damage " + fish.getHealth()))
+            .waitTicks(14)
+            .then(() -> t.check(fish.getAttackTarget() == null, "early retaliation"))
+            .waitUntil("retaliates", () -> fish.getAttackTarget() == player, 12)
+            .then(() -> {
+                fish.writeEntityToNBT(tag);
+                tag.setInteger("HarvestCooldown", 1);
+                fish.readEntityFromNBT(tag);
+                t.check(!player.interactWith(fish), "last tick of cooldown");
+            })
+            .waitTicks(2)
+            .then(() -> t.check(player.interactWith(fish) && player.getHeldItem().stackSize == 40, "second harvest"))
+            .succeed();
+    }
+
+    @GameTest(timeout = 75, description = "Whale ignores passing players and retaliates only against its attacker")
+    public static void giantWhale(TestContext t) {
+        tank(t);
+        EntityWhale whale = t.spawnAt(EntityWhale::new, 0, 2, 0, false);
+        EntityPlayer diver = t.player("Diver", 6, 0)
+            .entity();
+        t.sequence()
+            .waitTicks(6)
+            .then(() -> {
+                contact(whale, diver);
+                t.check(whale.getAttackTarget() == null && diver.getHealth() == 20, "unprovoked attack");
+                whale.attackEntityFrom(DamageSource.causePlayerDamage(diver), 5);
+            })
+            .waitUntil("whale retaliation", () -> whale.getAttackTarget() == diver, 15)
+            .succeed();
+    }
+
+    @GameTest(
+        timeout = 150,
+        description = "A giant can leave a wall it spawned through and gets its full tail guard back")
+    public static void giantClearance(TestContext t) {
+        tank(t);
+        EntityTusoteuthis squid = t.spawnAt(EntityTusoteuthis::new, 0, 2, -4, false);
+        t.turnOff(squid, "swim");
+        BodyClearance<EntityTusoteuthis> guard = EntityTusoteuthis.BEHAVIOR.clearance();
+        squid.rotationYaw = squid.renderYawOffset = squid.rotationYawHead = 0;
+        t.check(!guard.fitsAt(squid, guard.pose(squid)), "tail should start through glass");
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                t.check(guard.fitsAt(squid, guard.pose(squid)), "pinned at spawn");
+                squid.setPosition(t.x(0), t.y(2), t.z(9));
+            })
+            .waitTicks(6)
+            .then(() -> {
+                BodyPose pose = guard.pose(squid);
+                t.check(
+                    guard.fitsAt(squid, pose) && !guard.fitsAt(squid, pose.moved(0, 0, -12)),
+                    "missing restored tail");
+            })
+            .succeed();
+    }
+
+    @GameTest(timeout = 110, description = "Megalodon recognizes a whale as prey")
+    public static void giantPrey(TestContext t) {
+        tank(t);
+        EntityMegalodon shark = t.spawnAt(EntityMegalodon::new, 0, 3, -3, false);
+        EntityWhale whale = t.spawnAt(EntityWhale::new, 0, 3, 6, true);
+        shark.getRNG()
+            .setSeed(42);
+        t.sequence()
+            .waitUntil("hunts whale", () -> shark.getAttackTarget() == whale, 100)
+            .succeed();
+    }
+
+    @GameTest(timeout = 400, description = "Riffhead swims as a solid reef, stays passive and drops meat and scales")
+    public static void giantReef(TestContext t) {
+        tank(t);
+        EntityRiffhead reef = t.spawnAt(EntityRiffhead::new, 0, 3, 0, false);
+        EntityPlayer player = t.player("Reef", 10, 0)
+            .entity();
+        reef.getRNG()
+            .setSeed(528);
+        t.check(
+            reef.getBoundingBox() == reef.boundingBox && reef.getCollisionBox(player) == player.boundingBox,
+            "reef collision");
+        t.sequence()
+            .waitUntil("swims", () -> reef.getDistanceSq(t.x(0), t.y(3), t.z(0)) > 4, 370)
+            .then(() -> {
+                t.check(reef.getAttackTarget() == null && reef.isInWater(), "passive reef");
+                reef.captureDrops = true;
+                reef.attackEntityFrom(DamageSource.causePlayerDamage(player), 1000);
+                int meat = count(reef, SeaMonstersItems.THALASSOPHOBIA_RAW_FISH);
+                t.check(
+                    meat >= 13 && meat <= 37 && (meat - 13) % 8 == 0 && count(reef, SeaMonstersItems.FISH_SCALE) == 7,
+                    "reef loot");
+            })
+            .succeed();
+    }
+
+    private static void surfacePool(TestContext t) {
+        // Leave space for a full Leedsichthys facing +Z inside the arena.
+        t.fill(-24, 10, -24, 24, 16, 24, Blocks.air);
+        t.fill(-24, 0, -24, 24, 9, 24, Blocks.water);
+    }
+
+    @GameTest(timeout = 270, description = "Giants enter deep water from the surface even beside a player")
+    public static void giantSurface(TestContext t) {
+        surfacePool(t);
+        t.player("Watcher", 0, 0)
+            .gameMode(WorldSettings.GameType.CREATIVE);
+        EntityVariantFish[] fish = { t.spawnAt(EntityWhale::new, -16, 9, 4, false),
+            t.spawnAt(EntityLeedsichthys::new, -5, 9, 4, false), t.spawnAt(EntityDunkleosteus::new, 5, 9, 4, false),
+            t.spawnAt(EntityTusoteuthis::new, 16, 9, 4, false) };
+        for (EntityVariantFish f : fish) t.turnOff(f, "swim");
+        t.turnOff(fish[3], "whale");
+        t.sequence()
+            .waitTicks(65)
+            .then(() -> {
+                for (EntityVariantFish f : fish) {
+                    t.check(f.boundingBox.maxY <= t.y(10), f.getClass() + " still exposed");
+                    t.check(
+                        Controls.of(f)
+                            .navigation()
+                            .moveTo(f.posX, t.y(4), f.posZ + 9, 1),
+                        f.getClass() + " no route");
+                }
+            })
+            .waitTicks(90)
+            .then(() -> {
+                for (EntityVariantFish f : fish) {
+                    double startZ = t.z(4);
+                    t.check(
+                        f.isInWater() && f.posZ > startZ + 2,
+                        f.getClass() + " still stuck at " + (f.posZ - startZ));
+                }
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Every registered open-water swimmer can submerge from the top water block without a route")
+    public static void swimmerSurface(TestContext t) {
+        surfacePool(t);
+        t.player("Watcher", 5, 5)
+            .gameMode(WorldSettings.GameType.CREATIVE);
+        int checked = 0;
+        for (String name : EntityList.stringToClassMapping.keySet()) {
+            Class<?> type = EntityList.stringToClassMapping.get(name);
+            if (!EntityOceanFish.class.isAssignableFrom(type) || EntitySeafloor.class.isAssignableFrom(type)) continue;
+            EntityOceanFish fish = (EntityOceanFish) EntityList.createEntityByName(name, t.world());
+            OceanFishMotor motor = new OceanFishMotor(fish);
+            for (double y : new double[] { 9, 9.5, 9.59 }) {
+                fish.setLocationAndAngles(t.x(0), t.y(y), t.z(4), 0, 0);
+                fish.motionY = 0;
+                for (int tick = 0; tick < 80; tick++) {
+                    t.check(fish.handleWaterMovement(), name + " missed the water at " + fish.posY);
+                    motor.commit(null);
+                    fish.moveEntityWithHeading(0, 0);
+                }
+                t.check(fish.boundingBox.maxY <= t.y(10), name + " stranded above water at " + fish.posY);
+                t.check(fish.posY > t.y(7) - fish.height, name + " sank past swimming depth");
+            }
+            checked++;
+        }
+        t.check(checked >= 39, "only found " + checked + " swimmers");
+        t.sequence()
+            .succeed();
+    }
+
+    @GameTest(description = "Leedsichthys body takes hits outside the head query and follows a pitched turn")
+    public static void giantParts(TestContext t) {
+        tank(t);
+        EntityLeedsichthys fish = t.spawnAt(EntityLeedsichthys::new, 0, 2, 0, false);
+        fish.setLocationAndAngles(fish.posX, fish.posY, fish.posZ, 0, 0);
+        Entity body = bodyAt(fish, 0, 2.5, -12);
+        t.check(
+            t.world()
+                .getEntityByID(body.getEntityId()) == body,
+            "missing server part id");
+        Entity arrow = new EntityArrow(t.world());
+        t.check(
+            t.world()
+                .getEntitiesWithinAABBExcludingEntity(arrow, body.boundingBox)
+                .contains(body),
+            "arrow missed the torso");
+        t.check(body.attackEntityFrom(DamageSource.generic, 10) && fish.getHealth() < 300, "part damage");
+        fish.setLocationAndAngles(fish.posX + 1, fish.posY, fish.posZ, 90, 30);
+        t.check(
+            body.boundingBox.isVecInside(Vec3.createVectorHelper(fish.posX + 10.4, fish.posY + 8.5, fish.posZ)),
+            "stale torso");
+        fish.setDead();
+        t.check(!body.canBeCollidedWith(), "dead body remained targetable");
+        t.sequence()
+            .succeed();
+    }
+
+    private static Entity bodyAt(EntityLeedsichthys fish, double x, double y, double z) {
+        Vec3 point = Vec3.createVectorHelper(fish.posX + x, fish.posY + y, fish.posZ + z);
+        for (Entity part : fish.getParts()) if (part.boundingBox.isVecInside(point)) return part;
+        throw new AssertionError("uncovered body at " + point);
     }
 }

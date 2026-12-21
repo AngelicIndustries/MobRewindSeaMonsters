@@ -1,6 +1,5 @@
 package industries.angelic.mobrewindseamonsters.common.entity;
 
-import net.minecraft.block.material.Material;
 import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.potion.Potion;
@@ -34,17 +33,6 @@ public final class EntityManta extends EntityOceanPredator implements IMob {
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
         predatorAttributes(25, 2.5, 16, .2, 6);
-    }
-
-    @Override
-    public boolean handleWaterMovement() {
-        // Vanilla trims .4 off each end of a box that is only .39 blocks tall.
-        inWater = worldObj.handleMaterialAcceleration(boundingBox.contract(.001, .001, .001), Material.water, this);
-        if (inWater) {
-            fallDistance = 0;
-            extinguish();
-        }
-        return inWater;
     }
 
     @Override

@@ -7,6 +7,10 @@ players. Gulper Eel retaliates if attacked. Alligator Gar hunts fish and ignores
 pose at rest. Swimming starts when they travel through the water, including straight dives.
 Colossoteus also settles into its idle pose while it bobs in place.
 
+When you use a spawn egg at the surface, a swimmer with water beneath it dips until its body
+fits underwater. This works while you stand beside it. In shallow water, the seabed or a reef
+behind a long fish can still block its descent.
+
 | Species | Health | Armor | Natural habitat in 1.7.10 | Weight | Group | Config option |
 | --- | ---: | ---: | --- | ---: | ---: | --- |
 | Basking Shark | 60 | 5 | Deep Ocean | 16 | 1–4 | `baskingSharkSpawnWeight` |
@@ -221,7 +225,7 @@ still awaiting a port are absent from the target lists.
 ## Megalodon
 
 Megalodon hunts players within 40 blocks and retaliates alone. It also hunts Sunfish, Oarfish,
-large Catfish, Anglerfish, Xiphactinus, Reaverfish, Ammonite, Orthoceras and Tuna. It can follow a nearby player rowing a boat. Try this in creative to
+large Catfish, Anglerfish, Xiphactinus, Reaverfish, Ammonite, Orthoceras, Whale and Tuna. It can follow a nearby player rowing a boat. Try this in creative to
 avoid becoming its target. Megalodon disappears on Peaceful.
 
 * A bite reaches 2.5 blocks and deals 14 damage on Normal before armor. Contact carries a

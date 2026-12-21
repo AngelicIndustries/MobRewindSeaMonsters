@@ -9,12 +9,11 @@ import cpw.mods.fml.client.registry.RenderingRegistry;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import industries.angelic.mobrewindseamonsters.client.ColossoteusCameraShake;
 import industries.angelic.mobrewindseamonsters.client.ElectricSpark;
-import industries.angelic.mobrewindseamonsters.client.render.MegalodonJawRenderer;
 import industries.angelic.mobrewindseamonsters.client.render.RenderColossoteus;
 import industries.angelic.mobrewindseamonsters.client.render.RenderColossoteusSonar;
 import industries.angelic.mobrewindseamonsters.client.render.RenderDisplayFossil;
 import industries.angelic.mobrewindseamonsters.client.render.RenderOceanFish;
-import industries.angelic.mobrewindseamonsters.common.block.BlockMegalodonJaw;
+import industries.angelic.mobrewindseamonsters.client.render.TrophyRenderer;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAlligatorGar;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAmmonita;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAnglerfish;
@@ -28,6 +27,7 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteusFo
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteusSonar;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityCookieCutterShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityCrab;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityDunkleosteus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityElectrophorus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityEurypterid;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGiantClam;
@@ -36,6 +36,7 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityGoldfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGulperEel;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityHelicoprion;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityJellyfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityLeedsichthys;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMakaMaka;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMakaMakaInGround;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMakaMakaSwim;
@@ -50,6 +51,7 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityOrthocerasCon
 import industries.angelic.mobrewindseamonsters.common.entity.EntityPanderodus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityPuffer;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityReaverfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityRiffhead;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaHorse;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaPhantom;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaPickle;
@@ -59,10 +61,13 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaUrchin;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySunfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityTuna;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityTusoteuthis;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityVertebrat;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityWhale;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityXiphactinus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityYetiCrab;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityZapfin;
+import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 
 public class ClientProxy extends CommonProxy {
 
@@ -82,8 +87,9 @@ public class ClientProxy extends CommonProxy {
     public void preInit(FMLPreInitializationEvent event) {
         super.preInit(event);
         MinecraftForge.EVENT_BUS.register(new ElectricSpark.Frames());
-        BlockMegalodonJaw.renderId = RenderingRegistry.getNextAvailableRenderId();
-        RenderingRegistry.registerBlockHandler(new MegalodonJawRenderer());
+        RenderingRegistry.registerBlockHandler(new TrophyRenderer(SeaMonstersItems.MEGALODON_JAW, "megalodon_jaw", 4));
+        RenderingRegistry
+            .registerBlockHandler(new TrophyRenderer(SeaMonstersItems.DUNKLEOSTEUS_SKULL, "dunkleosteus_skull", 6));
         RenderingRegistry
             .registerEntityRenderingHandler(EntityBaskingShark.class, new RenderOceanFish("basking_shark", 2));
         RenderingRegistry.registerEntityRenderingHandler(EntitySunfish.class, new RenderOceanFish("sunfish", 1.5F));
@@ -168,6 +174,15 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(
             EntityMakaMakaSwim.class,
             new RenderOceanFish("maka_maka_swim", 1.0f, 0.6f));
+        RenderingRegistry.registerEntityRenderingHandler(EntityWhale.class, new RenderOceanFish("whale", 1.0f, 2.9f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityLeedsichthys.class, new RenderOceanFish("leedsichthys", 1.2f, 2.9f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityRiffhead.class, new RenderOceanFish("riffhead", 1.5f, 3.3f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityTusoteuthis.class, new RenderOceanFish("tusoteuthis", 2.5f, 2.5f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityDunkleosteus.class, new RenderOceanFish("dunkleosteus", 2.0f, 2.0f));
         RenderingRegistry.registerEntityRenderingHandler(EntityColossoteus.class, new RenderColossoteus());
         RenderingRegistry.registerEntityRenderingHandler(EntityColossoteusSonar.class, new RenderColossoteusSonar());
         RenderingRegistry.registerEntityRenderingHandler(

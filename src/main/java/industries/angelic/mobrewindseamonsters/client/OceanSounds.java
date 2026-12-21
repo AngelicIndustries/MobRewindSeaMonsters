@@ -30,7 +30,7 @@ public final class OceanSounds {
             FishSounds.GLOW_SQUID, FishSounds.THORNS, FishSounds.GUARDIAN_AMBIENT, FishSounds.BONE_PLACE })
             config.addSoundEvent(FishSounds.VERSION, event, "neutral");
         for (String event : new String[] { "block.coral_block.place", "block.coral_block.break", "block.stone.place",
-            "block.stone.break", "entity.dolphin.eat", "block.gravel.hit" })
+            "block.stone.break", "entity.dolphin.eat", "entity.item.pickup", "block.gravel.hit" })
             config.addSoundEvent(FishSounds.VERSION, event, "neutral");
         for (String event : new String[] { "entity.slime.attack", "entity.guardian.ambient_land",
             "entity.guardian.hurt_land", "entity.guardian.death_land", "entity.elder_guardian.ambient_land" })

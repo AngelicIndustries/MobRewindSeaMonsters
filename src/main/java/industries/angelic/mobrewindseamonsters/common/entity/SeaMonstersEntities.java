@@ -207,8 +207,35 @@ public final class SeaMonstersEntities {
             3,
             true);
         Replacements.own(mod + ".maka_maka_swim", EntityMakaMakaSwim.class, EntityMakaMakaSwim.BEHAVIOR);
-        // The Colossoteus' rear hitboxes reach far past its own box; Mob Rewind offers them to projectiles and the
-        // crosshair.
+        EntityRegistry.registerModEntity(EntityWhale.class, "whale", 48, MobRewindSeaMonsters.instance, 64, 3, true);
+        Replacements.own(mod + ".whale", EntityWhale.class, EntityWhale.BEHAVIOR);
+        EntityRegistry.registerModEntity(
+            EntityLeedsichthys.class,
+            "leedsichthys",
+            49,
+            MobRewindSeaMonsters.instance,
+            64,
+            3,
+            true);
+        Replacements.own(mod + ".leedsichthys", EntityLeedsichthys.class, EntityLeedsichthys.BEHAVIOR);
+        EntityRegistry
+            .registerModEntity(EntityRiffhead.class, "riffhead", 50, MobRewindSeaMonsters.instance, 64, 3, true);
+        Replacements.own(mod + ".riffhead", EntityRiffhead.class, EntityRiffhead.BEHAVIOR);
+        EntityRegistry
+            .registerModEntity(EntityTusoteuthis.class, "tusoteuthis", 51, MobRewindSeaMonsters.instance, 64, 3, true);
+        Replacements.own(mod + ".tusoteuthis", EntityTusoteuthis.class, EntityTusoteuthis.BEHAVIOR);
+        EntityRegistry.registerModEntity(
+            EntityDunkleosteus.class,
+            "dunkleosteus",
+            52,
+            MobRewindSeaMonsters.instance,
+            64,
+            3,
+            true);
+        Replacements.own(mod + ".dunkleosteus", EntityDunkleosteus.class, EntityDunkleosteus.BEHAVIOR);
+        // Also offer parts to the crosshair and projectiles when the front box is out of reach.
+        MultipartRegistry
+            .register(EntityOceanGiant.class, GiantPart.MAX_REACH, fish -> java.util.Arrays.asList(fish.getParts()));
         MultipartRegistry.register(
             EntityColossoteus.class,
             ColossoteusRig.MAX_REACH,
@@ -585,6 +612,43 @@ public final class SeaMonstersEntities {
             EnumCreatureType.monster,
             BiomeGenBase.beach,
             BiomeGenBase.stoneBeach);
+        if (SeaMonstersConfig.whaleSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntityWhale.class,
+            SeaMonstersConfig.whaleSpawnWeight,
+            1,
+            2,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.ocean,
+            BiomeGenBase.frozenOcean,
+            BiomeGenBase.deepOcean);
+        if (SeaMonstersConfig.leedsichthysSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntityLeedsichthys.class,
+            SeaMonstersConfig.leedsichthysSpawnWeight,
+            1,
+            3,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.deepOcean);
+        if (SeaMonstersConfig.riffheadSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntityRiffhead.class,
+            SeaMonstersConfig.riffheadSpawnWeight,
+            2,
+            5,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.deepOcean);
+        if (SeaMonstersConfig.tusoteuthisSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntityTusoteuthis.class,
+            SeaMonstersConfig.tusoteuthisSpawnWeight,
+            1,
+            1,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.deepOcean);
+        if (SeaMonstersConfig.dunkleosteusSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntityDunkleosteus.class,
+            SeaMonstersConfig.dunkleosteusSpawnWeight,
+            1,
+            1,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.deepOcean);
         if (SeaMonstersConfig.enableColossoteusSpawning && SeaMonstersConfig.colossoteusSpawnWeight > 0)
             EntityRegistry.addSpawn(
                 EntityColossoteus.class,

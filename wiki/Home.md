@@ -16,6 +16,7 @@ For the swimmers' vanilla sounds, the client downloads individual files from Moj
 ## Mobs
 
 * Adult Colossoteus
+* [Whale, Leedsichthys, Riffhead, Tusoteuthis and Dunkleosteus](Ocean-giants.md) include a harvestable fish, a living reef and a squid that blinds nearby divers.
 * [Seafloor species](Seafloor.md) include Crab, Yeti Crab, Sea Pickle, Sea Sludge, Sea Urchin, Giant Clam, Megastar, Bathotrap and Maka Maka.
 * [Zapfin, Cnidaria, Sea Phantom and Electrophorus](Open-water-swimmers.md#electric-swimmers) can shock divers on contact.
 * [Sea Horse, Alligator Gar, Jellyfish, Sea Snake, Eurypterid, Ammonite, Orthoceras and Reaverfish](Open-water-swimmers.md#coastal-and-deep-water-species)

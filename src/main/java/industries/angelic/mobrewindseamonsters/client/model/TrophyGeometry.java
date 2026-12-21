@@ -14,7 +14,7 @@ import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
 import industries.angelic.mobrewindseamonsters.thirdparty.ThirdPartyAssets;
 
 /** The trophy uses a static block model. Bake its rotated cubes once, before chunk tessellation. */
-public final class JawGeometry {
+public final class TrophyGeometry {
 
     private static final String[] SIDES = { "north", "east", "south", "west", "up", "down" };
     // Corner bits select the high X, Z and Y bounds. Start at the top left of each face.
@@ -56,26 +56,27 @@ public final class JawGeometry {
         }
     }
 
-    public static Vertex[][] load() {
-        try (Reader reader = ThirdPartyAssets.open("thalassophobia", "models/custom/megalodon_jaw.json")) {
+    public static Vertex[][] load(String name, int facings) {
+        try (Reader reader = ThirdPartyAssets.open("thalassophobia", "models/custom/" + name + ".json")) {
             if (reader != null) {
-                JawGeometry model = new Gson().fromJson(reader, JawGeometry.class);
-                Vertex[][] mesh = new Vertex[4][];
-                for (int i = 0; i < 4; i++) mesh[i] = model.bake(i);
+                TrophyGeometry model = new Gson().fromJson(reader, TrophyGeometry.class);
+                Vertex[][] mesh = new Vertex[facings][];
+                for (int i = 0; i < facings; i++) mesh[i] = model.bake(i);
                 return mesh;
             }
         } catch (Exception failure) {
-            MobRewindSeaMonsters.LOG.error("Cannot load Megalodon jaw", failure);
+            MobRewindSeaMonsters.LOG.error("Cannot load " + name, failure);
         }
-        return new Vertex[4][0];
+        return new Vertex[facings][0];
     }
 
     private Vertex[] bake(int facing) {
         List<Vertex> vertices = new ArrayList<>();
         for (Element box : elements) {
-            Matrix4f transform = new Matrix4f().translate(8, 0, 8)
-                .rotateY((float) (-Math.PI * .5 * facing))
-                .translate(-8, 0, -8);
+            Matrix4f transform = new Matrix4f().translate(8, 8, 8);
+            if (facing < 4) transform.rotateY((float) (-Math.PI * .5 * facing));
+            else transform.rotateX((float) (facing == 4 ? Math.PI * .5 : -Math.PI * .5));
+            transform.translate(-8, -8, -8);
             Rotation r = box.rotation;
             if (r != null && r.angle != 0) {
                 float[] p = r.origin;

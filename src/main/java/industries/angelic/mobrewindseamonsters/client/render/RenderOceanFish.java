@@ -72,9 +72,10 @@ public final class RenderOceanFish extends GeoEntityRenderer<EntityOceanFish> {
 
     @Override
     public void doRender(EntityLivingBase entity, double x, double y, double z, float yaw, float partialTicks) {
-        if (fishModel.getBakedModel((EntityOceanFish) entity) != null)
+        if (fishModel.getBakedModel((EntityOceanFish) entity) != null) {
             super.doRender(entity, x, y, z, yaw, partialTicks);
-        else {
+            MultipartDebug.draw(entity, x, y, z, partialTicks);
+        } else {
             placeholder.setRenderManager(RenderManager.instance);
             placeholder.doRender(entity, x, y, z, yaw, partialTicks);
         }

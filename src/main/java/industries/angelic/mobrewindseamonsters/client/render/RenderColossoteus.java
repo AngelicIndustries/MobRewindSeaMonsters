@@ -1,7 +1,6 @@
 package industries.angelic.mobrewindseamonsters.client.render;
 
 import net.minecraft.client.model.ModelSquid;
-import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.client.renderer.entity.RenderLiving;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.Entity;
@@ -14,7 +13,6 @@ import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
 import industries.angelic.mobrewindseamonsters.client.model.ModelColossoteus;
 import industries.angelic.mobrewindseamonsters.common.entity.ColossoteusRig;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteus;
-import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteusPart;
 
 public final class RenderColossoteus extends GeoEntityRenderer<EntityColossoteus> {
 
@@ -42,22 +40,7 @@ public final class RenderColossoteus extends GeoEntityRenderer<EntityColossoteus
         if (ColossoteusRig.get() != null) {
             warned = false;
             super.doRender(entity, x, y, z, yaw, partialTicks);
-            if (RenderManager.debugBoundingBox && !entity.isInvisible()) {
-                com.geckolib.renderer.base.GlStateSnapshot state = com.geckolib.renderer.base.GlStateSnapshot.capture();
-                try {
-                    org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_TEXTURE_2D);
-                    org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_LIGHTING);
-                    double px = entity.lastTickPosX + (entity.posX - entity.lastTickPosX) * partialTicks;
-                    double py = entity.lastTickPosY + (entity.posY - entity.lastTickPosY) * partialTicks;
-                    double pz = entity.lastTickPosZ + (entity.posZ - entity.lastTickPosZ) * partialTicks;
-                    for (EntityColossoteusPart part : ((EntityColossoteus) entity).getBodyParts())
-                        if (part.canBeCollidedWith()) RenderGlobal.drawOutlinedBoundingBox(
-                            part.boundingBox.getOffsetBoundingBox(x - px, y - py, z - pz),
-                            0x66FFFF);
-                } finally {
-                    state.restore();
-                }
-            }
+            MultipartDebug.draw(entity, x, y, z, partialTicks);
         } else {
             if (!warned) {
                 warned = true;

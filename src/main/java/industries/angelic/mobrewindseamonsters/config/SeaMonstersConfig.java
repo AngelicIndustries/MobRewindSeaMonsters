@@ -300,5 +300,35 @@ public final class SeaMonstersConfig {
     @Config.RequiresMcRestart
     public static int shoreCrabSpawnWeight = 50;
 
+    @Config.Comment("Set to zero to disable natural Whale spawns.")
+    @Config.DefaultInt(15)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int whaleSpawnWeight = 15;
+
+    @Config.Comment("Set to zero to disable natural Leedsichthys spawns.")
+    @Config.DefaultInt(10)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int leedsichthysSpawnWeight = 10;
+
+    @Config.Comment("Set to zero to disable natural Riffhead spawns.")
+    @Config.DefaultInt(11)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int riffheadSpawnWeight = 11;
+
+    @Config.Comment("Set to zero to disable natural Tusoteuthis spawns.")
+    @Config.DefaultInt(8)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int tusoteuthisSpawnWeight = 8;
+
+    @Config.Comment("Set to zero to disable natural Dunkleosteus spawns.")
+    @Config.DefaultInt(10)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int dunkleosteusSpawnWeight = 10;
+
     private SeaMonstersConfig() {}
 }

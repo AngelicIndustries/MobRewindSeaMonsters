@@ -9,6 +9,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
@@ -24,6 +25,7 @@ import industries.angelic.behavioral.compat.modern.ModernGoals;
 import industries.angelic.behavioral.compat.modern.goal.PanicGoal;
 import industries.angelic.behavioral.compat.modern.goal.RandomSwimmingGoal;
 import industries.angelic.behavioral.core.nav.Free;
+import industries.angelic.behavioral.core.nav.Ground;
 import industries.angelic.behavioral.core.node.Nodes;
 import industries.angelic.behavioral.entity.Behavior;
 import industries.angelic.behavioral.entity.nav.NavProfile;
@@ -129,6 +131,19 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
     }
 
     @Override
+    public boolean handleWaterMovement() {
+        // Vanilla trims .4 off each end. On thin swimmers that inverts the water
+        // probe and can report dry land even in the middle of a water column.
+        if (height > .802F) return super.handleWaterMovement();
+        inWater = worldObj.handleMaterialAcceleration(boundingBox.contract(.001, .001, .001), Material.water, this);
+        if (inWater) {
+            fallDistance = 0;
+            extinguish();
+        }
+        return inWater;
+    }
+
+    @Override
     public boolean isPushedByWater() {
         return false;
     }
@@ -163,6 +178,8 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
     }
 
     protected void travelUnderwater(float strafe, float forward) {
+        // Apply through normal travel so the bed and the rear clearance guard can stop a dive.
+        if (isEntityAlive() && shouldSubmerge()) motionY = Math.min(motionY, -.1);
         moveEntity(motionX, motionY, motionZ);
         motionX *= .8;
         motionY = motionY * .8 - .005;
@@ -203,6 +220,31 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
                 if (dryTicks < 200) dryTicks++;
                 else addPotionEffect(new PotionEffect(Potion.wither.id, 20, 1, true));
             }
+    }
+
+    /** Species that also keep extra water overhead away from players. */
+    protected int surfaceOffset() {
+        return 0;
+    }
+
+    private boolean shouldSubmerge() {
+        int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(boundingBox.minY),
+            z = MathHelper.floor_double(posZ);
+        // Neutral buoyancy can strand a swimmer above the highest valid water node.
+        // Check both its actual top and the rounded height used by Free.swimmer().
+        int top = Math.max(
+            MathHelper.floor_double(boundingBox.maxY - .001),
+            MathHelper.floor_double(boundingBox.minY + .5) + Ground.cells(height) - 1);
+        int above = surfaceOffset();
+        boolean exposed = worldObj.isAirBlock(x, top, z);
+        if (!exposed && (above == 0 || !worldObj.isAirBlock(x, y + above, z))) return false;
+        if (worldObj.getBlock(x, y - 1, z)
+            .getMaterial() != Material.water) return false;
+        return exposed || worldObj
+            .getEntitiesWithinAABB(
+                EntityPlayer.class,
+                AxisAlignedBB.getBoundingBox(posX - 30, posY - 30, posZ - 30, posX + 30, posY + 30, posZ + 30))
+            .isEmpty();
     }
 
     @Override
