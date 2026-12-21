@@ -16,6 +16,12 @@ For the swimmers' vanilla sounds, the client downloads individual files from Moj
 ## Mobs
 
 * Adult Colossoteus
+* [Glow Fish, Anglerfish and Gulper Eel](Open-water-swimmers.md#deep-ocean-fish), three luminous species you can catch with water buckets
+* [Shark](Open-water-swimmers.md#shark), which seeks wounded swimmers
+* [Helicoprion](Open-water-swimmers.md#helicoprion), a deep-ocean predator with glowing eyes
+* [Xiphactinus](Open-water-swimmers.md#xiphactinus), a hunter with four skins and prey for larger predators
+* [Bull Shark](Open-water-swimmers.md#bull-shark), a group hunter with two skins
+* [Megalodon](Open-water-swimmers.md#megalodon), a solitary predator with a placeable jaw trophy
 * [Manta](Open-water-swimmers.md#manta), a hostile swimmer with a poisonous sting
 * Basking Shark, Sunfish, Tuna and Oarfish, four passive [open-water swimmers](Open-water-swimmers.md)
 

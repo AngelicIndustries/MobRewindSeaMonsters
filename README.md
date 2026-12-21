@@ -20,10 +20,16 @@ Thalassophobia's sea monsters, backported to Minecraft 1.7.10 as an add-on to Mo
 
 * The Colossoteus, a deep-ocean leviathan 28 blocks long that hunts players and villagers, in boats, swimming or on
   the shore, with its sonar and fossil.
+* [Glow Fish, Anglerfish and Gulper Eel](wiki/Open-water-swimmers.md#deep-ocean-fish), three luminous species you can catch with water buckets
+* [Shark](wiki/Open-water-swimmers.md#shark), which seeks wounded swimmers
+* [Helicoprion](wiki/Open-water-swimmers.md#helicoprion), a deep-ocean predator with glowing eyes
+* [Xiphactinus](wiki/Open-water-swimmers.md#xiphactinus), a hunter with four skins and prey for larger predators
+* [Bull Shark](wiki/Open-water-swimmers.md#bull-shark), a group hunter with two skins
+* [Megalodon](wiki/Open-water-swimmers.md#megalodon), a solitary predator with a placeable jaw trophy
 * [Manta](wiki/Open-water-swimmers.md#manta), a hostile swimmer that hunts in groups and stings on contact.
 * [Basking Shark, Sunfish, Tuna and Oarfish](wiki/Open-water-swimmers.md), passive swimmers with separate spawn weights,
   spawn eggs and player-kill drops.
-* Models, textures and the sounds for Manta and Colossoteus come from the original Thalassophobia jar, which
+* Models, textures and the sounds for Manta, Megalodon, Xiphactinus and Colossoteus come from the original Thalassophobia jar, which
   [Dep Ensurer](https://github.com/AngelicIndustries/DepEnsurer) fetches; nothing from it is redistributed.
 * [MCLib](https://github.com/makamys/MCLib) fetches and caches the swimmers' vanilla 1.20.1 sounds on the client.
 * AI on [Behavioral](https://github.com/AngelicIndustries/Behavioral), turning at the pace of its size.

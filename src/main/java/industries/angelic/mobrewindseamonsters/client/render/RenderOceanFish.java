@@ -8,6 +8,7 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 
 import industries.angelic.mobrewindseamonsters.client.model.ModelOceanFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOceanFish;
@@ -29,6 +30,18 @@ public final class RenderOceanFish extends GeoEntityRenderer<EntityOceanFish> {
 
     public RenderOceanFish(String id, float scale, float shadow) {
         this(new ModelOceanFish(id), scale, shadow);
+        if ("helicoprion".equals(id) || "glow_fish".equals(id) || "anglerfish".equals(id) || "gulper_eel".equals(id))
+            addRenderLayer(new AutoGlowingGeoLayer<EntityOceanFish>(this) {
+
+                private final ResourceLocation glow = new ResourceLocation(
+                    "thalassophobia",
+                    "textures/entities/" + id + "_e.png");
+
+                @Override
+                protected ResourceLocation getTextureResource(EntityOceanFish fish) {
+                    return glow;
+                }
+            });
     }
 
     private RenderOceanFish(ModelOceanFish model, float scale, float shadow) {

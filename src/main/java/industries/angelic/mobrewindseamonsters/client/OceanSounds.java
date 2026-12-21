@@ -24,6 +24,9 @@ public final class OceanSounds {
             config.addSoundEvent(FishSounds.VERSION, sounds.hurt, "neutral");
             config.addSoundEvent(FishSounds.VERSION, sounds.death, "neutral");
         }
+        config.addSoundEvent(FishSounds.VERSION, FishSounds.FANGS, "hostile");
+        config.addSoundEvent(FishSounds.VERSION, FishSounds.FILL, "neutral");
+        config.addSoundEvent(FishSounds.VERSION, FishSounds.EMPTY, "neutral");
         AssetDirectorAPI.register(config);
         MinecraftForge.EVENT_BUS.register(new OceanSounds());
     }
@@ -37,6 +40,16 @@ public final class OceanSounds {
             sound.getPositionedSoundLocation()
                 .getResourceDomain()))
             return;
+        if (FishSounds.FANGS.equals(event.name)) {
+            event.result = new PositionedSoundRecord(
+                new ResourceLocation("game.hostile.hurt"),
+                sound.getVolume(),
+                sound.getPitch(),
+                sound.getXPosF(),
+                sound.getYPosF(),
+                sound.getZPosF());
+            return;
+        }
         for (FishSounds sounds : FishSounds.values()) {
             if (!sounds.hurt.equals(event.name) && !sounds.death.equals(event.name)) continue;
             event.result = new PositionedSoundRecord(

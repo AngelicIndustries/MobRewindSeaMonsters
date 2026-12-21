@@ -362,6 +362,7 @@ public final class SeaMonstersColossoteusGameTests {
             .then(() -> {
                 ColossoteusRig rig = ColossoteusRig.get();
                 t.check(rig != null, "no rig");
+                t.check(colossoteus.beat(1) == 0, "stationary Colossoteus still swimming");
                 double[][] drawn = rig.drawnTail(colossoteus, rig.pose(colossoteus, 1));
                 Tail tail = colossoteus.tail();
                 for (int i = 0; i < drawn.length; i++) {

@@ -52,11 +52,11 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
             .headAlongBody();
     }
 
-    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private AnimatableInstanceCache cache;
     private final RawAnimation swim, idle;
     private final String hurtSound, deathSound;
     private final int armor;
-    private int dryTicks;
+    private int dryTicks, swimTicks;
     private boolean killedByPlayer;
 
     protected EntityOceanFish(World world, String id, FishSounds sounds, float width, float height, int armor, int xp) {
@@ -141,10 +141,13 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
             motionY = motionY * .8 - .005;
             motionZ *= .8;
         } else {
+            swimTicks = 0;
             super.moveEntityWithHeading(strafe, forward);
             return;
         }
         MobLocomotion.updateHorizontalGait(this);
+        // Bridge the two quiet ticks between tracker updates without restarting the blend.
+        swimTicks = SwimAnimation.speed(this) > 0 ? 3 : Math.max(0, swimTicks - 1);
     }
 
     @Override
@@ -215,11 +218,13 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
             new AnimationController<EntityOceanFish>(
                 "movement",
                 4,
-                test -> test.setAndContinue(isInWater() ? swim : idle)));
+                test -> test.setAndContinue(isInWater() && swimTicks > 0 ? swim : idle)));
     }
 
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
+        // Salamander registers controllers immediately. Wait until the subclass has initialized its attack clip.
+        if (cache == null) cache = GeckoLibUtil.createInstanceCache(this);
         return cache;
     }
 }

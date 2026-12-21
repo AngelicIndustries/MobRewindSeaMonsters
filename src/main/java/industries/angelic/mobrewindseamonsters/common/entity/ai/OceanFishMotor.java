@@ -17,12 +17,16 @@ public final class OceanFishMotor implements Motor {
         this.fish = fish;
     }
 
+    boolean prepare(Move move) {
+        rest();
+        if (!fish.isInWater()) return false;
+        fish.motionY += .005;
+        return move != null && move.isTowardPoint() && !move.isArriving() && move.speed() > 0;
+    }
+
     @Override
     public void commit(Move move) {
-        rest();
-        if (!fish.isInWater()) return;
-        fish.motionY += .005;
-        if (move == null || !move.isTowardPoint() || move.isArriving() || move.speed() <= 0) return;
+        if (!prepare(move)) return;
         double dx = move.x() - fish.posX, dz = move.z() - fish.posZ, dy = move.y() - fish.posY;
         double horizontal = Math.hypot(dx, dz);
         if (horizontal < 1e-6 && Math.abs(dy) < 1e-6) return;
@@ -30,10 +34,14 @@ public final class OceanFishMotor implements Motor {
         fish.renderYawOffset = fish.rotationYawHead = fish.rotationYaw;
         float pitch = (float) -Math.toDegrees(Math.atan2(dy, horizontal));
         fish.rotationPitch = Angles.approach(fish.rotationPitch, MathHelper.clamp_float(pitch, -85, 85), 5);
+        propel(move, dy, 1);
+    }
+
+    void propel(Move move, double dy, double forwardThrust) {
         double speed = fish.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
             .getAttributeValue();
         double input = move.speed() * speed;
-        double forward = Math.cos(Math.toRadians(fish.rotationPitch)) * input;
+        double forward = Math.cos(Math.toRadians(fish.rotationPitch)) * input * forwardThrust;
         double up = dy * input;
         // In the original these species have swim speed equal to their base movement speed.
         // Even the shark's 30x panic request is a unit input once normalized.

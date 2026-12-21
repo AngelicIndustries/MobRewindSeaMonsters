@@ -1,6 +1,8 @@
 package industries.angelic.mobrewindseamonsters.client.model;
 
 import java.io.Reader;
+import java.util.HashMap;
+import java.util.Map;
 
 import net.minecraft.util.ResourceLocation;
 
@@ -12,16 +14,16 @@ import com.geckolib.loading.loader.GeckoLibGsonLoader;
 import com.geckolib.model.GeoModel;
 
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
-import industries.angelic.mobrewindseamonsters.common.entity.EntityManta;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityGlowFish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityMegalodon;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOceanFish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityOceanPredator;
 import industries.angelic.mobrewindseamonsters.thirdparty.ThirdPartyAssets;
 
 /** One lazy bake per species. Dep Ensurer's jar is outside Salamander's resource pack scan. */
 public final class ModelOceanFish extends GeoModel<EntityOceanFish> {
 
-    private static final ResourceLocation MANTA_ALT = new ResourceLocation(
-        "thalassophobia",
-        "textures/entities/manta1.png");
+    private final Map<String, ResourceLocation> skins = new HashMap<>();
     private final ResourceLocation geometry, clips, texture;
     private BakedGeoModel model;
     private BakedAnimations animations = BakedAnimations.empty();
@@ -54,7 +56,10 @@ public final class ModelOceanFish extends GeoModel<EntityOceanFish> {
 
     @Override
     public ResourceLocation getTextureResource(EntityOceanFish fish) {
-        return fish instanceof EntityManta && ((EntityManta) fish).alternateTexture() ? MANTA_ALT : texture;
+        if (!(fish instanceof EntityOceanPredator)) return texture;
+        return skins.computeIfAbsent(
+            ((EntityOceanPredator) fish).textureName(),
+            name -> new ResourceLocation("thalassophobia", "textures/entities/" + name + ".png"));
     }
 
     @Override
@@ -89,11 +94,17 @@ public final class ModelOceanFish extends GeoModel<EntityOceanFish> {
             + net.minecraft.util.MathHelper.wrapAngleTo180_float(fish.renderYawOffset - fish.prevRenderYawOffset)
                 * partialTicks;
         // The model faces -Z. A positive Minecraft pitch lowers the nose and a positive yaw turns it toward -X.
-        pose.get("all")
+        // Both original Megalodon clips carry a constant 3x scale. Keep it through controller transitions.
+        if (fish instanceof EntityMegalodon) pose.get("all")
+            .ifPresent(root -> root.setScale(3, 3, 3));
+        // Glow Fish animates yaw on its root bone. Keep its swimming motion when applying the turn.
+        boolean glowFish = fish instanceof EntityGlowFish;
+        float yaw = (float) Math.toRadians(net.minecraft.util.MathHelper.wrapAngleTo180_float(body - head));
+        pose.get(glowFish ? "body" : "all")
             .ifPresent(
                 root -> root.setRotation(
                     (float) Math.toRadians(-pitch),
-                    (float) Math.toRadians(net.minecraft.util.MathHelper.wrapAngleTo180_float(body - head)),
+                    glowFish ? root.getRotY() + yaw : yaw,
                     root.getRotZ()));
     }
 }

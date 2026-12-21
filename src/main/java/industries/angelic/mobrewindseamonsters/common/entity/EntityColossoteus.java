@@ -261,11 +261,8 @@ public final class EntityColossoteus extends EntityMob
     private final Tail tail = new Tail(8.8, 7.2, new double[] { 5.58, 5.56, 6.59 }, new double[] { 2.4, 1.9, 1.6 }, 35)
         .straightens(.15);
     private float stroke = 1, prevStroke = 1;
-    /**
-     * How much of its swim it shows, blended in from its still pose: all of it swimming, a third holding still, a slow
-     * beat that keeps it looking alive.
-     */
-    private float beat = 1, prevBeat = 1;
+    /** Blend from the idle pose to the moving stroke independently of clearance. */
+    private float beat, prevBeat;
     /** How far its fins are folded flat along its flanks, 0 spread and 1 flat, and how far it wants them. */
     private float fold, prevFold, foldWanted;
     /**
@@ -961,11 +958,8 @@ public final class EntityColossoteus extends EntityMob
         prevStroke = stroke;
         prevBeat = beat;
         prevFold = fold;
-        // Its full beat from three twentieths of a block a tick, or turning; it eases in quicker than it settles.
-        double dx = posX - prevPosX, dy = posY - prevPosY, dz = posZ - prevPosZ;
-        double moving = Math.sqrt(dx * dx + dy * dy + dz * dz)
-            + Math.abs(MathHelper.wrapAngleTo180_float(rotationYaw - prevRotationYaw)) * .02;
-        beat += MathHelper.clamp_float((float) MathHelper.clamp_double(moving / .15, .3, 1) - beat, -.02F, .05F);
+        float targetBeat = (float) Math.min(1, SwimAnimation.speed(this) / .15);
+        beat += MathHelper.clamp_float(targetBeat - beat, -.1F, .05F);
         if (worldObj.isRemote) {
             stroke = dataWatcher.getWatchableObjectFloat(27);
             fold = dataWatcher.getWatchableObjectFloat(28);
