@@ -52,6 +52,21 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
             .headAlongBody();
     }
 
+    // Unlike the larger passive fish, panic interrupts a random swim.
+    protected static <E extends EntityOceanFish> Behavior<E> timidSwimmer() {
+        return Behavior.builder(
+            Nodes.parallel(
+                "ai",
+                ModernGoals.<E>goalSelector()
+                    .add(2, "panic", p -> new PanicGoal<>(p, WATER, 1.2))
+                    .add(3, "swim", p -> new RandomSwimmingGoal<>(p, WATER, 1, 40))
+                    .build(),
+                ModernGoals.controls()))
+            .motor((body, behavior) -> new OceanFishMotor(body))
+            .headAlongBody()
+            .build();
+    }
+
     private AnimatableInstanceCache cache;
     private final RawAnimation swim, idle;
     private final String hurtSound, deathSound;
@@ -160,11 +175,16 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
         return source != DamageSource.drown && super.attackEntityFrom(source, amount);
     }
 
+    protected boolean takesStrandingDamage() {
+        return true;
+    }
+
     @Override
     public void onLivingUpdate() {
         super.onLivingUpdate();
         if (worldObj.isRemote || !isEntityAlive()) return;
         if (ridingEntity != null) mountEntity(null);
+        if (!takesStrandingDamage()) return;
         if (isInWater()) {
             dryTicks = 0;
             if (isPotionActive(Potion.wither)) removePotionEffect(Potion.wither.id);

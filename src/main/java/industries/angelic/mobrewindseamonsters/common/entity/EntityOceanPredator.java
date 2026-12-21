@@ -2,16 +2,15 @@ package industries.angelic.mobrewindseamonsters.common.entity;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.EnumCreatureType;
-import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.stats.AchievementList;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
-import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
 
 import com.geckolib.animatable.manager.AnimatableManager;
@@ -19,6 +18,7 @@ import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 
+import cpw.mods.fml.common.registry.GameRegistry;
 import industries.angelic.behavioral.compat.modern.ModernGoals;
 import industries.angelic.behavioral.compat.modern.goal.FollowBoatGoal;
 import industries.angelic.behavioral.compat.modern.goal.MeleeAttackGoal;
@@ -31,18 +31,17 @@ import industries.angelic.mobrewindseamonsters.common.entity.ai.OceanFishMotor;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 
 /** Water-category hunters share a melee goal and a separate contact roll. */
-public abstract class EntityOceanPredator extends EntityOceanFish {
+public abstract class EntityOceanPredator extends EntityVariantFish {
 
-    private static final int VARIANT = 20;
-    private final String[] skins;
     private final RawAnimation attack;
 
     protected EntityOceanPredator(World world, String id, String hurt, String death, float width, float height,
         int armor, int xp, String... skins) {
-        super(world, id, hurt, death, width, height, armor, xp);
-        this.skins = skins.length == 0 ? new String[] { id } : skins;
-        attack = RawAnimation.begin()
-            .thenPlay("animation." + id + ".attack");
+        super(world, id, hurt, death, width, height, armor, xp, skins);
+        // Panderodus and Ammonite bite without a separate attack clip.
+        attack = "panderodus".equals(id) || "nautilus".equals(id) ? null
+            : RawAnimation.begin()
+                .thenPlay("animation." + id + ".attack");
     }
 
     protected static <E extends EntityOceanPredator> ModernGoals.Builder<E> targets(boolean alert, int playerPriority) {
@@ -55,8 +54,12 @@ public abstract class EntityOceanPredator extends EntityOceanFish {
     }
 
     protected static <E extends EntityOceanPredator> ModernGoals.Builder<E> attacks(double speed) {
+        return attacks(speed, 1);
+    }
+
+    protected static <E extends EntityOceanPredator> ModernGoals.Builder<E> attacks(double speed, int priority) {
         return ModernGoals.<E>goalSelector()
-            .add(1, "melee", p -> new MeleeAttackGoal<E>(p, WATER, speed, false) {
+            .add(priority, "melee", p -> new MeleeAttackGoal<E>(p, WATER, speed, false) {
 
                 @Override
                 protected double getAttackReachSqr(EntityLivingBase target) {
@@ -99,6 +102,17 @@ public abstract class EntityOceanPredator extends EntityOceanFish {
             fish -> fish.getCatfishSize() == 2);
     }
 
+    protected static <E extends EntityOceanPredator> TargetGoals.NearestAttackable<E, EntityCatfish> smallCatfish(
+        String path) {
+        return new TargetGoals.NearestAttackable<>(
+            path,
+            WATER,
+            EntityCatfish.class,
+            10,
+            false,
+            fish -> fish.getCatfishSize() != 2);
+    }
+
     protected double biteReachSquared(EntityLivingBase target) {
         return width * width + target.width;
     }
@@ -109,71 +123,25 @@ public abstract class EntityOceanPredator extends EntityOceanFish {
             .setBaseValue(damage);
     }
 
-    @Override
-    protected void entityInit() {
-        super.entityInit();
-        dataWatcher.addObject(VARIANT, (byte) 0);
-    }
-
-    protected int rollSkin() {
-        return 0;
-    }
-
-    public boolean alternateTexture() {
-        return dataWatcher.getWatchableObjectByte(VARIANT) != 0;
-    }
-
-    public String textureName() {
-        return skins[dataWatcher.getWatchableObjectByte(VARIANT)];
+    // 1.7 expands both horizontal axes by .2 before pushing. On a diagonal that can repel
+    // a small predator outside its bite radius. Only push its prey on actual overlap.
+    private boolean canPush(Entity other) {
+        return other != getAttackTarget() || boundingBox.intersectsWith(other.boundingBox);
     }
 
     @Override
-    public IEntityLivingData onSpawnWithEgg(IEntityLivingData data) {
-        dataWatcher.updateObject(VARIANT, (byte) rollSkin());
-        return super.onSpawnWithEgg(data);
+    protected void collideWithEntity(Entity other) {
+        if (canPush(other)) super.collideWithEntity(other);
     }
 
     @Override
-    public void writeEntityToNBT(NBTTagCompound tag) {
-        super.writeEntityToNBT(tag);
-        tag.setString("Texture", textureName());
-    }
-
-    @Override
-    public void readEntityFromNBT(NBTTagCompound tag) {
-        super.readEntityFromNBT(tag);
-        String saved = tag.getString("Texture");
-        int variant = 0;
-        for (int i = 1; i < skins.length; i++) if (skins[i].equals(saved)) variant = i;
-        dataWatcher.updateObject(VARIANT, (byte) variant);
-    }
-
-    @Override
-    public boolean isCreatureType(EnumCreatureType type, boolean forSpawnCount) {
-        return forSpawnCount ? type == EnumCreatureType.waterCreature : super.isCreatureType(type, false);
-    }
-
-    private boolean peacefulMonster() {
-        return this instanceof IMob && worldObj.difficultySetting == EnumDifficulty.PEACEFUL;
-    }
-
-    @Override
-    public boolean getCanSpawnHere() {
-        return !peacefulMonster() && super.getCanSpawnHere();
-    }
-
-    @Override
-    public void onUpdate() {
-        if (!worldObj.isRemote && peacefulMonster()) {
-            setDead();
-            return;
-        }
-        super.onUpdate();
+    public void applyEntityCollision(Entity other) {
+        if (canPush(other)) super.applyEntityCollision(other);
     }
 
     @Override
     public boolean attackEntityAsMob(Entity target) {
-        triggerAnim("attacking", "attack");
+        if (attack != null) triggerAnim("attacking", "attack");
         return target.attackEntityFrom(
             DamageSource.causeMobDamage(this),
             (float) getEntityAttribute(SharedMonsterAttributes.attackDamage).getAttributeValue());
@@ -183,7 +151,29 @@ public abstract class EntityOceanPredator extends EntityOceanFish {
         return player.isBlocking();
     }
 
-    protected abstract void contact(EntityPlayer player);
+    // Octus and Alligator Gar only deal melee damage and always block the separate contact roll.
+    protected void contact(EntityPlayer player) {}
+
+    protected final void dropShellAndPearls() {
+        if (rand.nextFloat() < .2F) dropItem(SeaMonstersItems.SHELL, 1);
+        if (rand.nextFloat() < .2F) dropItem(SeaMonstersItems.PEARL, 1);
+        if (rand.nextFloat() < .1F) dropItem(SeaMonstersItems.BLACK_PEARL, 1);
+    }
+
+    protected final void dropPrismarine() {
+        if (rand.nextFloat() < .7F) {
+            Item crystals = GameRegistry.findItem("etfuturum", "prismarine_crystals");
+            if (crystals != null) dropItem(crystals, 1);
+        }
+    }
+
+    protected final void dropVertebratCatch() {
+        for (int i = 0; i < 2; i++) if (rand.nextFloat() < .6F) dropItem(SeaMonstersItems.TOOTH, 1);
+        dropItem(SeaMonstersItems.THALASSOPHOBIA_RAW_FISH, 1);
+        if (rand.nextFloat() < .5F) entityDropItem(new ItemStack(Items.dye, 1, 15), 0);
+        if (rand.nextFloat() < .5F) dropItem(Items.bone, 1);
+        for (int i = 0; i < 2; i++) if (rand.nextFloat() < .5F) dropItem(SeaMonstersItems.FISH_SCALE, 1);
+    }
 
     @Override
     public final void onCollideWithPlayer(EntityPlayer player) {
@@ -194,7 +184,7 @@ public abstract class EntityOceanPredator extends EntityOceanFish {
                 .isAirBlock(MathHelper.floor_double(posX), MathHelper.floor_double(posY), MathHelper.floor_double(posZ))
             || rand.nextFloat() >= .05F) return;
         contact(player);
-        triggerAnim("attacking", "attack");
+        if (attack != null) triggerAnim("attacking", "attack");
     }
 
     // Vanilla already grants this for IMob kills. The original also grants it for the neutral sharks.
@@ -220,6 +210,7 @@ public abstract class EntityOceanPredator extends EntityOceanFish {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         super.registerControllers(controllers);
+        if (attack == null) return;
         controllers.add(
             new AnimationController<EntityOceanPredator>("attacking", 4, test -> PlayState.STOP)
                 .triggerableAnim("attack", attack));

@@ -17,8 +17,17 @@ public final class EntityBullShark extends EntityOceanPredator {
             .add(4, "sunfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySunfish.class, false))
             .add(7, "manta", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityManta.class, false))
             .add(8, "anglerfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAnglerfish.class, false))
+            .add(9, "anomalocaris", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAnomalocaris.class, false))
+            .add(10, "panderodus", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityPanderodus.class, false))
+            .add(11, "vertebrat", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityVertebrat.class, false))
+            .add(12, "megapiranha", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityMegapiranha.class, false))
             .add(13, "gulperEel", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGulperEel.class, false))
-            .add(15, "catfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityCatfish.class, false)),
+            .add(14, "seaSnake", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaSnake.class, false))
+            .add(15, "catfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityCatfish.class, false))
+            .add(
+                17,
+                "alligatorGar",
+                p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAlligatorGar.class, false)),
         EntityOceanPredator.<EntityBullShark>attacks(30)
             .add(18, "swim", p -> new RandomSwimmingGoal<>(p, WATER, .6, 40))).build();
 

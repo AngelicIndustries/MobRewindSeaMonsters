@@ -15,9 +15,11 @@ import com.geckolib.model.GeoModel;
 
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGlowFish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityGoldfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMegalodon;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOceanFish;
-import industries.angelic.mobrewindseamonsters.common.entity.EntityOceanPredator;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityOrthoceras;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityVariantFish;
 import industries.angelic.mobrewindseamonsters.thirdparty.ThirdPartyAssets;
 
 /** One lazy bake per species. Dep Ensurer's jar is outside Salamander's resource pack scan. */
@@ -56,9 +58,9 @@ public final class ModelOceanFish extends GeoModel<EntityOceanFish> {
 
     @Override
     public ResourceLocation getTextureResource(EntityOceanFish fish) {
-        if (!(fish instanceof EntityOceanPredator)) return texture;
+        if (!(fish instanceof EntityVariantFish)) return texture;
         return skins.computeIfAbsent(
-            ((EntityOceanPredator) fish).textureName(),
+            ((EntityVariantFish) fish).textureName(),
             name -> new ResourceLocation("thalassophobia", "textures/entities/" + name + ".png"));
     }
 
@@ -97,14 +99,21 @@ public final class ModelOceanFish extends GeoModel<EntityOceanFish> {
         // Both original Megalodon clips carry a constant 3x scale. Keep it through controller transitions.
         if (fish instanceof EntityMegalodon) pose.get("all")
             .ifPresent(root -> root.setScale(3, 3, 3));
-        // Glow Fish animates yaw on its root bone. Keep its swimming motion when applying the turn.
-        boolean glowFish = fish instanceof EntityGlowFish;
+        // Preserve authored rotations when applying the turn, including the Anomalocaris lunge.
+        boolean bodyRoot = fish instanceof EntityGlowFish || fish instanceof EntityGoldfish;
         float yaw = (float) Math.toRadians(net.minecraft.util.MathHelper.wrapAngleTo180_float(body - head));
-        pose.get(glowFish ? "body" : "all")
+        if (fish instanceof EntityOrthoceras) {
+            // Its root is rolled 180 degrees. Idle adds a half turn about Y, swimming about X and Z.
+            // Keep the tentacles forward through the blend. The two clips still drive translation and limbs.
+            pose.get("all")
+                .ifPresent(root -> root.setRotation((float) Math.toRadians(-pitch), yaw, (float) Math.PI));
+            return;
+        }
+        pose.get(bodyRoot ? "body" : "all")
             .ifPresent(
                 root -> root.setRotation(
-                    (float) Math.toRadians(-pitch),
-                    glowFish ? root.getRotY() + yaw : yaw,
+                    root.getRotX() + (float) Math.toRadians(-pitch),
+                    root.getRotY() + yaw,
                     root.getRotZ()));
     }
 }

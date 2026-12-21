@@ -1,9 +1,9 @@
 # Open-water swimmers
 
-Five species are passive. Basking Shark, Sunfish and Oarfish can flee when hit. A random swim takes
+Eight species are passive. Basking Shark, Sunfish and Oarfish can flee when hit. A random swim takes
 priority over a panic dash, so a fish may finish its turn or start another swim. Tuna only cruises.
-A hit can still knock it back. Glow Fish can interrupt a swim to flee. Seven predators hunt players and the
-Gulper Eel retaliates if attacked. All 13 swimmers use their idle
+A hit can still knock it back. Glow Fish and Goldfish can interrupt a swim to flee. Nineteen predators hunt
+players. Gulper Eel retaliates if attacked. Alligator Gar hunts fish and ignores players. All 29 swimmers use their idle
 pose at rest. Swimming starts when they travel through the water, including straight dives.
 Colossoteus also settles into its idle pose while it bobs in place.
 
@@ -22,20 +22,36 @@ Colossoteus also settles into its idle pose while it bobs in place.
 | Glow Fish | 3 | 0 | Deep Ocean at night in the Overworld | 120 | 8–16 | `glowFishSpawnWeight` |
 | Anglerfish | 25 | 2 | Deep Ocean | 18 | 1–4 | `anglerfishSpawnWeight` |
 | Gulper Eel | 20 | 1 | Deep Ocean | 20 | 1–5 | `gulperEelSpawnWeight` |
+| Goldfish | 3 | 0 | Taiga, Mega Taiga, Birch Forest and their hills | 5 | 5-10 | `goldfishSpawnWeight` |
+| Octus | 8 | 0 | Ocean and Deep Ocean at night in the Overworld | 10 | 3-6 | `octusSpawnWeight` |
+| Anomalocaris | 20 | 2 | Deep Ocean | 15 | 1-3 | `anomalocarisSpawnWeight` |
+| Panderodus | 15 | 0 | Ocean, Deep Ocean and Swampland | 18 | 5-12 | `panderodusSpawnWeight` |
+| Vertebrat | 12 | 0 | Ocean, Deep Ocean and Frozen Ocean | 20 | 5-12 | `vertebratSpawnWeight` |
+| Cookie Cutter Shark | 20 | 0 | Deep Ocean | 16 | 1-3 | `cookieCutterSharkSpawnWeight` |
+| Megapiranha | 15 | 2 | Ocean, River, Swampland, Jungle, Jungle Edge, Mega Taiga and their hills | 30 | 6-20 | `megapiranhaSpawnWeight` |
+| Puffer | 30 | 2 | Ocean | 15 | 1-4 | `pufferSpawnWeight` |
+| Sea Horse | 5 | 0 | Ocean | 15 | 4-20 | `seaHorseSpawnWeight` |
+| Alligator Gar | 15 | 0 | River, Swampland, Taiga, Mega Taiga and their hills | 30 | 1-4 | `alligatorGarSpawnWeight` |
+| Jellyfish | 10 | 0 | Overworld oceans and dark water below Y 30 | 40 | 13-30 | `jellyfishSpawnWeight` |
+| Sea Snake | 20 | 2 | Ocean, Beach and River | 12 | 2-6 | `seaSnakeSpawnWeight` |
+| Eurypterid | 15 | 3 | Deep Ocean and Frozen Ocean | 22 | 6-10 | `eurypteridSpawnWeight` |
+| Ammonite | 20 | 10 | Deep Ocean | 15 | 2-6 | `ammonitaSpawnWeight` |
+| Orthoceras | 30 | 20 | Deep Ocean | 14 | 1-3 | `orthocerasSpawnWeight` |
+| Reaverfish | 40 | 5 | Ocean, Deep Ocean and Frozen Ocean | 16 | 1-4 | `reaverfishSpawnWeight` |
 
 The original uses warm and cold ocean variants that 1.7.10 lacks. The table lists spawn rules.
 The water creature cap and vanilla cluster limit can reduce group sizes, particularly for Glow Fish, Tuna, Manta and Bull Shark.
 Glow Fish shares the water creature cap because 1.7.10 has no separate ambient water category.
 Each fish needs two water blocks vertically. Set its weight to zero in
 `config/mobrewindseamonsters/mobrewindseamonsters.cfg` and restart to disable natural spawns.
-Spawn eggs still work with natural spawning off. All 13 need the Thalassophobia jar described
+Spawn eggs still work with natural spawning off. All 29 need the Thalassophobia jar described
 in the [setup notes](Home.md).
 
 ## What to try
 
 * Watch a fish dive, turn and come to rest. Its body should tilt with the dive. A single hit should never
   cause a lasting shake. Passive fish should never retaliate.
-* Spawn a spare fish on dry ground. After about ten seconds it starts taking wither damage. Put it back
+* Spawn a spare fish on dry ground, except Sea Snake and Eurypterid. After about ten seconds it starts taking wither damage. Put it back
   in water to clear the effect. The backport saves the time spent stranded across chunk reloads.
 * With mob loot enabled, kill a spare fish yourself. A Basking Shark drops three raw fish meat and two
   scales, with independent 70% chances of three more of each and a 20% chance of a fin. A Sunfish or Oarfish drops
@@ -53,18 +69,70 @@ A custom name does not carry over. Survival returns an empty bucket and Creative
 
 * **Glow Fish** has luminous markings. A player kill drops one raw Glow Fish and has a 10% chance
   of bone meal. Smelting the fish gives one cooked Glow Fish and one experience point.
-* **Anglerfish** has a glowing lure and hunts players within 30 blocks and Glow Fish.
+* **Anglerfish** has a glowing lure and hunts players within 30 blocks, Glow Fish and Goldfish.
   A bite deals six damage before armor on Normal. Contact can deal four damage separately.
   It disappears on Peaceful. A player kill gives one raw fish meat, a 70% chance of a second,
   a 10% chance of a shell and a 5% chance of a black pearl. With Et Futurum's prismarine
   crystals available, there is also a 70% chance of one crystal.
-* **Gulper Eel** has glowing eyes and a luminous tail tip. It hunts Glow Fish within 40 blocks.
+* **Gulper Eel** has glowing eyes and a luminous tail tip. It hunts Glow Fish, Goldfish and Octus within 40 blocks.
   It retaliates alone when hit. Its bite deals three damage before armor on Normal and contact
   can deal two only to its target. A player kill gives one raw fish meat with independent 60%
   and 50% chances of a scale and bone meal respectively. It stays on Peaceful.
 
 Both predators roll for contact damage at 5% per tick in a non-air block. Sword blocking
-prevents the contact hit. Goldfish and Octus are still missing from the original prey lists.
+prevents the contact hit.
+
+### Optional moving lights
+
+With Supernova and Angelica dynamic lights enabled, Glow Fish and Anglerfish cast level 10 light.
+In Supernova RGB mode, Glow Fish casts warm yellow light (10, 9, 2) and Anglerfish casts
+blue-white light (7, 9, 10). RGB mode needs ChunkAPI. Scalar mode gives both the same color.
+Turn off night vision and watch them pass a pale wall. The light follows the fish and disappears
+when it dies or leaves. Angelica's entity settings can disable either source. The effect is
+client-side and leaves spawning alone. The spots and lure stay luminous without these mods.
+
+## Coastal and deep-water species
+
+The first five take water buckets. All except Sea Horse and Alligator Gar disappear on Peaceful.
+Bite damage assumes Normal difficulty before armor. Contact rolls separately at 5% per tick in
+water for an unblocked survival player. Use a sword to block in 1.7.10.
+
+| Species | Bite | Contact | What to try |
+| --- | ---: | ---: | --- |
+| Sea Horse | - | - | Look for five skins. A hit can cause a panic swim. It has no player-kill drop. |
+| Alligator Gar | 4 | - | Try Glow Fish and Goldfish. All four variants ignore players, even when hit. |
+| Jellyfish | - | - | Look for six colors. It drifts without stinging. Craft jelly with a loaf to make Jellyfish Jelly Bread. |
+| Sea Snake | 5 | 3 | Contact inflicts Poison I for ten seconds. It hunts Octus, Megapiranha and Panderodus. |
+| Eurypterid | 5 | 4 | Contact inflicts Poison I for two seconds. Try Sea Snake as prey. |
+| Ammonite | 5 | 3 | A hit makes it flee. On 40% of contact hits the original blinds the Ammonite itself for five seconds and sprays ink in front of the player. Look for six skins. |
+| Orthoceras | 7 | 4 | It hunts Eurypterid and Anomalocaris. On a player kill there is an 80% chance of a placeable cone. Sneak and right-click to rotate it 45 degrees. Break it to get it back. |
+| Reaverfish | 6 | 5 | It follows rowing players and hunts Tuna and Puffer. The purple variant appears 40% of the time. |
+
+Sea Snake and Eurypterid can survive on land. Jellyfish can also spawn outside oceans in
+unlit, covered water below Y 30. Ammonite uses the original ID `ammonita`. The backport uses
+small clouds of vanilla smoke for squid ink. Orthoceras keeps its tentacles forward through
+the idle and swim transitions.
+
+## Goldfish and small predators
+
+Goldfish is passive. The other seven hunt survival players and disappear on Peaceful.
+Bites below assume Normal difficulty without armor. A separate contact roll has a 5% chance
+per tick while touching a player in water. Sword blocking prevents the contact effect.
+All except Anomalocaris and Puffer use the same bucket rules as Glow Fish.
+
+| Species | Bite | Contact | What to try |
+| --- | ---: | ---: | --- |
+| Goldfish | - | - | Hit one gently to trigger flight. A player kill gives a raw Goldfish and sometimes bone meal. Cook it in a furnace. |
+| Octus | 2 | - | Let it approach, then hit it. Panic takes priority over pursuit. With Et Futurum, a player kill has a 70% chance of a prismarine crystal. |
+| Anomalocaris | 6 | 3 | Offer a Goldfish or Octus and watch the lunge. It shares Vertebrat's meat, tooth, bone, bone meal and scale rolls. |
+| Panderodus | 3 | 2 | It hunts Goldfish without a separate bite animation. Look for four skin variants and up to two edible eyes on a player kill. |
+| Vertebrat | 3 | 2 | Watch for brown, blue and orange variants. It hunts small Catfish, Octus and Frilled Shark. |
+| Cookie Cutter Shark | 8 | 4 | Try Sunfish, Tuna and Puffer. The last can fight back. A player kill yields three meat, two scales and one to seven teeth in odd counts. |
+| Megapiranha | 4 | 2 | Compare three skins and glowing markings. It hunts Gulper Eel and Anomalocaris as well as smaller fish. |
+| Puffer | 5 | 3 | Contact applies Poison II for ten seconds. The fish switches to its inflated skin for five seconds after the last sting, even across a reload. |
+
+Fractional armor below one point rounds down in 1.7.10. Mob Rewind's two smaller Catfish
+sizes stand in for the original regular Catfish. The largest stands in for Big Catfish.
 
 ## Manta
 
@@ -83,7 +151,7 @@ alternate skin at spawn. Both skins persist across reloads.
 ## Bull Shark
 
 Bull Sharks can spot players within 30 blocks. A hurt shark alerts nearby idle Bull Sharks.
-They also hunt Sunfish, Manta, Anglerfish, Gulper Eel and Catfish. They remain in the world on Peaceful. The second
+They also hunt Sunfish, Manta, Anglerfish, Gulper Eel, Anomalocaris, Panderodus, Vertebrat, Megapiranha, Sea Snake, Alligator Gar and Catfish. They remain in the world on Peaceful. The second
 skin has a 45% chance at spawn and persists across reloads.
 
 * A bite deals eight damage on Normal before armor. Touching a shark in water carries a separate
@@ -100,18 +168,18 @@ A closer healthy player can prevent the Shark from noticing an injured one. Heal
 not end a chase. Provoking the Shark can also trigger retaliation at full health.
 
 It bites for eight damage on Normal. Contact can deal six damage only to its current target.
-It hunts Sunfish, Manta, Anglerfish, Oarfish, large Catfish and Tuna. Its three skins occur about 49%, 21%
+It hunts Sunfish, Manta, Anglerfish, Anomalocaris, Oarfish, large Catfish and Tuna. Its three skins occur about 49%, 21%
 and 30% of the time.
 
 ## Helicoprion
 
-Helicoprion hunts players within 30 blocks, plus Sunfish, Manta, Anglerfish, Xiphactinus, Blobfish, Tuna
+Helicoprion hunts players within 30 blocks, plus Sunfish, Manta, Anglerfish, Xiphactinus, Anomalocaris, Octus, Blobfish, Tuna
 and large Catfish. Its bite deals 11 damage on Normal and contact can deal six. Both skins
 have glowing eyes. The second skin appears 40% of the time.
 
 ## Xiphactinus
 
-Xiphactinus hunts players within 40 blocks, plus Sunfish, Gulper Eel, Glow Fish, Blobfish, Oarfish, Tuna and Catfish
+Xiphactinus hunts players within 40 blocks, plus Sunfish, Gulper Eel, Glow Fish, Megapiranha, Vertebrat, Panderodus, Cookie Cutter Shark, Octus, Puffer, Sea Snake, Alligator Gar, Blobfish, Oarfish, Tuna and Catfish
 of any size. Its bite deals eight damage on Normal and contact can deal five. It has four
 skins. The three successive skin rolls can override earlier rolls, as in the original.
 
@@ -126,7 +194,7 @@ still awaiting a port are absent from the target lists.
 ## Megalodon
 
 Megalodon hunts players within 40 blocks and retaliates alone. It also hunts Sunfish, Oarfish,
-large Catfish, Anglerfish, Xiphactinus and Tuna. It can follow a nearby player rowing a boat. Try this in creative to
+large Catfish, Anglerfish, Xiphactinus, Reaverfish, Ammonite, Orthoceras and Tuna. It can follow a nearby player rowing a boat. Try this in creative to
 avoid becoming its target. Megalodon disappears on Peaceful.
 
 * A bite reaches 2.5 blocks and deals 14 damage on Normal before armor. Contact carries a
@@ -153,8 +221,8 @@ can also back up to reach a waypoint between its jaws and the middle of its body
 
 The original 1.7.2 release uses a 10° yaw step and a 5° pitch step. The swimmer motor normalizes forward
 and vertical input together before accelerating, including the Basking Shark's 30× panic request. The
-legacy knockback resistance attribute caps at 1, which gives the shark full resistance. All 13 models
-and their idle and swim clips load directly from the original jar. All 13 ignore currents.
+legacy knockback resistance attribute caps at 1, which gives the shark full resistance. All 29 models
+and their idle and swim clips load directly from the original jar. All 29 ignore currents.
 
 Oarfish keeps the original 2.6 × 1.2 combat hitbox. In the backport it favors room for the tail when
 picking swim destinations. Behavioral checks the body, tail sweep and crest against blocks on turns
@@ -164,9 +232,13 @@ and horizontal moves. This approximates the animation. A fin can still intersect
 
 Manta uses the original jar’s nine attack, hurt and death clips. Megalodon uses the original
 12 ambient, attack, hurt and death clips. Xiphactinus gets attack, hurt and death sounds from the same jar.
+Vertebrat and Megapiranha share the original Vertebrat hurt and death sounds. Vertebrat also has
+an ambient call and Megapiranha has its own attack sound. MCLib supplies Puffer's sting,
+inflation and deflation sounds. Jellyfish and Eurypterid use their original hurt and death
+sounds. Ammonite and Orthoceras share the original ammonite sounds.
 
-MCLib's Asset Director requests 13 vanilla Minecraft 1.20.1 sound events and caches 25 distinct
-clips on the client. The tropical fish and salmon ambient events have no clips. Dedicated servers
+MCLib's Asset Director requests 23 vanilla Minecraft 1.20.1 sound events and caches 60 distinct
+clips on the client. The tropical fish, pufferfish and salmon ambient events have no clips. Dedicated servers
 send the event name and do not download the audio.
 
 Basking Shark, Bull Shark, Shark and Helicoprion use guardian hurt and death sounds. Anglerfish

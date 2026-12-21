@@ -5,25 +5,42 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import industries.angelic.mobrewindseamonsters.client.ColossoteusCameraShake;
 import industries.angelic.mobrewindseamonsters.client.render.MegalodonJawRenderer;
 import industries.angelic.mobrewindseamonsters.client.render.RenderColossoteus;
-import industries.angelic.mobrewindseamonsters.client.render.RenderColossoteusFossil;
 import industries.angelic.mobrewindseamonsters.client.render.RenderColossoteusSonar;
+import industries.angelic.mobrewindseamonsters.client.render.RenderDisplayFossil;
 import industries.angelic.mobrewindseamonsters.client.render.RenderOceanFish;
 import industries.angelic.mobrewindseamonsters.common.block.BlockMegalodonJaw;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityAlligatorGar;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityAmmonita;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAnglerfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityAnomalocaris;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityBaskingShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityBullShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteusFossil;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteusSonar;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityCookieCutterShark;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityEurypterid;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGlowFish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityGoldfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGulperEel;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityHelicoprion;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityJellyfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityManta;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMegalodon;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityMegapiranha;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOarfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityOctus;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityOrthoceras;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityOrthocerasCone;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityPanderodus;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityPuffer;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityReaverfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaHorse;
+import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaSnake;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySunfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityTuna;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityVertebrat;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityXiphactinus;
 
 public class ClientProxy extends CommonProxy {
@@ -53,9 +70,44 @@ public class ClientProxy extends CommonProxy {
             .registerEntityRenderingHandler(EntityAnglerfish.class, new RenderOceanFish("anglerfish", 1, 0.7F));
         RenderingRegistry
             .registerEntityRenderingHandler(EntityGulperEel.class, new RenderOceanFish("gulper_eel", 1, 0.6F));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityGoldfish.class, new RenderOceanFish("goldfish", 1, 0.2f));
+        RenderingRegistry.registerEntityRenderingHandler(EntityOctus.class, new RenderOceanFish("octus", 1, 0.2f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityAnomalocaris.class, new RenderOceanFish("anomalocaris", 1, 1.0f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityPanderodus.class, new RenderOceanFish("panderodus", 1, 0.6f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityVertebrat.class, new RenderOceanFish("vertebrat", 1, 0.5f));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityCookieCutterShark.class,
+            new RenderOceanFish("cookie_cutter_shark", 1, 0.6f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityMegapiranha.class, new RenderOceanFish("megapiranha", 1, 0.5f));
+        RenderingRegistry.registerEntityRenderingHandler(EntityPuffer.class, new RenderOceanFish("puffer", 1, 0.6f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntitySeaHorse.class, new RenderOceanFish("sea_horse", 1.0f, 0.2f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityAlligatorGar.class, new RenderOceanFish("gar", 1.2f, 0.6f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityJellyfish.class, new RenderOceanFish("jellyfish", 1.0f, 0.5f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntitySeaSnake.class, new RenderOceanFish("sea_snake", 1.0f, 0.6f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityEurypterid.class, new RenderOceanFish("eurypterid", 1.0f, 0.6f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityAmmonita.class, new RenderOceanFish("ammonita", 3.0f, 1.2f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityOrthoceras.class, new RenderOceanFish("orthoceras", 1.5f, 0.8f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityReaverfish.class, new RenderOceanFish("reaverfish", 1.0f, 0.8f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityOrthocerasCone.class, new RenderDisplayFossil("orthoceras_cone", 0));
         RenderingRegistry.registerEntityRenderingHandler(EntityColossoteus.class, new RenderColossoteus());
         RenderingRegistry.registerEntityRenderingHandler(EntityColossoteusSonar.class, new RenderColossoteusSonar());
-        RenderingRegistry.registerEntityRenderingHandler(EntityColossoteusFossil.class, new RenderColossoteusFossil());
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityColossoteusFossil.class,
+            new RenderDisplayFossil("colossoteus_fossil", 3));
         ColossoteusCameraShake.register();
     }
 }

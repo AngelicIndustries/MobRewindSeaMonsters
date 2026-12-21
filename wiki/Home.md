@@ -16,7 +16,9 @@ For the swimmers' vanilla sounds, the client downloads individual files from Moj
 ## Mobs
 
 * Adult Colossoteus
-* [Glow Fish, Anglerfish and Gulper Eel](Open-water-swimmers.md#deep-ocean-fish), three luminous species you can catch with water buckets
+* [Sea Horse, Alligator Gar, Jellyfish, Sea Snake, Eurypterid, Ammonite, Orthoceras and Reaverfish](Open-water-swimmers.md#coastal-and-deep-water-species)
+* [Goldfish, Octus, Anomalocaris, Panderodus, Vertebrat, Cookie Cutter Shark, Megapiranha and Puffer](Open-water-swimmers.md#goldfish-and-small-predators)
+* [Glow Fish, Anglerfish and Gulper Eel](Open-water-swimmers.md#deep-ocean-fish), three luminous species you can catch with water buckets. Glow Fish and Anglerfish light nearby blocks with Supernova and Angelica dynamic lights enabled.
 * [Shark](Open-water-swimmers.md#shark), which seeks wounded swimmers
 * [Helicoprion](Open-water-swimmers.md#helicoprion), a deep-ocean predator with glowing eyes
 * [Xiphactinus](Open-water-swimmers.md#xiphactinus), a hunter with four skins and prey for larger predators

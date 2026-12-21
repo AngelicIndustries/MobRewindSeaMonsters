@@ -2,23 +2,39 @@ package industries.angelic.mobrewindseamonsters.common.entity;
 
 import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
 
-import cpw.mods.fml.common.registry.GameRegistry;
+import cpw.mods.fml.common.Optional;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.behavioral.compat.modern.goal.RandomSwimmingGoal;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.entity.Behavior;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
+import industries.angelic.mobrewindseamonsters.compat.GlowFishLight;
 
 public final class EntityAnglerfish extends EntityOceanPredator implements IMob {
 
     public static final Behavior<EntityAnglerfish> BEHAVIOR = hunter(
         EntityOceanPredator.<EntityAnglerfish>targets(false, 3)
-            .add(4, "glowFish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGlowFish.class, false)),
+            .add(4, "glowFish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGlowFish.class, false))
+            .add(5, "goldfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGoldfish.class, false)),
         EntityOceanPredator.<EntityAnglerfish>attacks(10)
             .add(6, "swim", p -> new RandomSwimmingGoal<>(p, WATER, 1, 40))).build();
+
+    // Angelica adds these virtual methods to Entity. Leave its defaults alone without Supernova.
+    @Optional.Method(modid = "supernova")
+    @SideOnly(Side.CLIENT)
+    public int angelica$getLuminance() {
+        return GlowFishLight.level(this);
+    }
+
+    @Optional.Method(modid = "supernova")
+    @SideOnly(Side.CLIENT)
+    public int angelica$getLuminanceRGB() {
+        return GlowFishLight.color(this);
+    }
 
     public EntityAnglerfish(World world) {
         super(
@@ -52,10 +68,7 @@ public final class EntityAnglerfish extends EntityOceanPredator implements IMob 
     @Override
     protected void dropCatch() {
         dropItem(SeaMonstersItems.THALASSOPHOBIA_RAW_FISH, rand.nextFloat() < .7F ? 2 : 1);
-        if (rand.nextFloat() < .7F) {
-            Item crystals = GameRegistry.findItem("etfuturum", "prismarine_crystals");
-            if (crystals != null) dropItem(crystals, 1);
-        }
+        dropPrismarine();
         if (rand.nextFloat() < .1F) dropItem(SeaMonstersItems.SHELL, 1);
         if (rand.nextFloat() < .05F) dropItem(SeaMonstersItems.BLACK_PEARL, 1);
     }

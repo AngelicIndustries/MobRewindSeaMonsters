@@ -81,6 +81,7 @@ dependencies {
     }
 
     // Optional integrations
+    compileOnly("com.github.GTNewHorizons:Angelica:2.2.56:dev") { transitive = false }
     // Transitives are its own obfuscated dev mods (Dynamic Surroundings, Shoulder Surfing) plus a second AngelLib;
     // GTNHLib/AngelLib/UniMixins are already pinned above, so take the jar alone.
     devOnlyNonPublishable("industries.angelic.anextratouch:AnExtraTouch:c49b5f4-snapshot:dev") { transitive = false }

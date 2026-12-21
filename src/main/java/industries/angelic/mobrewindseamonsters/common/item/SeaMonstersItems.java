@@ -11,19 +11,37 @@ import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.mobrewind.common.item.ItemMobSpawnEgg;
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
 import industries.angelic.mobrewindseamonsters.common.block.BlockMegalodonJaw;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityAlligatorGar;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityAmmonita;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAnglerfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityAnomalocaris;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityBaskingShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityBullShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteus;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteusFossil;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityCookieCutterShark;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityEurypterid;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGlowFish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityGoldfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGulperEel;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityHelicoprion;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityJellyfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityManta;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMegalodon;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityMegapiranha;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOarfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityOctus;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityOrthoceras;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityOrthocerasCone;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityPanderodus;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityPuffer;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityReaverfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaHorse;
+import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaSnake;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySunfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityTuna;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityVertebrat;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityXiphactinus;
 import industries.angelic.mobrewindseamonsters.thirdparty.ThirdPartyAssets;
 
@@ -91,7 +109,9 @@ public final class SeaMonstersItems {
     public static final Item FIN = new ItemThirdPartyAsset("fin");
     public static final Item FISH_SCALE = new ItemThirdPartyAsset("fish_scale");
     public static final Item COLOSSOTEUS_SONAR_ORGAN = new ItemThirdPartyAsset("sonar_organ");
-    public static final Item COLOSSOTEUS_FOSSIL = new ItemColossoteusFossil();
+    public static final Item COLOSSOTEUS_FOSSIL = new ItemDisplayFossil(
+        "colossoteus_fossil",
+        EntityColossoteusFossil::new);
     public static final ItemMobSpawnEgg SHARK_SPAWN_EGG = new ItemMobSpawnEgg(
         MobRewindSeaMonsters.MODID,
         "shark",
@@ -143,6 +163,151 @@ public final class SeaMonstersItems {
     public static final Item BLACK_PEARL = new ItemThirdPartyAsset("black_pearl");
     public static final Item RAW_GLOW_FISH = fishFood("raw_glow_fish", 2, .3F, false);
     public static final Item COOKED_GLOW_FISH = fishFood("cooked_glow_fish", 4, .3F, false);
+    public static final ItemMobSpawnEgg GOLDFISH_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "goldfish",
+        0xECB918,
+        0xFF7E00,
+        EntityGoldfish::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemOceanBucket GOLDFISH_BUCKET = new ItemOceanBucket("goldfish_bucket", EntityGoldfish::new);
+    public static final ItemMobSpawnEgg OCTUS_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "octus",
+        0x3143D4,
+        0xFF7500,
+        EntityOctus::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemOceanBucket OCTUS_BUCKET = new ItemOceanBucket("octus_bucket", EntityOctus::new);
+    public static final ItemMobSpawnEgg ANOMALOCARIS_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "anomalocaris",
+        0x4E4335,
+        0x834747,
+        EntityAnomalocaris::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemMobSpawnEgg PANDERODUS_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "panderodus",
+        0x745022,
+        0xC27A1E,
+        EntityPanderodus::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemOceanBucket PANDERODUS_BUCKET = new ItemOceanBucket(
+        "panderodus_bucket",
+        EntityPanderodus::new);
+    public static final ItemMobSpawnEgg VERTEBRAT_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "vertebrat",
+        0x4E4335,
+        0x834747,
+        EntityVertebrat::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemOceanBucket VERTEBRAT_BUCKET = new ItemOceanBucket(
+        "vertebrat_bucket",
+        EntityVertebrat::new);
+    public static final ItemMobSpawnEgg COOKIE_CUTTER_SHARK_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "cookie_cutter_shark",
+        0x70452C,
+        0xB1926B,
+        EntityCookieCutterShark::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemOceanBucket COOKIE_CUTTER_SHARK_BUCKET = new ItemOceanBucket(
+        "cookie_cutter_shark_bucket",
+        EntityCookieCutterShark::new);
+    public static final ItemMobSpawnEgg MEGAPIRANHA_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "megapiranha",
+        0x47494F,
+        0x834747,
+        EntityMegapiranha::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemOceanBucket MEGAPIRANHA_BUCKET = new ItemOceanBucket(
+        "megapiranha_bucket",
+        EntityMegapiranha::new);
+    public static final ItemMobSpawnEgg PUFFER_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "puffer",
+        0x689F56,
+        0xC4E5BE,
+        EntityPuffer::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final Item RAW_GOLDFISH = fishFood("raw_goldfish", 2, .3F, false);
+    public static final Item COOKED_GOLDFISH = fishFood("cooked_goldfish", 4, .3F, false);
+    public static final Item PANDERODUS_EYE = fishFood("panderodus_eye", 4, .3F, false);
+    public static final ItemMobSpawnEgg SEA_HORSE_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "sea_horse",
+        0xDAA632,
+        0x000000,
+        EntitySeaHorse::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemOceanBucket SEA_HORSE_BUCKET = new ItemOceanBucket("seahorsebucket", EntitySeaHorse::new);
+    public static final ItemMobSpawnEgg ALLIGATOR_GAR_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "alligator_gar",
+        0x767E4E,
+        0xBAA891,
+        EntityAlligatorGar::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemOceanBucket ALLIGATOR_GAR_BUCKET = new ItemOceanBucket(
+        "gar_bucket",
+        EntityAlligatorGar::new);
+    public static final ItemMobSpawnEgg JELLYFISH_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "jellyfish",
+        0xCAD4BB,
+        0xADA580,
+        EntityJellyfish::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemOceanBucket JELLYFISH_BUCKET = new ItemOceanBucket(
+        "jellyfish_bucket",
+        EntityJellyfish::new);
+    public static final ItemMobSpawnEgg SEA_SNAKE_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "sea_snake",
+        0xCCCCCC,
+        0x333333,
+        EntitySeaSnake::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemOceanBucket SEA_SNAKE_BUCKET = new ItemOceanBucket("sea_snake_bucket", EntitySeaSnake::new);
+    public static final ItemMobSpawnEgg EURYPTERID_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "eurypterid",
+        0x424A52,
+        0x515364,
+        EntityEurypterid::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemOceanBucket EURYPTERID_BUCKET = new ItemOceanBucket(
+        "eurypterid_bucket",
+        EntityEurypterid::new);
+    public static final ItemMobSpawnEgg AMMONITA_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "ammonita",
+        0x958879,
+        0xCF5F16,
+        EntityAmmonita::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemMobSpawnEgg ORTHOCERAS_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "orthoceras",
+        0x958879,
+        0xDDCCC1,
+        EntityOrthoceras::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final ItemMobSpawnEgg REAVERFISH_SPAWN_EGG = new ItemMobSpawnEgg(
+        MobRewindSeaMonsters.MODID,
+        "reaverfish",
+        0x56537E,
+        0x78788C,
+        EntityReaverfish::new,
+        () -> ThirdPartyAssets.has("thalassophobia"));
+    public static final Item JELLYFISH_JELLY = fishFood("jellyfish_jelly", 1, .3F, false);
+    public static final Item JELLYFISH_JELLY_BREAD = fishFood("jellyfish_jelly_bread", 7, .6F, false);
+    public static final Item NAUTILUS_SHELL_FRAGMENT = new ItemThirdPartyAsset("nautilus_shell_fragment");
+    public static final Item ORTHOCERAS_CONE = new ItemDisplayFossil("orthoceras_cone", EntityOrthocerasCone::new)
+        .setMaxStackSize(16);
     public static final Item THALASSOPHOBIA_RAW_FISH = fishFood("raw_fish_meat", 2, .1F, true);
 
     private static Item fishFood(String name, int nutrition, float saturation, boolean wolfFood) {
@@ -210,6 +375,59 @@ public final class SeaMonstersItems {
         GameRegistry.registerItem(RAW_GLOW_FISH, "thalassophobia_raw_glow_fish");
         GameRegistry.registerItem(COOKED_GLOW_FISH, "thalassophobia_cooked_glow_fish");
         GameRegistry.addSmelting(RAW_GLOW_FISH, new net.minecraft.item.ItemStack(COOKED_GLOW_FISH), 1F);
+        GameRegistry.registerItem(GOLDFISH_SPAWN_EGG, "spawn_egg_goldfish");
+        GOLDFISH_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(GOLDFISH_BUCKET, "goldfish_bucket");
+        GameRegistry.registerItem(OCTUS_SPAWN_EGG, "spawn_egg_octus");
+        OCTUS_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(OCTUS_BUCKET, "octus_bucket");
+        GameRegistry.registerItem(ANOMALOCARIS_SPAWN_EGG, "spawn_egg_anomalocaris");
+        ANOMALOCARIS_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(PANDERODUS_SPAWN_EGG, "spawn_egg_panderodus");
+        PANDERODUS_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(PANDERODUS_BUCKET, "panderodus_bucket");
+        GameRegistry.registerItem(VERTEBRAT_SPAWN_EGG, "spawn_egg_vertebrat");
+        VERTEBRAT_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(VERTEBRAT_BUCKET, "vertebrat_bucket");
+        GameRegistry.registerItem(COOKIE_CUTTER_SHARK_SPAWN_EGG, "spawn_egg_cookie_cutter_shark");
+        COOKIE_CUTTER_SHARK_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(COOKIE_CUTTER_SHARK_BUCKET, "cookie_cutter_shark_bucket");
+        GameRegistry.registerItem(MEGAPIRANHA_SPAWN_EGG, "spawn_egg_megapiranha");
+        MEGAPIRANHA_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(MEGAPIRANHA_BUCKET, "megapiranha_bucket");
+        GameRegistry.registerItem(PUFFER_SPAWN_EGG, "spawn_egg_puffer");
+        PUFFER_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(RAW_GOLDFISH, "thalassophobia_raw_goldfish");
+        GameRegistry.registerItem(COOKED_GOLDFISH, "thalassophobia_cooked_goldfish");
+        GameRegistry.registerItem(PANDERODUS_EYE, "thalassophobia_panderodus_eye");
+        GameRegistry.addSmelting(RAW_GOLDFISH, new net.minecraft.item.ItemStack(COOKED_GOLDFISH), 1F);
+        GameRegistry.registerItem(SEA_HORSE_SPAWN_EGG, "spawn_egg_sea_horse");
+        SEA_HORSE_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(SEA_HORSE_BUCKET, "sea_horse_bucket");
+        GameRegistry.registerItem(ALLIGATOR_GAR_SPAWN_EGG, "spawn_egg_alligator_gar");
+        ALLIGATOR_GAR_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(ALLIGATOR_GAR_BUCKET, "alligator_gar_bucket");
+        GameRegistry.registerItem(JELLYFISH_SPAWN_EGG, "spawn_egg_jellyfish");
+        JELLYFISH_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(JELLYFISH_BUCKET, "jellyfish_bucket");
+        GameRegistry.registerItem(SEA_SNAKE_SPAWN_EGG, "spawn_egg_sea_snake");
+        SEA_SNAKE_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(SEA_SNAKE_BUCKET, "sea_snake_bucket");
+        GameRegistry.registerItem(EURYPTERID_SPAWN_EGG, "spawn_egg_eurypterid");
+        EURYPTERID_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(EURYPTERID_BUCKET, "eurypterid_bucket");
+        GameRegistry.registerItem(AMMONITA_SPAWN_EGG, "spawn_egg_ammonita");
+        AMMONITA_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(ORTHOCERAS_SPAWN_EGG, "spawn_egg_orthoceras");
+        ORTHOCERAS_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(REAVERFISH_SPAWN_EGG, "spawn_egg_reaverfish");
+        REAVERFISH_SPAWN_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(JELLYFISH_JELLY, "thalassophobia_jellyfish_jelly");
+        GameRegistry.registerItem(JELLYFISH_JELLY_BREAD, "thalassophobia_jellyfish_jelly_bread");
+        GameRegistry.registerItem(NAUTILUS_SHELL_FRAGMENT, "thalassophobia_nautilus_shell_fragment");
+        GameRegistry.registerItem(ORTHOCERAS_CONE, "thalassophobia_orthoceras_cone");
+        GameRegistry
+            .addShapelessRecipe(new net.minecraft.item.ItemStack(JELLYFISH_JELLY_BREAD), JELLYFISH_JELLY, Items.bread);
         GameRegistry.registerItem(THALASSOPHOBIA_RAW_FISH, "thalassophobia_raw_fish_meat");
     }
 }

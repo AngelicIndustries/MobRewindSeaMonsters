@@ -30,18 +30,31 @@ public final class RenderOceanFish extends GeoEntityRenderer<EntityOceanFish> {
 
     public RenderOceanFish(String id, float scale, float shadow) {
         this(new ModelOceanFish(id), scale, shadow);
-        if ("helicoprion".equals(id) || "glow_fish".equals(id) || "anglerfish".equals(id) || "gulper_eel".equals(id))
-            addRenderLayer(new AutoGlowingGeoLayer<EntityOceanFish>(this) {
+        String mask = glowMask(id);
+        if (mask == null) return;
+        ResourceLocation glow = new ResourceLocation("thalassophobia", "textures/entities/" + mask + "_e.png");
+        addRenderLayer(new AutoGlowingGeoLayer<EntityOceanFish>(this) {
 
-                private final ResourceLocation glow = new ResourceLocation(
-                    "thalassophobia",
-                    "textures/entities/" + id + "_e.png");
+            @Override
+            protected ResourceLocation getTextureResource(EntityOceanFish fish) {
+                return glow;
+            }
+        });
+    }
 
-                @Override
-                protected ResourceLocation getTextureResource(EntityOceanFish fish) {
-                    return glow;
-                }
-            });
+    private static String glowMask(String id) {
+        switch (id) {
+            case "helicoprion":
+            case "glow_fish":
+            case "anglerfish":
+            case "gulper_eel":
+            case "octus":
+                return id;
+            case "megapiranha":
+                return "megapiranh"; // Spelling in the original jar.
+            default:
+                return null;
+        }
     }
 
     private RenderOceanFish(ModelOceanFish model, float scale, float shadow) {

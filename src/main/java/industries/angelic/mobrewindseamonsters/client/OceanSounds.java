@@ -24,7 +24,11 @@ public final class OceanSounds {
             config.addSoundEvent(FishSounds.VERSION, sounds.hurt, "neutral");
             config.addSoundEvent(FishSounds.VERSION, sounds.death, "neutral");
         }
-        config.addSoundEvent(FishSounds.VERSION, FishSounds.FANGS, "hostile");
+        for (String event : new String[] { FishSounds.FANGS, FishSounds.STING, FishSounds.INFLATE, FishSounds.DEFLATE })
+            config.addSoundEvent(FishSounds.VERSION, event, "hostile");
+        for (String event : new String[] { FishSounds.SQUIRT, FishSounds.SQUID_DEATH, FishSounds.SQUID_AMBIENT,
+            FishSounds.GLOW_SQUID, FishSounds.THORNS, FishSounds.GUARDIAN_AMBIENT, FishSounds.BONE_PLACE })
+            config.addSoundEvent(FishSounds.VERSION, event, "neutral");
         config.addSoundEvent(FishSounds.VERSION, FishSounds.FILL, "neutral");
         config.addSoundEvent(FishSounds.VERSION, FishSounds.EMPTY, "neutral");
         AssetDirectorAPI.register(config);
@@ -40,7 +44,7 @@ public final class OceanSounds {
             sound.getPositionedSoundLocation()
                 .getResourceDomain()))
             return;
-        if (FishSounds.FANGS.equals(event.name)) {
+        if (FishSounds.FANGS.equals(event.name) || FishSounds.STING.equals(event.name)) {
             event.result = new PositionedSoundRecord(
                 new ResourceLocation("game.hostile.hurt"),
                 sound.getVolume(),

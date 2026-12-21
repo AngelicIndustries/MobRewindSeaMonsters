@@ -17,11 +17,25 @@ public final class EntityXiphactinus extends EntityOceanPredator implements IMob
     public static final Behavior<EntityXiphactinus> BEHAVIOR = hunter(
         EntityOceanPredator.<EntityXiphactinus>targets(true, 3)
             .add(4, "sunfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySunfish.class, false))
+            .add(7, "megapiranha", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityMegapiranha.class, false))
+            .add(8, "vertebrat", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityVertebrat.class, false))
+            .add(9, "panderodus", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityPanderodus.class, false))
+            .add(
+                10,
+                "cookieCutterShark",
+                p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityCookieCutterShark.class, false))
             .add(11, "gulperEel", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGulperEel.class, false))
             .add(12, "glowFish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGlowFish.class, false))
+            .add(13, "octus", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOctus.class, false))
             .add(14, "blobfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBlobfish.class, false))
+            .add(15, "seaSnake", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaSnake.class, false))
             .add(16, "oarfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOarfish.class, false))
+            .add(17, "puffer", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityPuffer.class, false))
             .add(18, "tuna", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityTuna.class, false))
+            .add(
+                19,
+                "alligatorGar",
+                p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAlligatorGar.class, false))
             .add(20, "catfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityCatfish.class, false)),
         EntityOceanPredator.<EntityXiphactinus>attacks(6)
             .add(22, "swim", p -> new RandomSwimmingGoal<>(p, WATER, 1, 40))

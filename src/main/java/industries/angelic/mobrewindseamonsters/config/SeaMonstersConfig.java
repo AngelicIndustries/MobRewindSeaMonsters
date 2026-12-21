@@ -108,5 +108,101 @@ public final class SeaMonstersConfig {
     @Config.RequiresMcRestart
     public static int gulperEelSpawnWeight = 20;
 
+    @Config.Comment("Set to zero to disable natural Goldfish spawns.")
+    @Config.DefaultInt(5)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int goldfishSpawnWeight = 5;
+
+    @Config.Comment("Set to zero to disable natural Octus spawns.")
+    @Config.DefaultInt(10)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int octusSpawnWeight = 10;
+
+    @Config.Comment("Set to zero to disable natural Anomalocaris spawns.")
+    @Config.DefaultInt(15)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int anomalocarisSpawnWeight = 15;
+
+    @Config.Comment("Set to zero to disable natural Panderodus spawns.")
+    @Config.DefaultInt(18)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int panderodusSpawnWeight = 18;
+
+    @Config.Comment("Set to zero to disable natural Vertebrat spawns.")
+    @Config.DefaultInt(20)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int vertebratSpawnWeight = 20;
+
+    @Config.Comment("Set to zero to disable natural Cookie Cutter Shark spawns.")
+    @Config.DefaultInt(16)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int cookieCutterSharkSpawnWeight = 16;
+
+    @Config.Comment("Set to zero to disable natural Megapiranha spawns.")
+    @Config.DefaultInt(30)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int megapiranhaSpawnWeight = 30;
+
+    @Config.Comment("Set to zero to disable natural Puffer spawns.")
+    @Config.DefaultInt(15)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int pufferSpawnWeight = 15;
+
+    @Config.Comment("Set to zero to disable natural Sea Horse spawns.")
+    @Config.DefaultInt(15)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int seaHorseSpawnWeight = 15;
+
+    @Config.Comment("Set to zero to disable natural Alligator Gar spawns.")
+    @Config.DefaultInt(30)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int alligatorGarSpawnWeight = 30;
+
+    @Config.Comment("Set to zero to disable natural Jellyfish spawns.")
+    @Config.DefaultInt(40)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int jellyfishSpawnWeight = 40;
+
+    @Config.Comment("Set to zero to disable natural Sea Snake spawns.")
+    @Config.DefaultInt(12)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int seaSnakeSpawnWeight = 12;
+
+    @Config.Comment("Set to zero to disable natural Eurypterid spawns.")
+    @Config.DefaultInt(22)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int eurypteridSpawnWeight = 22;
+
+    @Config.Comment("Set to zero to disable natural Ammonite spawns.")
+    @Config.DefaultInt(15)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int ammonitaSpawnWeight = 15;
+
+    @Config.Comment("Set to zero to disable natural Orthoceras spawns.")
+    @Config.DefaultInt(14)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int orthocerasSpawnWeight = 14;
+
+    @Config.Comment("Set to zero to disable natural Reaverfish spawns.")
+    @Config.DefaultInt(16)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int reaverfishSpawnWeight = 16;
+
     private SeaMonstersConfig() {}
 }

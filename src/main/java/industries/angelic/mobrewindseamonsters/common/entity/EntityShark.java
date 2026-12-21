@@ -19,6 +19,7 @@ public final class EntityShark extends EntityOceanPredator {
             .add(3, "sunfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySunfish.class, false))
             .add(6, "manta", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityManta.class, false))
             .add(7, "anglerfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAnglerfish.class, false))
+            .add(8, "anomalocaris", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAnomalocaris.class, false))
             .add(9, "oarfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOarfish.class, false))
             .add(10, "largeCatfish", EntityOceanPredator::largeCatfish)
             .add(11, "tuna", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityTuna.class, false)),

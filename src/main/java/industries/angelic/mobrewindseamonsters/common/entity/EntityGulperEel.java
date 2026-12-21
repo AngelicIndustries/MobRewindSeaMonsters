@@ -17,7 +17,9 @@ public final class EntityGulperEel extends EntityOceanPredator {
     public static final Behavior<EntityGulperEel> BEHAVIOR = hunter(
         ModernGoals.<EntityGulperEel>targetSelector()
             .add(2, "hurtBy", p -> new TargetGoals.HurtBy<>(p, WATER, false))
-            .add(3, "glowFish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGlowFish.class, false)),
+            .add(3, "glowFish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGlowFish.class, false))
+            .add(4, "goldfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGoldfish.class, false))
+            .add(5, "octus", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOctus.class, false)),
         EntityOceanPredator.<EntityGulperEel>attacks(5)
             .add(6, "swim", p -> new RandomSwimmingGoal<>(p, WATER, 1, 40))).build();
 
