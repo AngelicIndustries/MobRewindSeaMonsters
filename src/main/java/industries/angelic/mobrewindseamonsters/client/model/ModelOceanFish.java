@@ -19,6 +19,7 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityGoldfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMegalodon;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOceanFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOrthoceras;
+import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaPhantom;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityVariantFish;
 import industries.angelic.mobrewindseamonsters.thirdparty.ThirdPartyAssets;
 
@@ -100,7 +101,8 @@ public final class ModelOceanFish extends GeoModel<EntityOceanFish> {
         if (fish instanceof EntityMegalodon) pose.get("all")
             .ifPresent(root -> root.setScale(3, 3, 3));
         // Preserve authored rotations when applying the turn, including the Anomalocaris lunge.
-        boolean bodyRoot = fish instanceof EntityGlowFish || fish instanceof EntityGoldfish;
+        boolean bodyRoot = fish instanceof EntityGlowFish || fish instanceof EntityGoldfish
+            || fish instanceof EntitySeaPhantom;
         float yaw = (float) Math.toRadians(net.minecraft.util.MathHelper.wrapAngleTo180_float(body - head));
         if (fish instanceof EntityOrthoceras) {
             // Its root is rolled 180 degrees. Idle adds a half turn about Y, swimming about X and Z.

@@ -2,8 +2,8 @@
 
 Eight species are passive. Basking Shark, Sunfish and Oarfish can flee when hit. A random swim takes
 priority over a panic dash, so a fish may finish its turn or start another swim. Tuna only cruises.
-A hit can still knock it back. Glow Fish and Goldfish can interrupt a swim to flee. Nineteen predators hunt
-players. Gulper Eel retaliates if attacked. Alligator Gar hunts fish and ignores players. All 29 swimmers use their idle
+A hit can still knock it back. Glow Fish and Goldfish can interrupt a swim to flee. Twenty-three predators hunt
+players. Gulper Eel retaliates if attacked. Alligator Gar hunts fish and ignores players. All 33 swimmers use their idle
 pose at rest. Swimming starts when they travel through the water, including straight dives.
 Colossoteus also settles into its idle pose while it bobs in place.
 
@@ -38,13 +38,17 @@ Colossoteus also settles into its idle pose while it bobs in place.
 | Ammonite | 20 | 10 | Deep Ocean | 15 | 2-6 | `ammonitaSpawnWeight` |
 | Orthoceras | 30 | 20 | Deep Ocean | 14 | 1-3 | `orthocerasSpawnWeight` |
 | Reaverfish | 40 | 5 | Ocean, Deep Ocean and Frozen Ocean | 16 | 1-4 | `reaverfishSpawnWeight` |
+| Zapfin | 15 | 2 | Ocean and Deep Ocean | 15 | 2-5 | `zapfinSpawnWeight` |
+| Cnidaria | 18 | 0 | Ocean, Deep Ocean and Frozen Ocean | 27 | 6-10 | `cnidariaSpawnWeight` |
+| Sea Phantom | 30 | 0 | Deep Ocean at night | 18 | 2-5 | `seaPhantomSpawnWeight` |
+| Electrophorus | 30 | 2 | Deep Ocean | 14 | 4-6 | `electrophorusSpawnWeight` |
 
 The original uses warm and cold ocean variants that 1.7.10 lacks. The table lists spawn rules.
 The water creature cap and vanilla cluster limit can reduce group sizes, particularly for Glow Fish, Tuna, Manta and Bull Shark.
 Glow Fish shares the water creature cap because 1.7.10 has no separate ambient water category.
 Each fish needs two water blocks vertically. Set its weight to zero in
 `config/mobrewindseamonsters/mobrewindseamonsters.cfg` and restart to disable natural spawns.
-Spawn eggs still work with natural spawning off. All 29 need the Thalassophobia jar described
+Spawn eggs still work with natural spawning off. All 33 need the Thalassophobia jar described
 in the [setup notes](Home.md).
 
 ## What to try
@@ -90,6 +94,29 @@ blue-white light (7, 9, 10). RGB mode needs ChunkAPI. Scalar mode gives both the
 Turn off night vision and watch them pass a pale wall. The light follows the fish and disappears
 when it dies or leaves. Angelica's entity settings can disable either source. The effect is
 client-side and leaves spawning alone. The spots and lure stay luminous without these mods.
+
+## Electric swimmers
+
+All four hunt players and disappear on Peaceful. A normal attack and a shock are separate rolls.
+Every tick of contact in water gives an unguarded Survival player a 5% chance of a shock.
+Block with a sword before contact to prevent it. Milk clears an active shock. The fish themselves
+are immune. Damage values below are health points on Normal before armor.
+
+| Species | Melee | Contact | Electric Shock | What to look for |
+| --- | ---: | ---: | --- | --- |
+| Zapfin | 3 | 2 | I, 3 seconds | Four skins, glowing spines and a water bucket capture. Try a Panderodus or Sea Snake as prey. |
+| Cnidaria | 4 | 2 | I, 3 seconds | Three skins. Compare the tentacles and hostile behavior with Jellyfish. |
+| Sea Phantom | 5 | 3 | II, 5 seconds | Hunts Zapfin, Glow Fish and Octus. An attack has no separate animation. |
+| Electrophorus | 5 | 3 | II, 5 seconds | Six skins, glowing markings and sparks that run along the body even when idle. |
+
+Electric Shock shakes the view and has a 10% chance per tick to attempt another one or two points of
+damage depending on strength. Normal damage immunity frames still apply. The default potion ID is 43.
+If another mod uses that slot, set `electricShockPotionId` to the same free ID on the client and server
+and restart both.
+
+Zapfin and Electrophorus can drop Ionic Scales. Cnidaria and Sea Phantom drop slimeballs and can drop
+Natural Toxin, as can Electrophorus. **Eating Natural Toxin is lethal in Survival and Adventure**, even at
+full hunger. The item carries the original warning.
 
 ## Coastal and deep-water species
 
@@ -221,8 +248,8 @@ can also back up to reach a waypoint between its jaws and the middle of its body
 
 The original 1.7.2 release uses a 10° yaw step and a 5° pitch step. The swimmer motor normalizes forward
 and vertical input together before accelerating, including the Basking Shark's 30× panic request. The
-legacy knockback resistance attribute caps at 1, which gives the shark full resistance. All 29 models
-and their idle and swim clips load directly from the original jar. All 29 ignore currents.
+legacy knockback resistance attribute caps at 1, which gives the shark full resistance. All 33 models
+and their idle and swim clips load directly from the original jar. All 33 ignore currents.
 
 Oarfish keeps the original 2.6 × 1.2 combat hitbox. In the backport it favors room for the tail when
 picking swim destinations. Behavioral checks the body, tail sweep and crest against blocks on turns
@@ -236,6 +263,9 @@ Vertebrat and Megapiranha share the original Vertebrat hurt and death sounds. Ve
 an ambient call and Megapiranha has its own attack sound. MCLib supplies Puffer's sting,
 inflation and deflation sounds. Jellyfish and Eurypterid use their original hurt and death
 sounds. Ammonite and Orthoceras share the original ammonite sounds.
+
+Zapfin uses pufferfish hurt and death sounds. Cnidaria shares the Jellyfish sounds. Sea Phantom,
+Electrophorus and Electric Shock use their original sounds from Thalassophobia.
 
 MCLib's Asset Director requests 23 vanilla Minecraft 1.20.1 sound events and caches 60 distinct
 clips on the client. The tropical fish, pufferfish and salmon ambient events have no clips. Dedicated servers

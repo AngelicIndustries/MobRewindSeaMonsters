@@ -204,5 +204,35 @@ public final class SeaMonstersConfig {
     @Config.RequiresMcRestart
     public static int reaverfishSpawnWeight = 16;
 
+    @Config.Comment("Set to zero to disable natural Zapfin spawns.")
+    @Config.DefaultInt(15)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int zapfinSpawnWeight = 15;
+
+    @Config.Comment("Set to zero to disable natural Cnidaria spawns.")
+    @Config.DefaultInt(27)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int cnidariaSpawnWeight = 27;
+
+    @Config.Comment("Set to zero to disable natural Sea Phantom spawns.")
+    @Config.DefaultInt(18)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int seaPhantomSpawnWeight = 18;
+
+    @Config.Comment("Set to zero to disable natural Electrophorus spawns.")
+    @Config.DefaultInt(14)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int electrophorusSpawnWeight = 14;
+
+    @Config.Comment("Electric Shock potion ID. Use the same free slot on server and client.")
+    @Config.DefaultInt(43)
+    @Config.RangeInt(min = 1, max = 127)
+    @Config.RequiresMcRestart
+    public static int electricShockPotionId = 43;
+
     private SeaMonstersConfig() {}
 }

@@ -20,6 +20,7 @@ Thalassophobia's sea monsters, backported to Minecraft 1.7.10 as an add-on to Mo
 
 * The Colossoteus, a deep-ocean leviathan 28 blocks long that hunts players and villagers, in boats, swimming or on
   the shore, with its sonar and fossil.
+* [Zapfin, Cnidaria, Sea Phantom and Electrophorus](wiki/Open-water-swimmers.md#electric-swimmers) can shock divers on contact.
 * [Sea Horse, Alligator Gar, Jellyfish, Sea Snake, Eurypterid, Ammonite, Orthoceras and Reaverfish](wiki/Open-water-swimmers.md#coastal-and-deep-water-species)
 * [Goldfish, Octus, Anomalocaris, Panderodus, Vertebrat, Cookie Cutter Shark, Megapiranha and Puffer](wiki/Open-water-swimmers.md#goldfish-and-small-predators)
 * [Glow Fish, Anglerfish and Gulper Eel](wiki/Open-water-swimmers.md#deep-ocean-fish), three luminous species you can catch with water buckets. Glow Fish and Anglerfish light nearby blocks with Supernova and Angelica dynamic lights enabled.

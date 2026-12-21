@@ -15,6 +15,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.CraftingManager;
 import net.minecraft.item.crafting.FurnaceRecipes;
 import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.EnumDifficulty;
@@ -44,6 +45,7 @@ import industries.angelic.behavioral.gametest.TestPlayer;
 import industries.angelic.mobrewind.api.boat.BoatRegistry;
 import industries.angelic.mobrewindseamonsters.client.model.JawGeometry;
 import industries.angelic.mobrewindseamonsters.client.model.ModelOceanFish;
+import industries.angelic.mobrewindseamonsters.common.PotionElectricShock;
 import industries.angelic.mobrewindseamonsters.common.block.BlockMegalodonJaw;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAlligatorGar;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAmmonita;
@@ -51,7 +53,10 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityAnglerfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAnomalocaris;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityBaskingShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityBullShark;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityCnidaria;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityCookieCutterShark;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityElectricFish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityElectrophorus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityEurypterid;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGlowFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGoldfish;
@@ -71,6 +76,7 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityPanderodus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityPuffer;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityReaverfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaHorse;
+import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaPhantom;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySeaSnake;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySunfish;
@@ -78,6 +84,7 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityTuna;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityVariantFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityVertebrat;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityXiphactinus;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityZapfin;
 import industries.angelic.mobrewindseamonsters.common.item.ItemOceanBucket;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 
@@ -609,9 +616,10 @@ public final class SeaMonstersOceanGameTests {
             .waitUntil(
                 "bites diver",
                 () -> bite.distanceSq < Double.POSITIVE_INFINITY,
-                shark instanceof EntityOctus || shark instanceof EntityAmmonita || shark instanceof EntityOrthoceras
-                    ? 220
-                    : shark instanceof EntityAnglerfish ? 185 : 120)
+                shark instanceof EntityOctus || shark instanceof EntityAmmonita
+                    || shark instanceof EntityOrthoceras
+                    || shark instanceof EntityCnidaria
+                    || shark instanceof EntitySeaPhantom ? 220 : shark instanceof EntityAnglerfish ? 185 : 120)
             .then(() -> {
                 EnumDifficulty mode = t.world().difficultySetting;
                 float damage = mode == EnumDifficulty.EASY ? base / 2F + 1
@@ -734,6 +742,18 @@ public final class SeaMonstersOceanGameTests {
             "ammonita3",
             "ammonita5");
         skins(t, new EntityReaverfish(t.world()), "reaverfish", "reaverfish_blue", "reaverfish_purple");
+        skins(t, new EntityZapfin(t.world()), "zapfin", "zapfin1", "zapfin2", "zapfin3", "zapfin4");
+        skins(t, new EntityCnidaria(t.world()), "cnidaria", "cnidaria2", "cnidaria", "cnidaria1");
+        skins(
+            t,
+            new EntityElectrophorus(t.world()),
+            "electrophorus",
+            "electrophorus",
+            "electrophorus2",
+            "electrophorus3",
+            "electrophorus4",
+            "electrophorus5",
+            "electrophorus6");
         skins(t, new EntityShark(t.world()), "shark", "shark", "shark2", "shark3");
         skins(t, new EntityHelicoprion(t.world()), "helicoprion", "helicoprion", "helicoprion2");
         skins(
@@ -1166,6 +1186,95 @@ public final class SeaMonstersOceanGameTests {
         rowing(t, t.spawnAt(EntityReaverfish::new, 0, 7, -4, false));
     }
 
+    @GameTest(timeout = 300, description = "Zapfin pursues, bites and releases a diver")
+    public static void zapfinHunt(TestContext t) {
+        tank(t);
+        sharkHunt(t, t.spawnAt(EntityZapfin::new, 0, 2, -4, false), 3);
+    }
+
+    @GameTest(timeout = 300, description = "Cnidaria pursues, bites and releases a diver")
+    public static void cnidariaHunt(TestContext t) {
+        tank(t);
+        sharkHunt(t, t.spawnAt(EntityCnidaria::new, 0, 2, -4, false), 4);
+    }
+
+    @GameTest(timeout = 300, description = "Sea Phantom pursues, bites and releases a diver")
+    public static void seaPhantomHunt(TestContext t) {
+        tank(t);
+        sharkHunt(t, t.spawnAt(EntitySeaPhantom::new, 0, 2, -4, false), 5);
+    }
+
+    @GameTest(timeout = 300, description = "Electrophorus pursues, bites and releases a diver")
+    public static void electrophorusHunt(TestContext t) {
+        tank(t);
+        sharkHunt(t, t.spawnAt(EntityElectrophorus::new, 0, 2, -4, false), 5);
+    }
+
+    @GameTest(description = "Zapfin survives a bucket round trip")
+    public static void zapfinBucket(TestContext t) {
+        tank(t);
+        bucket(
+            t,
+            t.player("Collector", 5, 5)
+                .entity(),
+            t.spawnAt(EntityZapfin::new, 0, 2, 3, false),
+            SeaMonstersItems.ZAPFIN_BUCKET,
+            0);
+        t.sequence()
+            .succeed();
+    }
+
+    @GameTest(description = "Electric contact respects blocking, immunity, both strengths and milk")
+    public static void shockContact(TestContext t) {
+        tank(t);
+        EntityPlayer p = t.player("Diver", 2, 0)
+            .entity();
+        Potion shock = PotionElectricShock.instance;
+        for (EntityElectricFish mob : new EntityElectricFish[] { t.spawnAt(EntityZapfin::new, -6, 2, 0, false),
+            t.spawnAt(EntityCnidaria::new, -2, 2, 0, false), t.spawnAt(EntitySeaPhantom::new, 2, 2, 0, false),
+            t.spawnAt(EntityElectrophorus::new, 6, 2, 0, false) }) {
+            mob.addPotionEffect(new PotionEffect(shock.id, 60, 0));
+            t.check(!mob.isPotionActive(shock), "electric swimmer shocked");
+            p.setItemInUse(new ItemStack(Items.iron_sword), 100);
+            contact(mob, p);
+            t.check(!p.isPotionActive(shock) && p.getHealth() == 20, "shock through sword");
+            p.clearItemInUse();
+            contact(mob, p);
+            boolean strong = mob instanceof EntitySeaPhantom || mob instanceof EntityElectrophorus;
+            PotionEffect active = p.getActivePotionEffect(shock);
+            t.check(
+                active != null && active.getDuration() == (strong ? 100 : 60)
+                    && active.getAmplifier() == (strong ? 1 : 0)
+                    && p.getHealth() == (strong ? 17 : 18),
+                "wrong contact for " + mob.getClass()
+                    .getSimpleName());
+            p.hurtResistantTime = 0;
+            p.getRNG()
+                .setSeed(4640);
+            active.onUpdate(p);
+            t.check(p.getHealth() == (strong ? 15 : 17), "shock tick");
+            Items.milk_bucket.onEaten(new ItemStack(Items.milk_bucket), t.world(), p);
+            t.check(!p.isPotionActive(shock), "milk failed");
+            p.hurtResistantTime = 0;
+            p.setHealth(20);
+        }
+        t.sequence()
+            .succeed();
+    }
+
+    @GameTest(description = "Natural Toxin can be eaten at full hunger and kills a survival player")
+    public static void naturalToxin(TestContext t) {
+        EntityPlayer p = t.player("Taster", 0, 0)
+            .entity();
+        ItemStack toxin = new ItemStack(SeaMonstersItems.NATURAL_TOXIN);
+        toxin.useItemRightClick(t.world(), p);
+        t.check(p.isUsingItem(), "refused toxin");
+        toxin.onFoodEaten(t.world(), p);
+        t.check(!p.isEntityAlive(), "survived toxin");
+        t.sequence()
+            .succeed();
+    }
+
     @GameTest(description = "Sea Snake and Eurypterid poison for different durations, blocking prevents both")
     public static void coastalPoison(TestContext t) {
         tank(t);
@@ -1466,7 +1575,7 @@ public final class SeaMonstersOceanGameTests {
     @GameTest(description = "Glow Fish and Octus require night in the overworld and two water blocks")
     public static void glowHabitat(TestContext t) {
         for (EntityOceanFish fish : new EntityOceanFish[] { new EntityGlowFish(t.world()),
-            new EntityOctus(t.world()) }) {
+            new EntitySeaPhantom(t.world()), new EntityOctus(t.world()) }) {
             t.fill(-2, 0, -2, 2, 2, 2, Blocks.water);
             fish.setPosition(t.x(0), t.y(0), t.z(0));
             int original = t.world().skylightSubtracted;
@@ -1574,7 +1683,8 @@ public final class SeaMonstersOceanGameTests {
             new EntityShark(t.world()), new EntityHelicoprion(t.world()), new EntityXiphactinus(t.world()),
             new EntitySeaHorse(t.world()), new EntityAlligatorGar(t.world()), new EntitySeaSnake(t.world()),
             new EntityEurypterid(t.world()), new EntityAmmonita(t.world()), new EntityOrthoceras(t.world()),
-            new EntityReaverfish(t.world()), new EntityGoldfish(t.world()), new EntityAnomalocaris(t.world()),
+            new EntityReaverfish(t.world()), new EntityZapfin(t.world()), new EntityCnidaria(t.world()),
+            new EntityElectrophorus(t.world()), new EntityGoldfish(t.world()), new EntityAnomalocaris(t.world()),
             new EntityPanderodus(t.world()), new EntityVertebrat(t.world()), new EntityCookieCutterShark(t.world()),
             new EntityMegapiranha(t.world()), new EntityPuffer(t.world()), new EntityAnglerfish(t.world()),
             new EntityGulperEel(t.world()) }) {
@@ -1618,6 +1728,10 @@ public final class SeaMonstersOceanGameTests {
         swimClips(t, "ammonita", new EntityAmmonita(t.world()));
         swimClips(t, "orthoceras", new EntityOrthoceras(t.world()));
         swimClips(t, "reaverfish", new EntityReaverfish(t.world()));
+        swimClips(t, "zapfin", new EntityZapfin(t.world()));
+        swimClips(t, "cnidaria", new EntityCnidaria(t.world()));
+        swimClips(t, "sea_phantom", new EntitySeaPhantom(t.world()));
+        swimClips(t, "electrophorus", new EntityElectrophorus(t.world()));
         swimClips(t, "xiphactinus", new EntityXiphactinus(t.world()));
         swimClips(t, "helicoprion", new EntityHelicoprion(t.world()));
         swimClips(t, "shark", new EntityShark(t.world()));
@@ -1712,6 +1826,10 @@ public final class SeaMonstersOceanGameTests {
         assets(t, "ammonita", new EntityAmmonita(t.world()));
         assets(t, "orthoceras", new EntityOrthoceras(t.world()));
         assets(t, "reaverfish", new EntityReaverfish(t.world()));
+        assets(t, "zapfin", new EntityZapfin(t.world()));
+        assets(t, "cnidaria", new EntityCnidaria(t.world()));
+        assets(t, "sea_phantom", new EntitySeaPhantom(t.world()));
+        assets(t, "electrophorus", new EntityElectrophorus(t.world()));
         assets(t, "xiphactinus", new EntityXiphactinus(t.world()));
         assets(t, "helicoprion", new EntityHelicoprion(t.world()));
         assets(t, "shark", new EntityShark(t.world()));
@@ -1725,13 +1843,18 @@ public final class SeaMonstersOceanGameTests {
         String clipId = fish instanceof EntityAmmonita ? "nautilus" : id;
         t.check(
             model.getBakedModel(fish)
-                .getBone(fish instanceof EntityGlowFish || fish instanceof EntityGoldfish ? "body" : "all")
+                .getBone(
+                    fish instanceof EntityGlowFish || fish instanceof EntityGoldfish || fish instanceof EntitySeaPhantom
+                        ? "body"
+                        : "all")
                 .isPresent(),
             id + " has no root");
         for (String clip : new String[] { "idle", "swim" }) {
             t.check(model.getBakedAnimation(fish, "animation." + clipId + "." + clip) != null, id + " missing " + clip);
         }
-        if (fish instanceof EntityPanderodus || fish instanceof EntityAmmonita) {
+        if (fish instanceof EntityPanderodus || fish instanceof EntityAmmonita
+            || fish instanceof EntityCnidaria
+            || fish instanceof EntitySeaPhantom) {
             t.check(
                 !fish.getAnimatableInstanceCache()
                     .getManagerForId(fish.getEntityId())
@@ -1740,7 +1863,7 @@ public final class SeaMonstersOceanGameTests {
                 id + " has no attack clip");
         } else if (fish instanceof EntityOceanPredator) {
             double length = fish instanceof EntityOctus || fish instanceof EntityOrthoceras ? .6667
-                : fish instanceof EntityAnomalocaris ? .75 : .5;
+                : fish instanceof EntityZapfin ? .7083 : fish instanceof EntityAnomalocaris ? .75 : .5;
             t.check(
                 Math.abs(
                     model.getBakedAnimation(fish, "animation." + id + ".attack")
@@ -1751,7 +1874,7 @@ public final class SeaMonstersOceanGameTests {
                 : fish instanceof EntityAlligatorGar ? "all"
                     : fish instanceof EntityEurypterid ? "tail"
                         : fish instanceof EntityCookieCutterShark ? "head"
-                            : fish instanceof EntityMegapiranha ? "body_front"
+                            : fish instanceof EntityZapfin || fish instanceof EntityMegapiranha ? "body_front"
                                 : fish instanceof EntityManta || fish instanceof EntityPuffer
                                     || fish instanceof EntityAnomalocaris ? "body" : "jaw";
             com.geckolib.animatable.manager.AnimatableManager<EntityOceanFish> manager = fish
@@ -1768,9 +1891,12 @@ public final class SeaMonstersOceanGameTests {
                     tick,
                     MolangContext.EMPTY);
                 float angle = Math.abs(
-                    strike.get(bone)
+                    fish instanceof EntityZapfin ? strike.get(bone)
                         .get()
-                        .getRotX());
+                        .getRotY()
+                        : strike.get(bone)
+                            .get()
+                            .getRotX());
                 peak = Math.max(peak, angle);
                 low = Math.min(low, angle);
                 if (tick == 23) t.check(angle < .24, id + " attack stuck " + angle);
@@ -1779,6 +1905,7 @@ public final class SeaMonstersOceanGameTests {
                 || fish instanceof EntityOrthoceras
                 || fish instanceof EntityOctus
                 || fish instanceof EntityPuffer
+                || fish instanceof EntityZapfin
                 || fish instanceof EntityMegapiranha ? .07F : fish instanceof EntityCookieCutterShark ? .3F : .4F;
             t.check(peak > minimum && peak - low > .06, id + " missing attack motion " + low + " - " + peak);
         }
@@ -1790,7 +1917,10 @@ public final class SeaMonstersOceanGameTests {
             fish.prevRenderYawOffset = fish.renderYawOffset = 0;
             model.setCustomAnimations(fish, 1, pose, 0);
             Vector3f nose = GeoModelRenderer.captureTransforms(geo, pose)
-                .getBone(fish instanceof EntityGlowFish || fish instanceof EntityGoldfish ? "body" : "all")
+                .getBone(
+                    fish instanceof EntityGlowFish || fish instanceof EntityGoldfish || fish instanceof EntitySeaPhantom
+                        ? "body"
+                        : "all")
                 .get()
                 .geometryMatrix()
                 .transformDirection(new Vector3f(0, 0, -1));

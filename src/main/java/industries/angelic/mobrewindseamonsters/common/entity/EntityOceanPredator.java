@@ -38,8 +38,9 @@ public abstract class EntityOceanPredator extends EntityVariantFish {
     protected EntityOceanPredator(World world, String id, String hurt, String death, float width, float height,
         int armor, int xp, String... skins) {
         super(world, id, hurt, death, width, height, armor, xp, skins);
-        // Panderodus and Ammonite bite without a separate attack clip.
-        attack = "panderodus".equals(id) || "nautilus".equals(id) ? null
+        // Some swimmers bite without a separate attack clip.
+        attack = "panderodus".equals(id) || "nautilus".equals(id) || "cnidaria".equals(id) || "sea_phantom".equals(id)
+            ? null
             : RawAnimation.begin()
                 .thenPlay("animation." + id + ".attack");
     }

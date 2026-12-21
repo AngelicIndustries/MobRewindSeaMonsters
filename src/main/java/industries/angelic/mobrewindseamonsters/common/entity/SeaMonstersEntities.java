@@ -146,6 +146,23 @@ public final class SeaMonstersEntities {
             64,
             1,
             true);
+        EntityRegistry.registerModEntity(EntityZapfin.class, "zapfin", 33, MobRewindSeaMonsters.instance, 64, 3, true);
+        Replacements.own(mod + ".zapfin", EntityZapfin.class, EntityZapfin.BEHAVIOR);
+        EntityRegistry
+            .registerModEntity(EntityCnidaria.class, "cnidaria", 34, MobRewindSeaMonsters.instance, 64, 3, true);
+        Replacements.own(mod + ".cnidaria", EntityCnidaria.class, EntityCnidaria.BEHAVIOR);
+        EntityRegistry
+            .registerModEntity(EntitySeaPhantom.class, "sea_phantom", 35, MobRewindSeaMonsters.instance, 64, 3, true);
+        Replacements.own(mod + ".sea_phantom", EntitySeaPhantom.class, EntitySeaPhantom.BEHAVIOR);
+        EntityRegistry.registerModEntity(
+            EntityElectrophorus.class,
+            "electrophorus",
+            36,
+            MobRewindSeaMonsters.instance,
+            64,
+            3,
+            true);
+        Replacements.own(mod + ".electrophorus", EntityElectrophorus.class, EntityElectrophorus.BEHAVIOR);
         // The Colossoteus' rear hitboxes reach far past its own box; Mob Rewind offers them to projectiles and the
         // crosshair.
         MultipartRegistry.register(
@@ -399,6 +416,37 @@ public final class SeaMonstersEntities {
             BiomeGenBase.deepOcean,
             BiomeGenBase.frozenOcean,
             BiomeGenBase.ocean);
+        if (SeaMonstersConfig.zapfinSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntityZapfin.class,
+            SeaMonstersConfig.zapfinSpawnWeight,
+            2,
+            5,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.ocean,
+            BiomeGenBase.deepOcean);
+        if (SeaMonstersConfig.cnidariaSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntityCnidaria.class,
+            SeaMonstersConfig.cnidariaSpawnWeight,
+            6,
+            10,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.ocean,
+            BiomeGenBase.frozenOcean,
+            BiomeGenBase.deepOcean);
+        if (SeaMonstersConfig.seaPhantomSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntitySeaPhantom.class,
+            SeaMonstersConfig.seaPhantomSpawnWeight,
+            2,
+            5,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.deepOcean);
+        if (SeaMonstersConfig.electrophorusSpawnWeight > 0) EntityRegistry.addSpawn(
+            EntityElectrophorus.class,
+            SeaMonstersConfig.electrophorusSpawnWeight,
+            4,
+            6,
+            EnumCreatureType.waterCreature,
+            BiomeGenBase.deepOcean);
         if (SeaMonstersConfig.enableColossoteusSpawning && SeaMonstersConfig.colossoteusSpawnWeight > 0)
             EntityRegistry.addSpawn(
                 EntityColossoteus.class,

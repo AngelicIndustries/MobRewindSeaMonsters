@@ -47,6 +47,8 @@ public final class RenderOceanFish extends GeoEntityRenderer<EntityOceanFish> {
             case "helicoprion":
             case "glow_fish":
             case "anglerfish":
+            case "zapfin":
+            case "electrophorus":
             case "gulper_eel":
             case "octus":
                 return id;
