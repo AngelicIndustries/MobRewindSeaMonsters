@@ -6,12 +6,12 @@ A backport of Thalassophobia's sea monsters to Minecraft 1.7.10.
 
 [![hub](images/badges/github.png)](https://github.com/AngelicIndustries/MobRewindSeaMonsters/releases)
 ![forge](images/badges/forge.png)
+[![67](images/badges/67.png)](https://67minecraft.com/mod/mob-rewind-sea-monsters)
 [![cord](images/badges/cord.png)](https://discord.gg/xAWCqGrguG)
 
 <!-- Not published yet
 [![curse](images/badges/curse.png)](https://www.curseforge.com/minecraft/mc-mods/mob-rewind-sea-monsters)
 [![modrinth](images/badges/modrinth.png)](https://modrinth.com/mod/mob-rewind-sea-monsters)
-[![67](images/badges/67.png)](https://67minecraft.com/mod/mob-rewind-sea-monsters)
 [![maven](images/badges/maven.png)](https://maven.angelic.industries/#/releases/industries/angelic/mobrewindseamonsters/MobRewindSeaMonsters)
 -->
 
