@@ -4,8 +4,8 @@ import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.world.biome.BiomeGenBase;
 
 import cpw.mods.fml.common.registry.EntityRegistry;
+import industries.angelic.behavioral.entity.body.MultipartRegistry;
 import industries.angelic.behavioral.host.Replacements;
-import industries.angelic.mobrewind.api.multipart.MultipartRegistry;
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
 import industries.angelic.mobrewindseamonsters.config.SeaMonstersConfig;
 

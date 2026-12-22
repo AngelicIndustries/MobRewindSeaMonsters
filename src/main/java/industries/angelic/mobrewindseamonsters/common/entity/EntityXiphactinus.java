@@ -8,8 +8,6 @@ import net.minecraft.world.World;
 import industries.angelic.behavioral.compat.modern.goal.RandomSwimmingGoal;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.entity.Behavior;
-import industries.angelic.mobrewind.common.entity.EntityBlobfish;
-import industries.angelic.mobrewind.common.entity.EntityCatfish;
 
 public final class EntityXiphactinus extends EntityOceanPredator implements IMob {
 
@@ -28,7 +26,7 @@ public final class EntityXiphactinus extends EntityOceanPredator implements IMob
             .add(11, "gulperEel", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGulperEel.class, false))
             .add(12, "glowFish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGlowFish.class, false))
             .add(13, "octus", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOctus.class, false))
-            .add(14, "blobfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBlobfish.class, false))
+            .add(14, "blobfish", p -> RewindPrey.BLOBFISH.goal(p, WATER))
             .add(15, "seaSnake", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaSnake.class, false))
             .add(16, "oarfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOarfish.class, false))
             .add(17, "puffer", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityPuffer.class, false))
@@ -37,7 +35,7 @@ public final class EntityXiphactinus extends EntityOceanPredator implements IMob
                 19,
                 "alligatorGar",
                 p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAlligatorGar.class, false))
-            .add(20, "catfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityCatfish.class, false)),
+            .add(20, "catfish", p -> RewindPrey.CATFISH.goal(p, WATER)),
         EntityOceanPredator.<EntityXiphactinus>attacks(6)
             .add(22, "swim", p -> new RandomSwimmingGoal<>(p, WATER, 1, 40))
             .add(23, "boat", EntityOceanPredator::followBoat)).build();

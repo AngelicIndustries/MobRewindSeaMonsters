@@ -1,7 +1,7 @@
 # Mob Rewind: Sea Monsters wiki
 
-An add-on to [Mob Rewind](https://github.com/AngelicIndustries/MobRewind) with the sea monsters of
-[Thalassophobia](https://modrinth.com/mod/thalasophobia), backported to Minecraft 1.7.10.
+A standalone backport of [Thalassophobia](https://modrinth.com/mod/thalasophobia) to Minecraft 1.7.10.
+[Mob Rewind](https://github.com/AngelicIndustries/MobRewind) is optional.
 
 ## How the assets get here
 
@@ -53,12 +53,12 @@ leaves villagers alone. `colossoteus.defaults.json` beside it lists the selector
 
 ## Development
 
-Use JDK 25. Gradle resolves the published Mob Rewind, Behavioral and Salamander builds by default.
+Use JDK 25. Gradle compiles the optional prey integration against Mob Rewind. The default game runs without it.
 
 ```sh
 ./gradlew build
 ./gradlew runServer -PgameTests=seamonsters,colossoteusscenes
 ```
 
-To test a local build, pass `-PmobRewindJar=<path to dev jar>` or `-PbehavioralJar=<path to dev jar>`
+Add `-PwithMobRewind` to load the published Mob Rewind build. To test a local build, pass `-PmobRewindJar=<path to dev jar>` or `-PbehavioralJar=<path to dev jar>`
 to both commands. The same keys work in a gitignored `local.properties`. Rebuild the dev jars after changing them.

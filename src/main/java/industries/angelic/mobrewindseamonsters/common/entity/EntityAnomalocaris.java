@@ -8,7 +8,6 @@ import net.minecraft.world.World;
 import industries.angelic.behavioral.compat.modern.goal.RandomSwimmingGoal;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.entity.Behavior;
-import industries.angelic.mobrewind.common.entity.EntityBlobfish;
 
 public final class EntityAnomalocaris extends EntityOceanPredator implements IMob {
 
@@ -30,7 +29,7 @@ public final class EntityAnomalocaris extends EntityOceanPredator implements IMo
             .add(15, "megastar", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityMegastar.class, false))
             .add(16, "seaSludge", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaSludge.class, false))
             .add(17, "seaPickle", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaPickle.class, false))
-            .add(18, "blobfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBlobfish.class, false)),
+            .add(18, "blobfish", p -> RewindPrey.BLOBFISH.goal(p, WATER)),
         EntityOceanPredator.<EntityAnomalocaris>attacks(4.0)
             .add(3, "swim", p -> new RandomSwimmingGoal<>(p, WATER, 1, 40))).build();
 

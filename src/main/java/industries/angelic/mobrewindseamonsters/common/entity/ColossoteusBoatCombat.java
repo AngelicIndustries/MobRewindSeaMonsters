@@ -11,7 +11,7 @@ import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 
-import industries.angelic.mobrewind.api.boat.BoatRegistry;
+import industries.angelic.behavioral.entity.BoatRegistry;
 
 /** Boat combat uses the provider's damage/drop handling, including EFR seats and chest cargo. */
 public final class ColossoteusBoatCombat {

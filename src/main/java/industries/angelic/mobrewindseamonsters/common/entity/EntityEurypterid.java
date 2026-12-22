@@ -10,7 +10,6 @@ import net.minecraft.world.World;
 import industries.angelic.behavioral.compat.modern.goal.RandomSwimmingGoal;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.entity.Behavior;
-import industries.angelic.mobrewind.common.entity.EntityBlobfish;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 
 public final class EntityEurypterid extends EntityOceanPredator implements IMob {
@@ -31,7 +30,7 @@ public final class EntityEurypterid extends EntityOceanPredator implements IMob 
                 p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityCookieCutterShark.class, false))
             .add(15, "seaPickle", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaPickle.class, false))
             .add(16, "seaSnake", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaSnake.class, false))
-            .add(17, "blobfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBlobfish.class, false))
+            .add(17, "blobfish", p -> RewindPrey.BLOBFISH.goal(p, WATER))
             .add(18, "leech", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityLeech.class, false)),
         EntityOceanPredator.<EntityEurypterid>attacks(12.0)
             .add(4, "swim", p -> new RandomSwimmingGoal<>(p, WATER, 1, 40))).build();

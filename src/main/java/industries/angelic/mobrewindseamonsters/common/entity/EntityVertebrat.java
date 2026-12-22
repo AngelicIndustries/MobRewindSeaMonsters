@@ -8,7 +8,6 @@ import net.minecraft.world.World;
 import industries.angelic.behavioral.compat.modern.goal.RandomSwimmingGoal;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.entity.Behavior;
-import industries.angelic.mobrewind.common.entity.EntityFrilledShark;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 
 public final class EntityVertebrat extends EntityOceanPredator implements IMob {
@@ -25,16 +24,13 @@ public final class EntityVertebrat extends EntityOceanPredator implements IMob {
                 13,
                 "cookieCutterShark",
                 p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityCookieCutterShark.class, false))
-            .add(
-                14,
-                "frilledShark",
-                p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityFrilledShark.class, false))
+            .add(14, "frilledShark", p -> RewindPrey.FRILLED_SHARK.goal(p, WATER))
             .add(15, "octus", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOctus.class, false))
             .add(
                 16,
                 "alligatorGar",
                 p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAlligatorGar.class, false))
-            .add(17, "catfish", EntityOceanPredator::smallCatfish),
+            .add(17, "catfish", p -> RewindPrey.SMALL_CATFISH.goal(p, WATER)),
         EntityOceanPredator.<EntityVertebrat>attacks(8.0)
             .add(4, "swim", p -> new RandomSwimmingGoal<>(p, WATER, 1, 40))).build();
 

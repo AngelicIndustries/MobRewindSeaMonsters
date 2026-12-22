@@ -8,7 +8,6 @@ import net.minecraft.world.World;
 import industries.angelic.behavioral.compat.modern.goal.RandomSwimmingGoal;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.entity.Behavior;
-import industries.angelic.mobrewind.common.entity.EntityFrilledShark;
 
 public final class EntityReaverfish extends EntityOceanPredator implements IMob {
 
@@ -39,13 +38,10 @@ public final class EntityReaverfish extends EntityOceanPredator implements IMob 
                 p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityIchthyosaurusTamed.class, false))
             .add(18, "bullShark", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBullShark.class, false))
             .add(19, "oarfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOarfish.class, false))
-            .add(
-                20,
-                "frilledShark",
-                p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityFrilledShark.class, false))
+            .add(20, "frilledShark", p -> RewindPrey.FRILLED_SHARK.goal(p, WATER))
             .add(21, "puffer", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityPuffer.class, false))
             .add(22, "tuna", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityTuna.class, false))
-            .add(23, "largeCatfish", EntityOceanPredator::largeCatfish),
+            .add(23, "largeCatfish", p -> RewindPrey.LARGE_CATFISH.goal(p, WATER)),
         EntityOceanPredator.<EntityReaverfish>attacks(6.0)
             .add(3, "swim", p -> new RandomSwimmingGoal<>(p, WATER, 1, 40))
             .add(4, "boat", EntityOceanPredator::followBoat)).build();

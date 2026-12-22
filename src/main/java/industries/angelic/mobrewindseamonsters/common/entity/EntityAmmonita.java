@@ -14,7 +14,6 @@ import industries.angelic.behavioral.compat.modern.goal.PanicGoal;
 import industries.angelic.behavioral.compat.modern.goal.RandomSwimmingGoal;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.entity.Behavior;
-import industries.angelic.mobrewind.common.entity.EntityBlobfish;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 
 public final class EntityAmmonita extends EntityOceanPredator implements IMob {
@@ -30,7 +29,7 @@ public final class EntityAmmonita extends EntityOceanPredator implements IMob {
             .add(9, "eurypterid", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityEurypterid.class, false))
             .add(10, "bathotrap", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBathotrap.class, false))
             .add(11, "megastar", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityMegastar.class, false))
-            .add(12, "blobfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBlobfish.class, false))
+            .add(12, "blobfish", p -> RewindPrey.BLOBFISH.goal(p, WATER))
             .add(13, "seaPickle", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaPickle.class, false)),
         EntityOceanPredator.<EntityAmmonita>attacks(30.0, 2)
             .add(1, "panic", p -> new PanicGoal<>(p, WATER, 50))

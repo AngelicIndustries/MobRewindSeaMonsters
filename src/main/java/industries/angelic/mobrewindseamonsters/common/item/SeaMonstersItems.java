@@ -8,7 +8,7 @@ import net.minecraft.item.ItemFood;
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import industries.angelic.mobrewind.common.item.ItemMobSpawnEgg;
+import industries.angelic.behavioral.entity.ItemMobSpawnEgg;
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
 import industries.angelic.mobrewindseamonsters.common.block.BlockOceanTrophy;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAlligatorGar;

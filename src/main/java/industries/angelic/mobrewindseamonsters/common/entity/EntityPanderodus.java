@@ -30,7 +30,7 @@ public final class EntityPanderodus extends EntityOceanPredator implements IMob 
             .add(14, "leech", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityLeech.class, false))
             .add(15, "jellyfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityJellyfish.class, false))
             .add(16, "seaPickle", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaPickle.class, false))
-            .add(17, "catfish", EntityOceanPredator::smallCatfish)
+            .add(17, "catfish", p -> RewindPrey.SMALL_CATFISH.goal(p, WATER))
             .add(
                 18,
                 "alligatorGar",

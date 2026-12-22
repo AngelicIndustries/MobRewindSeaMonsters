@@ -44,7 +44,7 @@ public final class EntityMegalodon extends EntityOceanPredator implements IMob {
             .add(13, "anglerfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAnglerfish.class, false))
             .add(15, "whale", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityWhale.class, false))
             .add(16, "oarfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOarfish.class, false))
-            .add(17, "largeCatfish", EntityOceanPredator::largeCatfish)
+            .add(17, "largeCatfish", p -> RewindPrey.LARGE_CATFISH.goal(p, WATER))
             .add(18, "tuna", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityTuna.class, false))
             .add(19, "hesperornis", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityHesperornis.class, false)),
         EntityOceanPredator.<EntityMegalodon>attacks(10)

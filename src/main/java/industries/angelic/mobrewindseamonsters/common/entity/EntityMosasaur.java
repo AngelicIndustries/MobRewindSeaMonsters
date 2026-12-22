@@ -9,7 +9,6 @@ import industries.angelic.behavioral.compat.modern.ModernGoals;
 import industries.angelic.behavioral.compat.modern.goal.RandomSwimmingGoal;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.entity.Behavior;
-import industries.angelic.mobrewind.common.entity.EntityHammerheadShark;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 
 public final class EntityMosasaur extends EntityOceanGiant implements IMob {
@@ -35,10 +34,7 @@ public final class EntityMosasaur extends EntityOceanGiant implements IMob {
                     11,
                     "helicoprion",
                     p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityHelicoprion.class, false))
-                .add(
-                    12,
-                    "hammerheadShark",
-                    p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityHammerheadShark.class, false))
+                .add(12, "hammerheadShark", p -> RewindPrey.HAMMERHEAD_SHARK.goal(p, WATER))
                 .add(13, "bullShark", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBullShark.class, false))
                 .add(
                     14,

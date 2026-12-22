@@ -7,7 +7,6 @@ import net.minecraft.world.World;
 import industries.angelic.behavioral.compat.modern.goal.RandomSwimmingGoal;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.entity.Behavior;
-import industries.angelic.mobrewind.common.entity.EntityBlobfish;
 
 public final class EntityHelicoprion extends EntityOceanPredator {
 
@@ -21,9 +20,9 @@ public final class EntityHelicoprion extends EntityOceanPredator {
             .add(10, "octus", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOctus.class, false))
             .add(11, "archelon", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityArchelon.class, false))
             .add(12, "xiphactinus", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityXiphactinus.class, false))
-            .add(13, "blobfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBlobfish.class, false))
+            .add(13, "blobfish", p -> RewindPrey.BLOBFISH.goal(p, WATER))
             .add(14, "tuna", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityTuna.class, false))
-            .add(15, "largeCatfish", EntityOceanPredator::largeCatfish),
+            .add(15, "largeCatfish", p -> RewindPrey.LARGE_CATFISH.goal(p, WATER)),
         EntityOceanPredator.<EntityHelicoprion>attacks(30)
             .add(16, "swim", p -> new RandomSwimmingGoal<>(p, WATER, 0.6, 40))
             .add(17, "boat", EntityOceanPredator::followBoat)).build();

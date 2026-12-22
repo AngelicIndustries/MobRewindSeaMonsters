@@ -14,7 +14,6 @@ import net.minecraft.world.WorldServer;
 import industries.angelic.behavioral.compat.modern.goal.RandomSwimmingGoal;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.entity.Behavior;
-import industries.angelic.mobrewind.common.entity.EntityHammerheadShark;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 
 public final class EntityTusoteuthis extends EntityOceanGiant implements IMob {
@@ -38,10 +37,7 @@ public final class EntityTusoteuthis extends EntityOceanGiant implements IMob {
                     "baskingShark",
                     p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBaskingShark.class, false))
                 .add(10, "bullShark", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBullShark.class, false))
-                .add(
-                    11,
-                    "hammerheadShark",
-                    p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityHammerheadShark.class, false))
+                .add(11, "hammerheadShark", p -> RewindPrey.HAMMERHEAD_SHARK.goal(p, WATER))
                 .add(
                     12,
                     "helicoprion",

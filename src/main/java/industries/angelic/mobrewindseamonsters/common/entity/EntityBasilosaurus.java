@@ -10,8 +10,6 @@ import industries.angelic.behavioral.compat.modern.ModernGoals;
 import industries.angelic.behavioral.compat.modern.goal.RandomSwimmingGoal;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.entity.Behavior;
-import industries.angelic.mobrewind.common.entity.EntityFrilledShark;
-import industries.angelic.mobrewind.common.entity.EntityHammerheadShark;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 
 public final class EntityBasilosaurus extends EntityOceanGiant implements IMob {
@@ -36,10 +34,7 @@ public final class EntityBasilosaurus extends EntityOceanGiant implements IMob {
                     "cookieCutterShark",
                     p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityCookieCutterShark.class, false))
                 .add(10, "shark", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityShark.class, false))
-                .add(
-                    11,
-                    "hammerheadShark",
-                    p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityHammerheadShark.class, false))
+                .add(11, "hammerheadShark", p -> RewindPrey.HAMMERHEAD_SHARK.goal(p, WATER))
                 .add(
                     12,
                     "helicoprion",
@@ -61,10 +56,7 @@ public final class EntityBasilosaurus extends EntityOceanGiant implements IMob {
                     "anomalocaris",
                     p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAnomalocaris.class, false))
                 .add(17, "oarfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOarfish.class, false))
-                .add(
-                    18,
-                    "frilledShark",
-                    p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityFrilledShark.class, false)),
+                .add(18, "frilledShark", p -> RewindPrey.FRILLED_SHARK.goal(p, WATER)),
             EntityOceanPredator.<EntityBasilosaurus>attacks(10, 1)
                 .add(19, "swim", p -> new RandomSwimmingGoal<>(p, WATER, 1.0, 40))),
         3.72,

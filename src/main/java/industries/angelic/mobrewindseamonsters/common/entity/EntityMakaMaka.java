@@ -16,7 +16,6 @@ import com.geckolib.animation.object.PlayState;
 import industries.angelic.behavioral.compat.modern.ModernGoals;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.entity.Behavior;
-import industries.angelic.mobrewind.common.entity.EntityBlobfish;
 
 public final class EntityMakaMaka extends EntitySeafloor implements IMob {
 
@@ -28,7 +27,7 @@ public final class EntityMakaMaka extends EntitySeafloor implements IMob {
             .add(5, "seaSludge", p -> new TargetGoals.NearestAttackable<>(p, FLOOR, EntitySeaSludge.class, false))
             .add(6, "megastar", p -> new TargetGoals.NearestAttackable<>(p, FLOOR, EntityMegastar.class, false))
             .add(7, "seaPickle", p -> new TargetGoals.NearestAttackable<>(p, FLOOR, EntitySeaPickle.class, false))
-            .add(8, "blobfish", p -> new TargetGoals.NearestAttackable<>(p, FLOOR, EntityBlobfish.class, false)),
+            .add(8, "blobfish", p -> RewindPrey.BLOBFISH.goal(p, FLOOR)),
         EntitySeafloor.<EntityMakaMaka>strikes(0.0));
 
     public EntityMakaMaka(World world) {

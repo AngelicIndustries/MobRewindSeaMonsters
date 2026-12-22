@@ -9,7 +9,6 @@ import net.minecraft.world.World;
 import industries.angelic.behavioral.compat.modern.goal.RandomSwimmingGoal;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.entity.Behavior;
-import industries.angelic.mobrewind.common.entity.EntityFrilledShark;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 
 public final class EntityZapfin extends EntityElectricFish implements IMob {
@@ -29,10 +28,7 @@ public final class EntityZapfin extends EntityElectricFish implements IMob {
                 "anomalocaris",
                 p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAnomalocaris.class, false))
             .add(12, "seaSnake", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaSnake.class, false))
-            .add(
-                13,
-                "frilledShark",
-                p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityFrilledShark.class, false)),
+            .add(13, "frilledShark", p -> RewindPrey.FRILLED_SHARK.goal(p, WATER)),
         EntityOceanPredator.<EntityZapfin>attacks(15.0)
             .add(4, "swim", p -> new RandomSwimmingGoal<>(p, WATER, 1, 40))).build();
 

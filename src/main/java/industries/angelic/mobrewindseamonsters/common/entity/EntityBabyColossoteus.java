@@ -12,7 +12,6 @@ import industries.angelic.behavioral.compat.modern.goal.PanicGoal;
 import industries.angelic.behavioral.compat.modern.goal.RandomSwimmingGoal;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.entity.Behavior;
-import industries.angelic.mobrewind.common.entity.EntityFrilledShark;
 import industries.angelic.mobrewindseamonsters.common.OceanEffects;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 
@@ -38,10 +37,7 @@ public final class EntityBabyColossoteus extends EntityOceanPredator implements 
                 p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAnomalocaris.class, false))
             .add(16, "eurypterid", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityEurypterid.class, false))
             .add(17, "seaSnake", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaSnake.class, false))
-            .add(
-                18,
-                "frilledShark",
-                p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityFrilledShark.class, false)),
+            .add(18, "frilledShark", p -> RewindPrey.FRILLED_SHARK.goal(p, WATER)),
         EntityOceanPredator.<EntityBabyColossoteus>attacks(4, 2)
             .add(1, "panic", p -> new PanicGoal<>(p, WATER, 10))
             .add(4, "swim", p -> new RandomSwimmingGoal<>(p, WATER, 1.0, 40))

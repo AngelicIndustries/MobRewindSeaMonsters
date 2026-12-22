@@ -22,7 +22,7 @@ public final class EntityShark extends EntityOceanPredator {
             .add(7, "anglerfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAnglerfish.class, false))
             .add(8, "anomalocaris", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAnomalocaris.class, false))
             .add(9, "oarfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOarfish.class, false))
-            .add(10, "largeCatfish", EntityOceanPredator::largeCatfish)
+            .add(10, "largeCatfish", p -> RewindPrey.LARGE_CATFISH.goal(p, WATER))
             .add(11, "tuna", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityTuna.class, false)),
         EntityOceanPredator.<EntityShark>attacks(30)
             .add(12, "swim", p -> new RandomSwimmingGoal<>(p, WATER, 0.6, 40))

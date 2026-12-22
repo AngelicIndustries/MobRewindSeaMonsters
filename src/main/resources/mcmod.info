@@ -3,7 +3,7 @@
 	"modList": [{
 		"modid": "${modId}",
 		"name": "${modName}",
-		"description": "Thalassophobia's sea monsters, backported to Minecraft 1.7.10 on Mob Rewind and Behavioral.",
+		"description": "Thalassophobia's sea monsters, backported to Minecraft 1.7.10 with Behavioral.",
 		"version": "${modVersion}",
 		"mcversion": "${minecraftVersion}",
 		"url": "https://github.com/AngelicIndustries/MobRewindSeaMonsters",
@@ -13,8 +13,8 @@
 		"logoFile": "assets/${modId}/logo.png",
 		"screenshots": [],
 		"parent": "",
-		"requiredMods": ["mobrewind", "behavioral", "salamander", "depensurer", "gtnhlib"],
-		"dependencies": ["mobrewind", "behavioral", "salamander", "depensurer", "gtnhlib"],
+		"requiredMods": ["angellib", "unimixins", "behavioral", "salamander", "depensurer", "gtnhlib"],
+		"dependencies": ["angellib", "unimixins", "behavioral", "salamander", "depensurer", "gtnhlib"],
 		"dependants": [],
 		"useDependencyInformation": false
 	}]

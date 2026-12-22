@@ -25,8 +25,6 @@ import industries.angelic.behavioral.compat.modern.goal.MeleeAttackGoal;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.core.node.Nodes;
 import industries.angelic.behavioral.entity.Behavior;
-import industries.angelic.mobrewind.api.boat.BoatRegistry;
-import industries.angelic.mobrewind.common.entity.EntityCatfish;
 import industries.angelic.mobrewindseamonsters.common.entity.ai.OceanFishMotor;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 
@@ -93,41 +91,7 @@ public abstract class EntityOceanPredator extends EntityVariantFish {
     }
 
     protected static <E extends EntityOceanPredator> FollowBoatGoal<E> followBoat(String path) {
-        return new FollowBoatGoal<E>(path, WATER) {
-
-            @Override
-            protected EntityPlayer rowerNearby() {
-                return BoatRegistry
-                    .getPlayerDriver(BoatRegistry.findMovingBoat(mob.worldObj, mob.boundingBox.expand(5, 5, 5)));
-            }
-
-            @Override
-            protected Entity boatOf(EntityPlayer player) {
-                return BoatRegistry.getPassengerBoat(player);
-            }
-        };
-    }
-
-    protected static <E extends EntityOceanPredator> TargetGoals.NearestAttackable<E, EntityCatfish> largeCatfish(
-        String path) {
-        return new TargetGoals.NearestAttackable<>(
-            path,
-            WATER,
-            EntityCatfish.class,
-            10,
-            false,
-            fish -> fish.getCatfishSize() == 2);
-    }
-
-    protected static <E extends EntityOceanPredator> TargetGoals.NearestAttackable<E, EntityCatfish> smallCatfish(
-        String path) {
-        return new TargetGoals.NearestAttackable<>(
-            path,
-            WATER,
-            EntityCatfish.class,
-            10,
-            false,
-            fish -> fish.getCatfishSize() != 2);
+        return new FollowBoatGoal<>(path, WATER);
     }
 
     protected double biteReachSquared(EntityLivingBase target) {

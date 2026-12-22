@@ -162,7 +162,7 @@ All except Anomalocaris and Puffer use the same bucket rules as Glow Fish.
 | Megapiranha | 4 | 2 | Compare three skins and glowing markings. It hunts Gulper Eel and Anomalocaris as well as smaller fish. |
 | Puffer | 5 | 3 | Contact applies Poison II for ten seconds. The fish switches to its inflated skin for five seconds after the last sting, even across a reload. |
 
-Fractional armor below one point rounds down in 1.7.10. Mob Rewind's two smaller Catfish
+Fractional armor below one point rounds down in 1.7.10. When Mob Rewind is installed, its two smaller Catfish
 sizes stand in for the original regular Catfish. The largest stands in for Big Catfish.
 
 ## Manta
@@ -219,7 +219,7 @@ skins. The three successive skin rolls can override earlier rolls, as in the ori
 All three can follow a rowing player, alert nearby members of their own species when hit
 and drop the same loot as Bull Shark on a player kill. Contact rolls separately at 5% per
 tick in a non-air block. Sword blocking prevents this damage. Shark and Helicoprion remain
-on Peaceful. Xiphactinus disappears. Mob Rewind supplies Blobfish and Catfish. Prey species
+on Peaceful. Xiphactinus disappears. Mob Rewind optionally supplies Blobfish and Catfish. Prey species
 still awaiting a port are absent from the target lists.
 
 ## Megalodon
@@ -236,7 +236,7 @@ avoid becoming its target. Megalodon disappears on Peaceful.
 * Place the jaw on a clear patch at least three blocks wide and two high. The trophy faces you.
   Aim at the bottom center to pick it up. Its anchor displaces water in 1.7.10.
 
-The predators use Mob Rewind's Catfish sizes in place of Thalassophobia's two Catfish species.
+With Mob Rewind installed, predators use its Catfish sizes in place of Thalassophobia's two Catfish species.
 Prey that have yet to be ported are absent from their target lists. Megalodon keeps its 3 × 2.5
 combat box at its jaws. It turns around the midpoint of the resting model, 5.18 blocks behind
 the jaws. Turning and swimming share a speed limit so the jaws sweep at most 0.30 blocks per

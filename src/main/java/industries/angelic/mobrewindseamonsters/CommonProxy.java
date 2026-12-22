@@ -8,6 +8,8 @@ import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import industries.angelic.behavioral.entity.MobLocomotion;
+import industries.angelic.behavioral.entity.PotionSlots;
 import industries.angelic.mobrewindseamonsters.common.OceanEffects;
 import industries.angelic.mobrewindseamonsters.common.PotionElectricShock;
 import industries.angelic.mobrewindseamonsters.common.entity.SeaMonstersEntities;
@@ -22,6 +24,13 @@ public class CommonProxy {
         } catch (ConfigException exception) {
             throw new IllegalStateException("Unable to register the Sea Monsters configuration", exception);
         }
+        MobLocomotion.protectPackage("industries.angelic.mobrewindseamonsters.common.entity");
+        PotionSlots.ensureCapacity(128);
+        new PotionSlots("config/mobrewindseamonsters/mobrewindseamonsters.cfg")
+            .add("mobs.electricShockPotionId", SeaMonstersConfig.electricShockPotionId, 1, 127)
+            .add("mobs.mothersCallPotionId", SeaMonstersConfig.mothersCallPotionId, 1, 127)
+            .add("mobs.leechInfectionPotionId", SeaMonstersConfig.leechInfectionPotionId, 1, 127)
+            .check();
         PotionElectricShock.register(SeaMonstersConfig.electricShockPotionId);
         OceanEffects.register();
         SeaMonstersItems.register();

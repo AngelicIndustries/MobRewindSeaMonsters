@@ -7,7 +7,6 @@ import net.minecraft.world.World;
 import industries.angelic.behavioral.compat.modern.goal.RandomSwimmingGoal;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.entity.Behavior;
-import industries.angelic.mobrewind.common.entity.EntityCatfish;
 
 /** The original is a PathfinderMob, so it survives Peaceful unlike the Manta and Megalodon. */
 public final class EntityBullShark extends EntityOceanPredator {
@@ -24,7 +23,7 @@ public final class EntityBullShark extends EntityOceanPredator {
             .add(12, "megapiranha", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityMegapiranha.class, false))
             .add(13, "gulperEel", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGulperEel.class, false))
             .add(14, "seaSnake", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaSnake.class, false))
-            .add(15, "catfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityCatfish.class, false))
+            .add(15, "catfish", p -> RewindPrey.CATFISH.goal(p, WATER))
             .add(
                 17,
                 "alligatorGar",

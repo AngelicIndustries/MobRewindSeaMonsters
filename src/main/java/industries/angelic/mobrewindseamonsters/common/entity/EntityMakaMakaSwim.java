@@ -11,7 +11,6 @@ import industries.angelic.behavioral.compat.modern.ModernGoals;
 import industries.angelic.behavioral.compat.modern.goal.RandomSwimmingGoal;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.entity.Behavior;
-import industries.angelic.mobrewind.common.entity.EntityBlobfish;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 
 public final class EntityMakaMakaSwim extends EntityOceanPredator implements IMob {
@@ -37,7 +36,7 @@ public final class EntityMakaMakaSwim extends EntityOceanPredator implements IMo
             .add(15, "seaSludge", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaSludge.class, false))
             .add(16, "megastar", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityMegastar.class, false))
             .add(17, "seaPickle", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaPickle.class, false))
-            .add(18, "blobfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBlobfish.class, false)),
+            .add(18, "blobfish", p -> RewindPrey.BLOBFISH.goal(p, WATER)),
         EntityOceanPredator.<EntityMakaMakaSwim>attacks(5.0)
             .add(19, "swim", p -> new RandomSwimmingGoal<>(p, WATER, 1, 40))).build();
 

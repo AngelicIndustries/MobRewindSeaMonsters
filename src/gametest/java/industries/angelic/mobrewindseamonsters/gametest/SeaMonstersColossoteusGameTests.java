@@ -651,7 +651,7 @@ public final class SeaMonstersColossoteusGameTests {
 
     @GameTest(
         timeout = 100,
-        description = "a projectile's search finds its far rear hitboxes, through Mob Rewind's multipart registry")
+        description = "a projectile's search finds its far rear hitboxes, through the multipart search")
     public static void projectilesFindItsRearParts(TestContext t) {
         t.player("Watcher", 0, 0)
             .gameMode(WorldSettings.GameType.CREATIVE);
