@@ -65,14 +65,15 @@ dependencies {
         implementation(files(mobRewindJar))
     } else {
         implementation("industries.angelic.mobrewind:MobRewind:${project.property('mobrewind.version')}:dev") {
-            // Gradle ranks Mob Rewind's transitive 0.1.0 above a letter-prefixed snapshot.
+            // Gradle orders the transitive versions ahead of the newer snapshots pinned below.
             exclude group: "industries.angelic.behavioral", module: "Behavioral"
+            exclude group: "industries.angelic.salamander", module: "Salamander"
         }
     }
     implementation(behavioralJar ? files(behavioralJar) : "industries.angelic.behavioral:Behavioral:${project.property('behavioral.version')}:dev")
     implementation("com.github.GTNewHorizons:GTNHLib:0.12.12:dev")
     implementation("industries.angelic.angellib:AngelLib:1.0.4:dev")
-    implementation("industries.angelic.salamander:Salamander:c897c64-snapshot:dev")
+    implementation("industries.angelic.salamander:Salamander:bc9abeb-snapshot:dev")
     implementation(depEnsurerDependency)
 
     // Asset Director supplies the original vanilla sounds on clients, including packs without Et Futurum.

@@ -1,8 +1,5 @@
 # Mob Rewind: Sea Monsters
 
-> [!CAUTION]
-> Mob Rewind: Sea Monsters is extremely work in progress and not intended for use.
-
 Thalassophobia's sea monsters, backported to Minecraft 1.7.10 as an add-on to Mob Rewind.
 
 [![hub](images/badges/github.png)](https://github.com/AngelicIndustries/MobRewindSeaMonsters/releases)
@@ -16,40 +13,39 @@ Thalassophobia's sea monsters, backported to Minecraft 1.7.10 as an add-on to Mo
 [![maven](images/badges/maven.png)](https://maven.angelic.industries/#/releases/industries/angelic/mobrewindseamonsters/MobRewindSeaMonsters)
 -->
 
+> [!WARNING]
+> This snapshot is for testing. Back up your world before adding or updating the mod.
+
 ## Features
 
-* The Colossoteus, a deep-ocean leviathan 28 blocks long that hunts players and villagers, in boats, swimming or on
-  the shore, with its sonar and fossil.
-* [Marine reptiles and other hunters](wiki/Marine-reptiles.md) include Alpha Reaverfish, Archelon, Baby Colossoteus, Basilosaurus, Hesperornis, the rideable Ichthyosaurus, Leech, Liopleurodon, Mosasaurus and Plesiosaur.
-* [Whale, Leedsichthys, Riffhead, Tusoteuthis and Dunkleosteus](wiki/Ocean-giants.md) include a harvestable fish, a living reef and a squid that blinds nearby divers.
-* [Seafloor species](wiki/Seafloor.md) include Crab, Yeti Crab, Sea Pickle, Sea Sludge, Sea Urchin, Giant Clam, Megastar, Bathotrap and Maka Maka.
-* [Zapfin, Cnidaria, Sea Phantom and Electrophorus](wiki/Open-water-swimmers.md#electric-swimmers) can shock divers on contact.
-* [Sea Horse, Alligator Gar, Jellyfish, Sea Snake, Eurypterid, Ammonite, Orthoceras and Reaverfish](wiki/Open-water-swimmers.md#coastal-and-deep-water-species)
-* [Goldfish, Octus, Anomalocaris, Panderodus, Vertebrat, Cookie Cutter Shark, Megapiranha and Puffer](wiki/Open-water-swimmers.md#goldfish-and-small-predators)
-* [Glow Fish, Anglerfish and Gulper Eel](wiki/Open-water-swimmers.md#deep-ocean-fish), three luminous species you can catch with water buckets. Glow Fish and Anglerfish light nearby blocks with Supernova and Angelica dynamic lights enabled.
-* [Shark](wiki/Open-water-swimmers.md#shark), which seeks wounded swimmers
-* [Helicoprion](wiki/Open-water-swimmers.md#helicoprion), a deep-ocean predator with glowing eyes
-* [Xiphactinus](wiki/Open-water-swimmers.md#xiphactinus), a hunter with four skins and prey for larger predators
-* [Bull Shark](wiki/Open-water-swimmers.md#bull-shark), a group hunter with two skins
-* [Megalodon](wiki/Open-water-swimmers.md#megalodon), a solitary predator with a placeable jaw trophy
-* [Manta](wiki/Open-water-swimmers.md#manta), a hostile swimmer that hunts in groups and stings on contact.
-* [Basking Shark, Sunfish, Tuna and Oarfish](wiki/Open-water-swimmers.md), passive swimmers with separate spawn weights,
-  spawn eggs and player-kill drops.
-* Models, textures and species-specific sounds come from the original Thalassophobia jar, which
-  [Dep Ensurer](https://github.com/AngelicIndustries/DepEnsurer) fetches; nothing from it is redistributed.
-* [MCLib](https://github.com/makamys/MCLib) fetches and caches the swimmers' vanilla 1.20.1 sounds on the client.
-* AI on [Behavioral](https://github.com/AngelicIndustries/Behavioral), turning at the pace of its size.
-* Camera shakes with An Extra Touch.
+* Explore rivers, coasts and deep oceans with [58 mobs](wiki/Home.md#mobs) from Thalassophobia.
+* Hunt a [Megalodon](wiki/Open-water-swimmers.md#megalodon) for its jaw trophy, or listen for the sonar of the
+  28-block Colossoteus. It hunts players and villagers even on shore.
+* [Saddle an Ichthyosaurus](wiki/Marine-reptiles.md#riding-an-ichthyosaurus) and steer it underwater.
+* Catch [Glow Fish and Anglerfish](wiki/Open-water-swimmers.md#deep-ocean-fish) with a water bucket.
+  With Supernova and Angelica dynamic lights enabled, both light up nearby blocks.
+* Watch for [electric swimmers](wiki/Open-water-swimmers.md#electric-swimmers) and
+  [seafloor predators](wiki/Seafloor.md). A [Tusoteuthis](wiki/Ocean-giants.md) can blind you with ink.
+* An Extra Touch adds camera shake to the Alpha Reaverfish and Colossoteus roars.
 
-Details are in the [wiki](wiki/Home.md).
+See the [wiki](wiki/Home.md) for habitats, drops and configuration.
 
 ## Dependencies
 
-* [Mob Rewind](https://github.com/AngelicIndustries/MobRewind) [![git](images/icons/git.png)](https://github.com/AngelicIndustries/MobRewind/releases)
-* [Behavioral](https://github.com/AngelicIndustries/Behavioral) [b0a5a2b-snapshot](https://github.com/AngelicIndustries/Behavioral/releases/tag/b0a5a2b-snapshot) or a compatible later build [![67](images/icons/67.png)](https://67minecraft.com/mod/behavioral) [![git](images/icons/git.png)](https://github.com/AngelicIndustries/Behavioral/releases)
-* [Salamander](https://github.com/AngelicIndustries/Salamander) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/salamander) [![67](images/icons/67.png)](https://67minecraft.com/mod/salamander) [![git](images/icons/git.png)](https://github.com/AngelicIndustries/Salamander/releases)
-* [Dep Ensurer](https://github.com/AngelicIndustries/DepEnsurer) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/dep-ensurer) [![67](images/icons/67.png)](https://67minecraft.com/mod/dep-ensurer) [![git](images/icons/git.png)](https://github.com/AngelicIndustries/DepEnsurer/releases)
-* [GTNHLib](https://github.com/GTNewHorizons/GTNHLib) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/gtnhlib) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/gtnhlib) [![git](images/icons/git.png)](https://github.com/GTNewHorizons/GTNHLib/releases)
+Install the regular Sea Monsters jar and these builds on both client and server for Forge 1.7.10.
+Skip the developer and source jars.
+
+* [Mob Rewind](https://github.com/AngelicIndustries/MobRewind) [eec1377-snapshot](https://github.com/AngelicIndustries/MobRewind/releases/tag/eec1377-snapshot) [![git](images/icons/git.png)](https://github.com/AngelicIndustries/MobRewind/releases)
+* [Behavioral](https://github.com/AngelicIndustries/Behavioral) [b0a5a2b-snapshot](https://github.com/AngelicIndustries/Behavioral/releases/tag/b0a5a2b-snapshot) [![67](images/icons/67.png)](https://67minecraft.com/mod/behavioral) [![git](images/icons/git.png)](https://github.com/AngelicIndustries/Behavioral/releases)
+* [Salamander](https://github.com/AngelicIndustries/Salamander) [bc9abeb-snapshot](https://github.com/AngelicIndustries/Salamander/releases/tag/bc9abeb-snapshot) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/salamander) [![67](images/icons/67.png)](https://67minecraft.com/mod/salamander) [![git](images/icons/git.png)](https://github.com/AngelicIndustries/Salamander/releases)
+* [Dep Ensurer](https://github.com/AngelicIndustries/DepEnsurer) [0.0.1](https://github.com/AngelicIndustries/DepEnsurer/releases/tag/0.0.1) [![git](images/icons/git.png)](https://github.com/AngelicIndustries/DepEnsurer/releases)
+* [AngelLib](https://github.com/AngelicIndustries/AngelLib) [3a910d4-snapshot](https://github.com/AngelicIndustries/AngelLib/releases/tag/3a910d4-snapshot) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/angellib) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/angellib) [![67](images/icons/67.png)](https://67minecraft.com/mod/angellib) [![git](images/icons/git.png)](https://github.com/AngelicIndustries/AngelLib/releases)
+* [GTNHLib](https://github.com/GTNewHorizons/GTNHLib) [0.12.20](https://github.com/GTNewHorizons/GTNHLib/releases/tag/0.12.20) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/gtnhlib) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/gtnhlib) [![git](images/icons/git.png)](https://github.com/GTNewHorizons/GTNHLib/releases)
+* [UniMixins](https://github.com/LegacyModdingMC/UniMixins) [0.3.1](https://github.com/LegacyModdingMC/UniMixins/releases/tag/0.3.1) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/unimixins) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/unimixins/versions) [![git](images/icons/git.png)](https://github.com/LegacyModdingMC/UniMixins/releases)
+
+Use `+unimixins-all` and `+depensurer-0.0.1.jar`. The CurseForge build of Dep Ensurer omits the downloader.
+On first launch, both sides need internet access to fetch Thalassophobia's assets.
+Keep the 1.20.1 jar out of your 1.7.10 `mods` folder. See [asset setup](wiki/Home.md#how-the-assets-get-here).
 
 ## Building
 
@@ -64,9 +60,9 @@ Mob Rewind: Sea Monsters is not affiliated with or endorsed by the authors of Th
 
 ## License
 
-`LGPL-3.0-only`. Thalassophobia's assets are not part of this mod; they stay under their own license and are read
-from the original jar.
+[LGPL-3.0-only](LICENSE). Thalassophobia's assets stay under their own license. Sea Monsters reads them
+from the original jar and does not redistribute them.
 
 <br>
 
-![license](images/license_small.png)
+[![GNU LGPL v3](images/license_small.png)](LICENSE)
