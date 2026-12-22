@@ -18,6 +18,7 @@ public final class EntityVertebrat extends EntityOceanPredator implements IMob {
             .add(6, "glowFish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGlowFish.class, false))
             .add(7, "goldfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGoldfish.class, false))
             .add(8, "seaHorse", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaHorse.class, false))
+            .add(10, "hesperornis", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityHesperornis.class, false))
             .add(11, "panderodus", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityPanderodus.class, false))
             .add(12, "eurypterid", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityEurypterid.class, false))
             .add(

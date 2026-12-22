@@ -27,6 +27,7 @@ public final class EntityPanderodus extends EntityOceanPredator implements IMob 
                 "cookieCutterShark",
                 p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityCookieCutterShark.class, false))
             .add(13, "octus", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOctus.class, false))
+            .add(14, "leech", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityLeech.class, false))
             .add(15, "jellyfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityJellyfish.class, false))
             .add(16, "seaPickle", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaPickle.class, false))
             .add(17, "catfish", EntityOceanPredator::smallCatfish)

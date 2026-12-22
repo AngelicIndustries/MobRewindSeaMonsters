@@ -37,7 +37,12 @@ public final class RenderDisplayFossil extends GeoEntityRenderer<EntityDisplayFo
     };
 
     public RenderDisplayFossil(String name, float shadow) {
-        this(new FossilModel(name), shadow);
+        this(name, name, 1, shadow);
+    }
+
+    public RenderDisplayFossil(String name, String skin, float scale, float shadow) {
+        this(new FossilModel(name, skin), shadow);
+        withScale(scale);
     }
 
     private RenderDisplayFossil(FossilModel display, float shadow) {
@@ -53,10 +58,10 @@ public final class RenderDisplayFossil extends GeoEntityRenderer<EntityDisplayFo
         private BakedGeoModel model;
         private BakedAnimations animations = BakedAnimations.empty();
 
-        private FossilModel(String name) {
+        private FossilModel(String name, String skin) {
             this.name = name;
             key = new ResourceLocation("thalassophobia", name);
-            texture = new ResourceLocation("thalassophobia", "textures/entities/" + name + ".png");
+            texture = new ResourceLocation("thalassophobia", "textures/entities/" + skin + ".png");
         }
 
         @Override
@@ -112,8 +117,10 @@ public final class RenderDisplayFossil extends GeoEntityRenderer<EntityDisplayFo
     public void doRender(EntityLivingBase entity, double x, double y, double z, float yaw, float partialTicks) {
         // Keep the saved entity recoverable even when its optional original jar has been removed.
         display.load();
-        if (display.model != null) super.doRender(entity, x, y, z, yaw, partialTicks);
-        else {
+        if (display.model != null) {
+            super.doRender(entity, x, y, z, yaw, partialTicks);
+            MultipartDebug.draw(entity, x, y, z, partialTicks);
+        } else {
             placeholder.setRenderManager(RenderManager.instance);
             placeholder.doRender(entity, x, y, z, yaw, partialTicks);
         }

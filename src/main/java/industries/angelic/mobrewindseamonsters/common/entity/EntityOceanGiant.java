@@ -26,8 +26,10 @@ public abstract class EntityOceanGiant extends EntityOceanPredator implements IE
         super(
             world,
             id,
-            "thalassophobia:entity." + sounds + ".hurt",
-            "thalassophobia:entity." + sounds + ".death",
+            "alpha_reaverfish".equals(sounds) ? FishSounds.DOMAIN + ":entity.elder_guardian.hurt"
+                : "thalassophobia:entity." + sounds + ".hurt",
+            "alpha_reaverfish".equals(sounds) ? FishSounds.DOMAIN + ":entity.elder_guardian.death"
+                : "thalassophobia:entity." + sounds + ".death",
             width,
             height,
             armor,

@@ -15,14 +15,28 @@ public final class EntityReaverfish extends EntityOceanPredator implements IMob 
     public static final Behavior<EntityReaverfish> BEHAVIOR = hunter(
         EntityOceanPredator.<EntityReaverfish>targets(false, 5)
             .add(6, "sunfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySunfish.class, false))
+            .add(7, "archelon", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityArchelon.class, false))
             .add(9, "ammonita", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAmmonita.class, false))
             .add(10, "orthoceras", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOrthoceras.class, false))
             .add(11, "anglerfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAnglerfish.class, false))
             .add(12, "manta", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityManta.class, false))
             .add(
+                13,
+                "babyColossoteus",
+                p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBabyColossoteus.class, false))
+            .add(14, "hesperornis", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityHesperornis.class, false))
+            .add(
                 15,
                 "anomalocaris",
                 p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAnomalocaris.class, false))
+            .add(
+                16,
+                "ichthyosaurus",
+                p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityIchthyosaurus.class, false))
+            .add(
+                17,
+                "ichthyosaurusTamed",
+                p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityIchthyosaurusTamed.class, false))
             .add(18, "bullShark", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBullShark.class, false))
             .add(19, "oarfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOarfish.class, false))
             .add(

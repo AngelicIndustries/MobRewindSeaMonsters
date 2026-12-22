@@ -98,8 +98,10 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
         experienceValue = xp;
         swim = RawAnimation.begin()
             .thenLoop("animation." + id + ".swim");
-        idle = RawAnimation.begin()
-            .thenLoop("animation." + id + ".idle");
+        // Basilosaurus has no idle clip. Leave the bones in the bind pose.
+        idle = "basilosaurus".equals(id) ? null
+            : RawAnimation.begin()
+                .thenLoop("animation." + id + ".idle");
     }
 
     @Override
@@ -268,6 +270,13 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
     @Override
     protected final void dropFewItems(boolean recentlyHit, int looting) {
         if (killedByPlayer) dropCatch();
+        dropTrophies();
+    }
+
+    protected void dropTrophies() {}
+
+    protected final int bonus(int amount) {
+        return rand.nextFloat() < .7F ? amount : 0;
     }
 
     protected abstract void dropCatch();
@@ -284,8 +293,10 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers
-            .add(new AnimationController<EntityOceanFish>("movement", 4, test -> test.setAndContinue(movementClip())));
+        controllers.add(new AnimationController<EntityOceanFish>("movement", 4, test -> {
+            RawAnimation clip = movementClip();
+            return clip == null ? com.geckolib.animation.object.PlayState.STOP : test.setAndContinue(clip);
+        }));
     }
 
     @Override

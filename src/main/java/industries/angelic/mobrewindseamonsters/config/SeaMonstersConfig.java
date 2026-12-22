@@ -330,5 +330,83 @@ public final class SeaMonstersConfig {
     @Config.RequiresMcRestart
     public static int dunkleosteusSpawnWeight = 10;
 
+    @Config.Comment("Set to zero to disable natural Alpha Reaverfish spawns.")
+    @Config.DefaultInt(3)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int alphaReaverfishSpawnWeight = 3;
+
+    @Config.Comment("Set to zero to disable natural Archelon spawns.")
+    @Config.DefaultInt(17)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int archelonSpawnWeight = 17;
+
+    @Config.Comment("Set to zero to disable natural Baby Colossoteus spawns.")
+    @Config.DefaultInt(15)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int babyColossoteusSpawnWeight = 15;
+
+    @Config.Comment("Set to zero to disable natural Basilosaurus spawns.")
+    @Config.DefaultInt(11)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int basilosaurusSpawnWeight = 11;
+
+    @Config.Comment("Set to zero to disable natural Dead Archelon spawns.")
+    @Config.DefaultInt(5)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int deadArchelonSpawnWeight = 5;
+
+    @Config.Comment("Set to zero to disable natural Hesperornis spawns.")
+    @Config.DefaultInt(50)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int hesperornisSpawnWeight = 50;
+
+    @Config.Comment("Set to zero to disable natural Ichthyosaurus spawns.")
+    @Config.DefaultInt(17)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int ichthyosaurusSpawnWeight = 17;
+
+    @Config.Comment("Set to zero to disable natural Leech spawns.")
+    @Config.DefaultInt(5)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int leechSpawnWeight = 5;
+
+    @Config.Comment("Set to zero to disable natural Liopleurodon spawns.")
+    @Config.DefaultInt(12)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int liopleurodonSpawnWeight = 12;
+
+    @Config.Comment("Set to zero to disable natural Mosasaurus spawns.")
+    @Config.DefaultInt(10)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int mosasaurSpawnWeight = 10;
+
+    @Config.Comment("Set to zero to disable natural Plesiosaur spawns.")
+    @Config.DefaultInt(14)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int plesiosaurSpawnWeight = 14;
+
+    @Config.Comment("Use the same free potion slot on server and client.")
+    @Config.DefaultInt(44)
+    @Config.RangeInt(min = 1, max = 127)
+    @Config.RequiresMcRestart
+    public static int mothersCallPotionId = 44;
+
+    @Config.Comment("Use the same free potion slot on server and client.")
+    @Config.DefaultInt(45)
+    @Config.RangeInt(min = 1, max = 127)
+    @Config.RequiresMcRestart
+    public static int leechInfectionPotionId = 45;
+
     private SeaMonstersConfig() {}
 }

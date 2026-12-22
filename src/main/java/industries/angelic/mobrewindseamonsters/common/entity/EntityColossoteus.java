@@ -53,6 +53,7 @@ import industries.angelic.behavioral.entity.nav.NavProfile;
 import industries.angelic.behavioral.entity.tune.Selectors;
 import industries.angelic.behavioral.host.Hosts;
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
+import industries.angelic.mobrewindseamonsters.common.OceanEffects;
 import industries.angelic.mobrewindseamonsters.common.entity.ai.ColossoteusCombatRules;
 import industries.angelic.mobrewindseamonsters.common.entity.ai.ColossoteusGoals;
 import industries.angelic.mobrewindseamonsters.common.entity.ai.ColossoteusMotor;
@@ -964,6 +965,13 @@ public final class EntityColossoteus extends EntityMob
             stroke = dataWatcher.getWatchableObjectFloat(27);
             fold = dataWatcher.getWatchableObjectFloat(28);
         } else {
+            // A baby marks its attacker for ten seconds. Only the nearest vulnerable
+            // player can draw the adult away from its current prey.
+            if (ticksExisted % 10 == 0 && !noAI && isEntityAlive()) {
+                EntityPlayer closest = worldObj.getClosestVulnerablePlayerToEntity(this, 5000);
+                if (closest != null && closest.isPotionActive(OceanEffects.mothersCall) && closest != getAttackTarget())
+                    setAttackTarget(closest);
+            }
             // Its fins fold flat as a bank comes within a few blocks of them spread, and spread again once well clear,
             // taking a second either way.
             if (foldHeld > 0) {

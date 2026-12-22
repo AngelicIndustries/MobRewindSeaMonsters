@@ -14,6 +14,7 @@ public final class EntityCookieCutterShark extends EntityOceanPredator implement
 
     public static final Behavior<EntityCookieCutterShark> BEHAVIOR = hunter(
         EntityOceanPredator.<EntityCookieCutterShark>targets(true, 4)
+            .add(6, "hesperornis", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityHesperornis.class, false))
             .add(7, "glowFish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGlowFish.class, false))
             .add(8, "goldfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGoldfish.class, false))
             .add(9, "seaSludge", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySeaSludge.class, false))
@@ -23,6 +24,22 @@ public final class EntityCookieCutterShark extends EntityOceanPredator implement
             .add(13, "sunfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySunfish.class, false))
             .add(14, "anglerfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAnglerfish.class, false))
             .add(15, "reaverfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityReaverfish.class, false))
+            .add(
+                16,
+                "basilosaurus",
+                p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBasilosaurus.class, false))
+            .add(
+                17,
+                "ichthyosaurus",
+                p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityIchthyosaurus.class, false))
+            .add(
+                18,
+                "ichthyosaurusTamed",
+                p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityIchthyosaurusTamed.class, false))
+            .add(
+                19,
+                "babyColossoteus",
+                p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBabyColossoteus.class, false))
             .add(20, "oarfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOarfish.class, false))
             .add(21, "puffer", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityPuffer.class, false))
             .add(22, "tuna", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityTuna.class, false)),

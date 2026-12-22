@@ -17,6 +17,7 @@ public final class EntityXiphactinus extends EntityOceanPredator implements IMob
     public static final Behavior<EntityXiphactinus> BEHAVIOR = hunter(
         EntityOceanPredator.<EntityXiphactinus>targets(true, 3)
             .add(4, "sunfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySunfish.class, false))
+            .add(6, "hesperornis", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityHesperornis.class, false))
             .add(7, "megapiranha", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityMegapiranha.class, false))
             .add(8, "vertebrat", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityVertebrat.class, false))
             .add(9, "panderodus", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityPanderodus.class, false))

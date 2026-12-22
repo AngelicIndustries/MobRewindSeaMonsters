@@ -15,9 +15,14 @@ import industries.angelic.mobrewindseamonsters.client.render.RenderDisplayFossil
 import industries.angelic.mobrewindseamonsters.client.render.RenderOceanFish;
 import industries.angelic.mobrewindseamonsters.client.render.TrophyRenderer;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAlligatorGar;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityAlphaReaverfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityAlphaReaverfishSkull;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAmmonita;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAnglerfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAnomalocaris;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityArchelon;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityBabyColossoteus;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityBasilosaurus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityBaskingShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityBathotrap;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityBullShark;
@@ -27,6 +32,7 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteusFo
 import industries.angelic.mobrewindseamonsters.common.entity.EntityColossoteusSonar;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityCookieCutterShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityCrab;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityDeadArchelon;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityDunkleosteus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityElectrophorus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityEurypterid;
@@ -35,8 +41,14 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityGlowFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGoldfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGulperEel;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityHelicoprion;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityHesperornis;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityIchthyosaurus;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityIchthyosaurusTamed;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityJellyfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityLeech;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityLeedsichthys;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityLiopleurodon;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityLiopleurodonFossil;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMakaMaka;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMakaMakaInGround;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMakaMakaSwim;
@@ -44,11 +56,15 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityManta;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMegalodon;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMegapiranha;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMegastar;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityMosasaur;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityMosasaurusFossil;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOarfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOctus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOrthoceras;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOrthocerasCone;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityPanderodus;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityPlesiosaur;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityPlesiosaurFossil;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityPuffer;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityReaverfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityRiffhead;
@@ -183,6 +199,45 @@ public class ClientProxy extends CommonProxy {
             .registerEntityRenderingHandler(EntityTusoteuthis.class, new RenderOceanFish("tusoteuthis", 2.5f, 2.5f));
         RenderingRegistry
             .registerEntityRenderingHandler(EntityDunkleosteus.class, new RenderOceanFish("dunkleosteus", 2.0f, 2.0f));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityAlphaReaverfish.class,
+            new RenderOceanFish("reaverfish_alpha", 1.0f, 4.5f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityArchelon.class, new RenderOceanFish("archelon", 1.5f, 1.9f));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityBabyColossoteus.class,
+            new RenderOceanFish("colossoteus_baby", 1.0f, 1.0f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityBasilosaurus.class, new RenderOceanFish("basilosaurus", 1.2f, 2.0f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityDeadArchelon.class, new RenderOceanFish("archelon_dead", 1.5f, 1.9f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityHesperornis.class, new RenderOceanFish("hesperornis", 1.0f, 0.3f));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityIchthyosaurus.class,
+            new RenderOceanFish("ichthyosaurus", 1.0f, 0.9f));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityIchthyosaurusTamed.class,
+            new RenderOceanFish("ichthyosaurus", 1.0f, 0.9f));
+        RenderingRegistry.registerEntityRenderingHandler(EntityLeech.class, new RenderOceanFish("leech", 1.0f, 0.4f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityLiopleurodon.class, new RenderOceanFish("liopleurodon", 1.5f, 2.5f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityMosasaur.class, new RenderOceanFish("mosasaur", 1.8f, 2.5f));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityPlesiosaur.class, new RenderOceanFish("plesiosaur", 1.0f, 1.5f));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityLiopleurodonFossil.class,
+            new RenderDisplayFossil("liopleurodon_fossil", "liopleurodon_skeleton", 1.5F, 1.5F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityPlesiosaurFossil.class,
+            new RenderDisplayFossil("plesiosaur_fossil", "plesiosaur_fossil", 1F, 1.5F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityMosasaurusFossil.class,
+            new RenderDisplayFossil("mosasaur_fossil", "mosasaur_fossil", 1.8F, 1.5F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityAlphaReaverfishSkull.class,
+            new RenderDisplayFossil("reaverfish_alpha_skull", "alpha_reaverfish_skull", 1F, 2.5F));
         RenderingRegistry.registerEntityRenderingHandler(EntityColossoteus.class, new RenderColossoteus());
         RenderingRegistry.registerEntityRenderingHandler(EntityColossoteusSonar.class, new RenderColossoteusSonar());
         RenderingRegistry.registerEntityRenderingHandler(

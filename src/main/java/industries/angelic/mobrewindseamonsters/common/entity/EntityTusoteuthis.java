@@ -26,6 +26,10 @@ public final class EntityTusoteuthis extends EntityOceanGiant implements IMob {
                     4,
                     "colossoteus",
                     p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityColossoteus.class, false))
+                .add(
+                    5,
+                    "babyColossoteus",
+                    p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBabyColossoteus.class, false))
                 .add(6, "sunfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySunfish.class, false))
                 .add(7, "shark", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityShark.class, false))
                 .add(8, "oarfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOarfish.class, false))
@@ -46,6 +50,7 @@ public final class EntityTusoteuthis extends EntityOceanGiant implements IMob {
                     13,
                     "xiphactinus",
                     p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityXiphactinus.class, false))
+                .add(14, "archelon", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityArchelon.class, false))
                 .add(15, "ammonita", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAmmonita.class, false))
                 .add(
                     16,

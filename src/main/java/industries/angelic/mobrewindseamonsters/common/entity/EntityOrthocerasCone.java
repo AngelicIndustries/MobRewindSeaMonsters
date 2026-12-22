@@ -35,6 +35,7 @@ public final class EntityOrthocerasCone extends EntityDisplayFossil {
         if (!worldObj.isRemote) {
             setRotation(rotationYaw + 45, 0);
             rotationYawHead = renderYawOffset = rotationYaw;
+            positionParts();
             onPlaced();
         }
         return true;

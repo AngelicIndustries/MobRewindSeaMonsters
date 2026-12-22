@@ -13,6 +13,7 @@ public final class EntityAlligatorGar extends EntityOceanPredator {
 
     public static final Behavior<EntityAlligatorGar> BEHAVIOR = hunter(
         ModernGoals.<EntityAlligatorGar>targetSelector()
+            .add(4, "leech", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityLeech.class, false))
             .add(5, "glowFish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGlowFish.class, false))
             .add(6, "goldfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGoldfish.class, false))
             .add(7, "vertebrat", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityVertebrat.class, false))

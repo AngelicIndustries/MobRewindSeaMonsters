@@ -69,10 +69,12 @@ public final class LongBodyMotor implements Motor {
         double fromCenter = Math.hypot(x, z);
         float yaw = fromCenter < .001 ? lastYaw : Angles.yawToward(x, z);
 
-        // Measure depth from the jaws. Looking down from the pivot at a nearby level
-        // waypoint sustains the dive even after the jaws reach the right depth.
+        // Pitching around the pivot also moves the jaws vertically. Aim from the
+        // pivot through the requested depth, looking one run beyond the jaws.
+        // Aiming from the jaws alone reverses the correction on the next tick.
         double run = Math.max(pivot, distance);
-        float pitch = backing > 0 ? 0 : MathHelper.clamp_float(Angles.pitchToward(run, dy, 0), -85, 85);
+        double rise = dy - pivot * Math.sin(Math.toRadians(fish.rotationPitch));
+        float pitch = backing > 0 ? 0 : MathHelper.clamp_float(Angles.pitchToward(run + reach, rise, 0), -85, 85);
         double arc = turn(yaw, pitch);
         if (backing > 0) {
             // Push toward the next water node at the same depth until the nose clears the bank.
@@ -89,7 +91,8 @@ public final class LongBodyMotor implements Motor {
             boolean linedUp = Math.abs(Angles.difference(lastYaw, yaw)) <= 60;
             swim.propel(move, dy, linedUp ? MathHelper.clamp_double(fromCenter - reach, -1, 1) : 1);
         }
-        limitSpeed(MAX_SPEED - arc);
+        // Brake within the last block, even when a chase asks for full thrust.
+        limitSpeed(Math.min(MAX_SPEED - arc, MAX_SPEED * Math.hypot(distance, dy)));
     }
 
     // A short route can finish before a steep dive has unwound. If the guard rejected

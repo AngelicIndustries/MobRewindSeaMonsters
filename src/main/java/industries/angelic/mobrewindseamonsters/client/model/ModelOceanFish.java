@@ -14,6 +14,8 @@ import com.geckolib.loading.loader.GeckoLibGsonLoader;
 import com.geckolib.model.GeoModel;
 
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityAlphaReaverfish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityBabyColossoteus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGlowFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGoldfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityLeedsichthys;
@@ -105,6 +107,10 @@ public final class ModelOceanFish extends GeoModel<EntityOceanFish> {
                 * partialTicks;
         // The model faces -Z. A positive Minecraft pitch lowers the nose and a positive yaw turns it toward -X.
         // Keep the authored root scale through controller transitions.
+        if (fish instanceof EntityAlphaReaverfish) pose.get("all")
+            .ifPresent(root -> root.setScale(5, 5, 5));
+        if (fish instanceof EntityBabyColossoteus) pose.get("all")
+            .ifPresent(root -> root.setScale(.4F, .4F, .4F));
         if (fish instanceof EntityMegalodon) pose.get("all")
             .ifPresent(root -> root.setScale(3, 3, 3));
         if (fish instanceof EntityWhale) pose.get("all")

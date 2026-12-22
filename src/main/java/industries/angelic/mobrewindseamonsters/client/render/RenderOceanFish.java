@@ -48,6 +48,7 @@ public final class RenderOceanFish extends GeoEntityRenderer<EntityOceanFish> {
             case "maka_maka_swim":
             case "maka_maka_digin":
                 return "maka_maka";
+            case "reaverfish_alpha":
             case "sea_sludge":
             case "helicoprion":
             case "glow_fish":

@@ -82,7 +82,7 @@ public class ColossoteusCameraShakeTest {
     }
 
     @Test
-    public void onlyRoar3DeathAndAllHurtVariantsShake() throws Exception {
+    public void colossoteusNearRoarDeathAndAllHurtVariantsShake() throws Exception {
         // sounds.json maps roar_near exclusively to roar3, dies to death, and hurt to hurt1/2/3.
         for (String path : new String[] { "entity.colossoteus.roar_near", "entity.colossoteus.dies",
             "entity.colossoteus.hurt" }) {
@@ -96,6 +96,20 @@ public class ColossoteusCameraShakeTest {
             new ColossoteusCameraShake().onPlaySound(event(path));
             assertEquals(path, 0, count());
         }
+    }
+
+    @Test
+    public void alphaRoarShakesAtTheSourceAndRespectsOverrides() throws Exception {
+        String roar = "entity.alpha_reaverfish.roar";
+        ScreenShakeManager.Slot slot = play(roar);
+        assertEquals(12, slot.position.x, 0);
+        assertEquals(34, slot.position.y, 0);
+        assertEquals(56, slot.position.z, 0);
+        assertTrue(intensity(new float[] { slot.trauma, slot.radius, slot.lengthInSeconds }, 20, 1) > .2);
+        mask.setLong(null, 0);
+        configure("sound=thalassophobia:" + roar + ";trauma=0");
+        new ColossoteusCameraShake().onPlaySound(event(roar));
+        assertEquals(0, count());
     }
 
     @Test

@@ -46,7 +46,10 @@ public abstract class EntityOceanPredator extends EntityVariantFish {
             height,
             armor,
             xp,
-            !("panderodus".equals(id) || "nautilus".equals(id) || "cnidaria".equals(id) || "sea_phantom".equals(id)),
+            !("leech".equals(id) || "panderodus".equals(id)
+                || "nautilus".equals(id)
+                || "cnidaria".equals(id)
+                || "sea_phantom".equals(id)),
             skins);
     }
 

@@ -1,7 +1,10 @@
 package industries.angelic.mobrewindseamonsters.common.entity;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
+import net.minecraft.entity.IEntityMultiPart;
 import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.entity.boss.EntityDragonPart;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
 
@@ -13,10 +16,13 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
 
 /** Persistent, recoverable display skeleton. No AI or independent head/body rotation. */
-public abstract class EntityDisplayFossil extends EntityLiving implements GeoEntity {
+public abstract class EntityDisplayFossil extends EntityLiving implements GeoEntity, IEntityMultiPart {
 
     private final AnimatableInstanceCache cache;
     private final RawAnimation idle;
+    private final GiantPart[] parts;
+    private double lastX = Double.NaN, lastY, lastZ;
+    private float lastYaw;
 
     protected EntityDisplayFossil(World world, String name, float width, float height) {
         super(world);
@@ -27,6 +33,51 @@ public abstract class EntityDisplayFossil extends EntityLiving implements GeoEnt
         isImmuneToFire = true;
         ignoreFrustumCheck = true;
         func_110163_bv();
+        parts = FossilParts.create(this, name);
+        positionParts();
+    }
+
+    @Override
+    public Entity[] getParts() {
+        return parts;
+    }
+
+    @Override
+    public World func_82194_d() {
+        return worldObj;
+    }
+
+    @Override
+    public boolean canBeCollidedWith() {
+        // The placement box can intercept a hit nine blocks above the server's attack anchor.
+        return false;
+    }
+
+    @Override
+    public boolean attackEntityFromPart(EntityDragonPart part, DamageSource source, float amount) {
+        return part.entityDragonObj == this && part.canBeCollidedWith() && attackEntityFrom(source, amount);
+    }
+
+    @Override
+    public void setPosition(double x, double y, double z) {
+        super.setPosition(x, y, z);
+        if (parts != null) positionParts();
+    }
+
+    @Override
+    public void onUpdate() {
+        super.onUpdate();
+        positionParts();
+    }
+
+    protected final void positionParts() {
+        if (posX == lastX && posY == lastY && posZ == lastZ && rotationYaw == lastYaw) return;
+        lastX = posX;
+        lastY = posY;
+        lastZ = posZ;
+        lastYaw = rotationYaw;
+        double yaw = Math.toRadians(rotationYaw), sin = Math.sin(yaw), cos = Math.cos(yaw);
+        for (GiantPart part : parts) part.place(sin, cos, 0, 1);
     }
 
     @Override

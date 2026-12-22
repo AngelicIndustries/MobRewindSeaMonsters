@@ -14,10 +14,12 @@ public final class EntityHelicoprion extends EntityOceanPredator {
     public static final Behavior<EntityHelicoprion> BEHAVIOR = hunter(
         EntityOceanPredator.<EntityHelicoprion>targets(true, 3)
             .add(4, "sunfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySunfish.class, false))
+            .add(6, "hesperornis", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityHesperornis.class, false))
             .add(7, "manta", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityManta.class, false))
             .add(8, "anglerfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAnglerfish.class, false))
             .add(9, "anomalocaris", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAnomalocaris.class, false))
             .add(10, "octus", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOctus.class, false))
+            .add(11, "archelon", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityArchelon.class, false))
             .add(12, "xiphactinus", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityXiphactinus.class, false))
             .add(13, "blobfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBlobfish.class, false))
             .add(14, "tuna", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityTuna.class, false))

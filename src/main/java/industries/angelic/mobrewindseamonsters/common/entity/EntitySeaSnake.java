@@ -20,6 +20,7 @@ public final class EntitySeaSnake extends EntityOceanPredator implements IMob {
             .add(4, "octus", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOctus.class, false))
             .add(5, "glowFish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGlowFish.class, false))
             .add(6, "goldfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityGoldfish.class, false))
+            .add(7, "leech", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityLeech.class, false))
             .add(8, "megapiranha", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityMegapiranha.class, false))
             .add(9, "panderodus", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityPanderodus.class, false)),
         EntityOceanPredator.<EntitySeaSnake>attacks(5.0)

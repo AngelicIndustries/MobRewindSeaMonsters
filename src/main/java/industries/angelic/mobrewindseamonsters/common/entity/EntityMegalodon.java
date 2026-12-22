@@ -23,16 +23,30 @@ public final class EntityMegalodon extends EntityOceanPredator implements IMob {
     private static final String SOUND = "thalassophobia:entity.megalodon.";
     public static final Behavior<EntityMegalodon> BEHAVIOR = hunter(
         EntityOceanPredator.<EntityMegalodon>targets(false, 5)
+            .add(
+                3,
+                "ichthyosaurusTamed",
+                p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityIchthyosaurusTamed.class, false))
+            .add(
+                4,
+                "ichthyosaurus",
+                p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityIchthyosaurus.class, false))
+            .add(6, "archelon", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityArchelon.class, false))
             .add(7, "sunfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntitySunfish.class, false))
             .add(8, "xiphactinus", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityXiphactinus.class, false))
             .add(9, "reaverfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityReaverfish.class, false))
             .add(10, "ammonita", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAmmonita.class, false))
             .add(11, "orthoceras", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOrthoceras.class, false))
+            .add(
+                12,
+                "basilosaurus",
+                p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityBasilosaurus.class, false))
             .add(13, "anglerfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityAnglerfish.class, false))
             .add(15, "whale", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityWhale.class, false))
             .add(16, "oarfish", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityOarfish.class, false))
             .add(17, "largeCatfish", EntityOceanPredator::largeCatfish)
-            .add(18, "tuna", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityTuna.class, false)),
+            .add(18, "tuna", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityTuna.class, false))
+            .add(19, "hesperornis", p -> new TargetGoals.NearestAttackable<>(p, WATER, EntityHesperornis.class, false)),
         EntityOceanPredator.<EntityMegalodon>attacks(10)
             .add(20, "swim", p -> new RandomSwimmingGoal<>(p, WATER, 1, 40))
             .add(21, "boat", EntityOceanPredator::followBoat))

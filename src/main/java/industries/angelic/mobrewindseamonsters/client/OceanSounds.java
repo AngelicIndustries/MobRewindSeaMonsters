@@ -33,8 +33,9 @@ public final class OceanSounds {
             "block.stone.break", "entity.dolphin.eat", "entity.item.pickup", "block.gravel.hit" })
             config.addSoundEvent(FishSounds.VERSION, event, "neutral");
         for (String event : new String[] { "entity.slime.attack", "entity.guardian.ambient_land",
-            "entity.guardian.hurt_land", "entity.guardian.death_land", "entity.elder_guardian.ambient_land" })
-            config.addSoundEvent(FishSounds.VERSION, event, "hostile");
+            "entity.guardian.hurt_land", "entity.guardian.death_land", "entity.elder_guardian.ambient_land",
+            "entity.elder_guardian.ambient", "entity.tropical_fish.ambient", "entity.player.attack.crit",
+            "entity.armor_stand.break" }) config.addSoundEvent(FishSounds.VERSION, event, "hostile");
         config.addSoundEvent(FishSounds.VERSION, FishSounds.FILL, "neutral");
         config.addSoundEvent(FishSounds.VERSION, FishSounds.EMPTY, "neutral");
         AssetDirectorAPI.register(config);

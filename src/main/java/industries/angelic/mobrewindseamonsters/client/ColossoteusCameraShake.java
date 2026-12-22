@@ -11,7 +11,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
-/** Only the massive roar3, wounds and death shake the camera when An Extra Touch is installed. */
+/** Optional An Extra Touch camera shakes for the largest sea monsters. */
 @SideOnly(Side.CLIENT)
 public final class ColossoteusCameraShake {
 
@@ -31,7 +31,9 @@ public final class ColossoteusCameraShake {
     private static final Map<String, Shake> SHAKES = new HashMap<>();
 
     static {
-        // Upstream roar_near contains only colossoteus.roar3; roar_far contains roar and roar2.
+        // The Alpha's three roars last 3.3 to 4.5 seconds.
+        SHAKES.put("thalassophobia:entity.alpha_reaverfish.roar", new Shake(.9F, 96, 1.2F, 3.5F));
+        // Only the Colossoteus near roar uses roar3.
         // Wide falloff keeps these substantial at the large animal's normal encounter distances.
         SHAKES.put("thalassophobia:entity.colossoteus.roar_near", new Shake(1F, 128, 1.2F, 5F));
         SHAKES.put("thalassophobia:entity.colossoteus.dies", new Shake(.8F, 112, .8F, 4F));
