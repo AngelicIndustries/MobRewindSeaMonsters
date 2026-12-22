@@ -25,7 +25,9 @@ import cpw.mods.fml.common.versioning.VersionParser;
     customProperties = { @Mod.CustomProperty(k = "license", v = "LGPL-3.0-only"),
         @Mod.CustomProperty(
             k = "issueTrackerUrl",
-            v = "https://github.com/AngelicIndustries/MobRewindSeaMonsters/issues") })
+            v = "https://github.com/AngelicIndustries/MobRewindSeaMonsters/issues"),
+        @Mod.CustomProperty(k = "iconFile", v = "assets/mobrewindseamonsters/logo.png"),
+        @Mod.CustomProperty(k = "backgroundFile", v = "assets/mobrewindseamonsters/background.png") })
 public class MobRewindSeaMonsters {
 
     public static final String MODID = "mobrewindseamonsters";
