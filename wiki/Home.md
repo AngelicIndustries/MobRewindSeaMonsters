@@ -1,7 +1,6 @@
 # Mob Rewind: Sea Monsters wiki
 
-A standalone backport of [Thalassophobia](https://modrinth.com/mod/thalasophobia) to Minecraft 1.7.10.
-[Mob Rewind](https://github.com/AngelicIndustries/MobRewind) is optional.
+A backport of [Thalassophobia](https://modrinth.com/mod/thalasophobia) to Minecraft 1.7.10.
 
 ## How the assets get here
 
@@ -11,8 +10,9 @@ downloads the original Thalassophobia 1.7.2 jar from Modrinth or CurseForge on f
 serves the files listed as `depensurer.thalassophobia.include` in `gradle.properties`. Without the jar the mobs stay
 out of the game.
 
-For an offline installation, copy the verified `depensurer/jars/Thalassophobia-forge-1.20.1-1.7.2.jar`
-from a working instance into the same folder on each client and the server.
+The CurseForge build of Dep Ensurer has no downloader. For that build or an offline installation, copy
+`depensurer/jars/Thalassophobia-forge-1.20.1-1.7.2.jar` from a working instance into the same folder
+on each client and the server.
 
 For the swimmers' vanilla sounds, the client downloads individual files from Mojang with the bundled
 [MCLib Asset Director](https://github.com/makamys/MCLib/wiki/AssetDirector). No separate installation is needed.
