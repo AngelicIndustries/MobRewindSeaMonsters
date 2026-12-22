@@ -19,13 +19,13 @@ A backport of Thalassophobia's sea monsters to Minecraft 1.7.10.
 
 ## Features
 
-* [58 mobs](wiki/Home.md#mobs) across rivers, coasts and oceans.
-* A [rideable Ichthyosaurus](wiki/Marine-reptiles.md#riding-an-ichthyosaurus) and a placeable [Megalodon jaw](wiki/Open-water-swimmers.md#megalodon).
-* [Electric shocks](wiki/Open-water-swimmers.md#electric-swimmers), [blinding ink](wiki/Ocean-giants.md#tusoteuthis) and Colossoteus sonar.
-* Dynamic lighting for [Glow Fish and Anglerfish](wiki/Open-water-swimmers.md#deep-ocean-fish) with Supernova and Angelica.
+* [58 mobs](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Home.md#mobs) across rivers, coasts and oceans.
+* A [rideable Ichthyosaurus](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Marine-reptiles.md#riding-an-ichthyosaurus) and a placeable [Megalodon jaw](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Open-water-swimmers.md#megalodon).
+* [Electric shocks](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Open-water-swimmers.md#electric-swimmers), [blinding ink](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Ocean-giants.md#tusoteuthis) and Colossoteus sonar.
+* Dynamic lighting for [Glow Fish and Anglerfish](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Open-water-swimmers.md#deep-ocean-fish) with Supernova and Angelica.
 * Camera shake for Alpha Reaverfish and Colossoteus roars with An Extra Touch.
 
-See the [wiki](wiki/Home.md) for habitats, drops and configuration.
+See the [wiki](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Home.md) for habitats, drops and configuration.
 
 ## Dependencies
 
@@ -37,11 +37,11 @@ See the [wiki](wiki/Home.md) for habitats, drops and configuration.
 * [UniMixins](https://github.com/LegacyModdingMC/UniMixins) [0.3.1](https://github.com/LegacyModdingMC/UniMixins/releases/tag/0.3.1) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/unimixins) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/unimixins/versions) [![git](images/icons/git.png)](https://github.com/LegacyModdingMC/UniMixins/releases)
 
 Use `+unimixins-all` and `+depensurer-0.0.1.jar`. Dep Ensurer downloads the original Thalassophobia jar on first launch.
-For offline installs or the CurseForge build of Dep Ensurer, see [asset setup](wiki/Home.md#how-the-assets-get-here).
+For offline installs or the CurseForge build of Dep Ensurer, see [asset setup](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Home.md#how-the-assets-get-here).
 
 ## Building
 
-Run `./gradlew build` with JDK 25. See the [development notes](wiki/Home.md#development) for local builds.
+Run `./gradlew build` with JDK 25. See the [development notes](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Home.md#development) for local builds.
 
 ## Credits
 
@@ -52,9 +52,9 @@ Mob Rewind: Sea Monsters is not affiliated with or endorsed by the authors of Th
 
 ## License
 
-[LGPL-3.0-only](LICENSE). Thalassophobia's assets stay under their own license. Sea Monsters reads them
+[LGPL-3.0-only](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/LICENSE). Thalassophobia's assets stay under their own license. Sea Monsters reads them
 from the original jar and does not redistribute them.
 
 <br>
 
-[![GNU LGPL v3](images/license_small.png)](LICENSE)
+[![GNU LGPL v3](images/license_small.png)](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/LICENSE)
