@@ -75,7 +75,7 @@ public final class EntityAlphaReaverfish extends EntityOceanGiant implements IMo
     }
 
     @Override
-    protected boolean blockedBelow(double dy) {
+    protected boolean blockedVertically(double dy) {
         return BEHAVIOR.clearance()
             .wayBlocked(this, 0, dy, 0);
     }

@@ -127,9 +127,8 @@ public final class EntityMegalodon extends EntityOceanPredator implements IMob {
 
     @Override
     public void moveEntity(double dx, double dy, double dz) {
-        // The shared movement guard handles horizontal steps. A diving shark also needs to
-        // keep its long tail above the bank until the turn has cleared it.
-        if (dy < 0 && !worldObj.isRemote
+        // The movement guard handles horizontal steps. Check the tail under overhangs and above banks.
+        if (dy != 0 && !worldObj.isRemote
             && isInWater()
             && BEHAVIOR.clearance()
                 .wayBlocked(this, 0, dy, 0)) {

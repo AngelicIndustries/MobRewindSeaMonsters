@@ -47,6 +47,16 @@ public final class EntityOarfish extends EntityOceanFish {
         attributes(50, 1, 16, .3);
     }
 
+    @Override
+    public void moveEntity(double dx, double dy, double dz) {
+        if (dy != 0 && !worldObj.isRemote
+            && isInWater()
+            && BEHAVIOR.clearance()
+                .wayBlocked(this, 0, dy, 0))
+            dy = motionY = 0;
+        super.moveEntity(dx, dy, dz);
+    }
+
     // RandomSwimmingGoal chooses the best of ten positions. Prefer enough open water to
     // turn the tail around, but allow smaller spaces when none of the candidates are clear.
     @Override

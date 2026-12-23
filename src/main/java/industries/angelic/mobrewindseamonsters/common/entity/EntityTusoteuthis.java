@@ -88,7 +88,7 @@ public final class EntityTusoteuthis extends EntityOceanGiant implements IMob {
     }
 
     @Override
-    protected boolean blockedBelow(double dy) {
+    protected boolean blockedVertically(double dy) {
         return BEHAVIOR.clearance()
             .wayBlocked(this, 0, dy, 0);
     }

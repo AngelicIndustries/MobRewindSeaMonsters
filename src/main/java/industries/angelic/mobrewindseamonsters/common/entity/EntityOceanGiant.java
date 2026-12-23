@@ -126,11 +126,11 @@ public abstract class EntityOceanGiant extends EntityOceanPredator implements IE
 
     protected abstract long blockedParts();
 
-    protected abstract boolean blockedBelow(double dy);
+    protected abstract boolean blockedVertically(double dy);
 
     @Override
     public void moveEntity(double dx, double dy, double dz) {
-        if (dy < 0 && !worldObj.isRemote && isInWater() && blockedBelow(dy)) dy = motionY = 0;
+        if (dy != 0 && !worldObj.isRemote && isInWater() && blockedVertically(dy)) dy = motionY = 0;
         super.moveEntity(dx, dy, dz);
     }
 

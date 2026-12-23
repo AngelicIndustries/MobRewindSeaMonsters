@@ -27,7 +27,7 @@ public final class EntityWhale extends EntityFilterFeeder {
     }
 
     @Override
-    protected boolean blockedBelow(double dy) {
+    protected boolean blockedVertically(double dy) {
         return BEHAVIOR.clearance()
             .wayBlocked(this, 0, dy, 0);
     }
