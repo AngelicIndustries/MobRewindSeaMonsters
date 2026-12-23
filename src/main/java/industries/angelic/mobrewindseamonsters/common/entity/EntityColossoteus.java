@@ -1469,13 +1469,13 @@ public final class EntityColossoteus extends EntityMob
      */
     private void rangedHit(EntityLivingBase attacker) {
         if (noAI || attacker == this || !eligible(attacker)) return;
+        if (!retreating && ColossoteusGoals.canReach(this, attacker)) return;
         shooter = attacker;
         threat = Vec3.createVectorHelper(attacker.posX, attacker.posY, attacker.posZ);
         if (retreating) {
             hitWhileRetreating = true;
             return;
         }
-        if (ColossoteusGoals.canReach(this, attacker)) return;
         retreating = true;
         shotAt = Vec3.createVectorHelper(posX, posY, posZ);
         comeBackTicks = 0;
@@ -1502,6 +1502,7 @@ public final class EntityColossoteus extends EntityMob
         if (getAttackTarget() == shooter) setAttackTarget(null);
         comeBackTicks = shotAt == null ? 0 : ColossoteusCombatRules.COME_BACK;
         traceCombat("RETREAT_END", "shooter=" + (shooter == null ? -1 : shooter.getEntityId()));
+        shooter = null;
     }
 
     /** Where it was shot from out of its reach, while it is coming back there after its retreat, or null. */

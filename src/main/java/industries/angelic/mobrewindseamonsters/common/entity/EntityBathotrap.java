@@ -1,7 +1,6 @@
 package industries.angelic.mobrewindseamonsters.common.entity;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -89,32 +88,32 @@ public final class EntityBathotrap extends EntitySeafloor implements IMob {
                 0);
             return;
         }
+        for (Object o : worldObj.playerEntities) {
+            EntityPlayerMP player = (EntityPlayerMP) o;
+            double dx = posX - player.posX, dy = posY - player.posY, dz = posZ - player.posZ;
+            double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (distance > 12 || distance < .001
+                || !player.isEntityAlive()
+                || !player.isInWater()
+                || player.theItemInWorldManager.getGameType() != WorldSettings.GameType.SURVIVAL
+                || player.capabilities.disableDamage
+                || player.ridingEntity != null) continue;
+            // Move each diver independently. Velocity keeps solid block collision and camera control.
+            pull(player, dx, dy, dz, .1 / Math.max(.1, distance));
+            player.velocityChanged = true;
+        }
         AxisAlignedBB catchArea = AxisAlignedBB
             .getBoundingBox(posX - 5, posY - 5, posZ - 5, posX + 5, posY + 5, posZ + 5);
-        for (Object o : worldObj.getEntitiesWithinAABBExcludingEntity(this, boundingBox.expand(12, 12, 12))) {
-            if (!(o instanceof EntityLivingBase)) continue;
-            EntityLivingBase victim = (EntityLivingBase) o;
-            if (!victim.isEntityAlive() || !victim.isInWater()) continue;
-            double dx = posX - victim.posX, dy = posY - victim.posY, dz = posZ - victim.posZ;
-            if (victim instanceof EntityPlayerMP) {
-                EntityPlayerMP player = (EntityPlayerMP) victim;
-                if (player.theItemInWorldManager.getGameType() != WorldSettings.GameType.SURVIVAL
-                    || player.capabilities.disableDamage
-                    || player.ridingEntity != null) continue;
-                double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                if (distance > 12 || distance < .001) continue;
-                // Move each diver independently. Velocity keeps solid block collision and camera control.
-                pull(player, dx, dy, dz, .1 / Math.max(.1, distance));
-                player.velocityChanged = true;
-            } else if (victim.boundingBox.intersectsWith(catchArea)
+        for (Object o : worldObj.getEntitiesWithinAABB(EntityOceanFish.class, catchArea)) {
+            Entity victim = (Entity) o;
+            if (victim.isEntityAlive() && victim.isInWater()
                 && (victim instanceof EntityOctus || victim instanceof EntityGlowFish
                     || victim instanceof EntityCrab
                     || victim instanceof EntityPanderodus
                     || victim instanceof EntityEurypterid
                     || victim instanceof EntityGoldfish
-                    || victim instanceof EntityCookieCutterShark)) {
-                        pull(victim, dx, dy, dz, 1.0 / 23);
-                    }
+                    || victim instanceof EntityCookieCutterShark))
+                pull(victim, posX - victim.posX, posY - victim.posY, posZ - victim.posZ, 1.0 / 23);
         }
     }
 

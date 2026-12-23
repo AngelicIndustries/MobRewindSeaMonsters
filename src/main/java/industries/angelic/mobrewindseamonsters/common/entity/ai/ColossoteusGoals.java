@@ -452,8 +452,8 @@ public final class ColossoteusGoals {
     /** {@link #standoff(EntityColossoteus, EntityLivingBase)}, passing over spots within 2 blocks of those given. */
     static double[] standoff(EntityColossoteus mob, EntityLivingBase target, List<double[]> passOver) {
         List<double[]> spots = new ArrayList<>();
-        // Why spots were passed over, for its trace: no water, no room, out of sight, its body in the bank.
-        int[] passed = new int[4];
+        // Why spots were passed over, for its trace: no water, no room, out of sight, its body in the bank, no strike.
+        int[] passed = new int[5];
         int span = MathHelper.ceiling_float_int(mob.height);
         // Within 8 blocks of them, from where a breach reaches without a long surge; out to 12 where nothing nearer
         // will do, as up a shelving beach, where its body fits under the surface only that far out and its lunge slides
@@ -483,10 +483,28 @@ public final class ColossoteusGoals {
                 passed[1]++;
                 continue;
             }
+            double tx = target.posX - (bx + .5), tz = target.posZ - (bz + .5);
+            float yaw = (float) Math.toDegrees(Math.atan2(tz, tx)) - 90;
+            // A spot it would come to facing the prey wants no turn there, where its long body may have no room.
+            double ax = bx + .5 - mob.posX, az = bz + .5 - mob.posZ;
+            float arrival = (float) Math.toDegrees(Math.atan2(az, ax)) - 90;
+            double score = (surface - (y + mob.height)) * 4 - Math.sqrt(mob.getDistanceSq(bx + .5, y, bz + .5))
+                - Math.abs(MathHelper.wrapAngleTo180_float(yaw - arrival)) / 5
+                - (r > 8 ? 1000 : 0);
+            spots.add(new double[] { bx + .5, y, bz + .5, score, yaw, surface });
+        }
+        spots.sort((p, q) -> Double.compare(q[3], p[3]));
+        // The best it could lunge from at all; none, and it closes in. Sight and room are costly to check, so only
+        // until one passes.
+        for (double[] spot : spots) {
+            boolean over = false;
+            for (double[] bad : passOver)
+                if ((spot[0] - bad[0]) * (spot[0] - bad[0]) + (spot[2] - bad[2]) * (spot[2] - bad[2]) < 4) over = true;
+            if (over) continue;
             // In sight from the water above the spot, as its lunge takes them: from deep under, a shelving bed
             // between hides them.
             if (mob.worldObj.rayTraceBlocks(
-                Vec3.createVectorHelper(bx + .5, surface + .5, bz + .5),
+                Vec3.createVectorHelper(spot[0], spot[5] + .5, spot[2]),
                 Vec3.createVectorHelper(target.posX, target.posY + target.getEyeHeight(), target.posZ),
                 false) != null) {
                 passed[2]++;
@@ -495,29 +513,16 @@ public final class ColossoteusGoals {
             // Its whole body has to fit there facing them, with a block to spare ahead for its jaws' swing: its
             // head reaches well past its root, and a spot by the bank that fits its root alone leaves its head in
             // the bank.
-            double tx = target.posX - (bx + .5), tz = target.posZ - (bz + .5);
+            double tx = target.posX - spot[0], tz = target.posZ - spot[2];
             double tl = Math.max(.001, Math.sqrt(tx * tx + tz * tz));
-            float yaw = (float) Math.toDegrees(Math.atan2(tz, tx)) - 90;
             // Its tail trails its path, wherever it is now, so only its head, jaw, body and fins are checked there.
-            if ((mob.partsInBlocksAt(bx + .5 + tx / tl, y, bz + .5 + tz / tl, yaw, 0, 0) & RIGID) != 0) {
+            if ((mob.partsInBlocksAt(spot[0] + tx / tl, spot[1], spot[2] + tz / tl, (float) spot[4], 0, 0) & RIGID)
+                != 0) {
                 passed[3]++;
                 continue;
             }
-            // A spot it would come to facing the prey wants no turn there, where its long body may have no room.
-            double ax = bx + .5 - mob.posX, az = bz + .5 - mob.posZ;
-            float arrival = (float) Math.toDegrees(Math.atan2(az, ax)) - 90;
-            double score = (surface - (y + mob.height)) * 4 - Math.sqrt(mob.getDistanceSq(bx + .5, y, bz + .5))
-                - Math.abs(MathHelper.wrapAngleTo180_float(yaw - arrival)) / 5
-                - (r > 8 ? 1000 : 0);
-            spots.add(new double[] { bx + .5, y, bz + .5, score, yaw });
-        }
-        spots.sort((p, q) -> Double.compare(q[3], p[3]));
-        // The best it could lunge from at all; none, and it closes in.
-        for (double[] spot : spots) {
-            boolean over = false;
-            for (double[] bad : passOver)
-                if ((spot[0] - bad[0]) * (spot[0] - bad[0]) + (spot[2] - bad[2]) * (spot[2] - bad[2]) < 4) over = true;
-            if (!over && holdStrike(mob, target, spot[0], spot[2]) != null) return spot;
+            if (holdStrike(mob, target, spot[0], spot[2]) != null) return spot;
+            passed[4]++;
         }
         if (mob.diagnostics.enabled()) mob.traceCombat(
             "NO_STANDOFF",
@@ -529,7 +534,7 @@ public final class ColossoteusGoals {
                 + " inBank="
                 + passed[3]
                 + " noStrike="
-                + spots.size());
+                + passed[4]);
         return null;
     }
 
