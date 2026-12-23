@@ -9,7 +9,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
@@ -242,11 +241,7 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
         if (!exposed && (above == 0 || !worldObj.isAirBlock(x, y + above, z))) return false;
         if (worldObj.getBlock(x, y - 1, z)
             .getMaterial() != Material.water) return false;
-        return exposed || worldObj
-            .getEntitiesWithinAABB(
-                EntityPlayer.class,
-                AxisAlignedBB.getBoundingBox(posX - 30, posY - 30, posZ - 30, posX + 30, posY + 30, posZ + 30))
-            .isEmpty();
+        return exposed || worldObj.getClosestPlayerToEntity(this, 30) == null;
     }
 
     @Override

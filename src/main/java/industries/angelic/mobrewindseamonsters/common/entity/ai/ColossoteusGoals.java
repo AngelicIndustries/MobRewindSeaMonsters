@@ -918,6 +918,7 @@ public final class ColossoteusGoals {
             mob.setSwimDepth(ColossoteusMotor.Depth.ENGAGE);
             aimTicks++;
             EntityLivingBase target = mob.getAttackTarget();
+            if (target == null) return;
             // It keeps chasing a boat while it charges, as a stationary windup lets a boat pull away every few seconds;
             // opening on prey in the water, it holds off once near and lines up. It rises as far as its engaging
             // depth, so the shot at prey near the surface stays shallow enough to aim.
