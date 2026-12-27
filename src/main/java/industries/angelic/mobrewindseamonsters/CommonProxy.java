@@ -25,8 +25,7 @@ public class CommonProxy {
             throw new IllegalStateException("Unable to register the Sea Monsters configuration", exception);
         }
         MobLocomotion.protectPackage("industries.angelic.mobrewindseamonsters.common.entity");
-        PotionSlots.ensureCapacity(128);
-        new PotionSlots("config/mobrewindseamonsters/mobrewindseamonsters.cfg")
+        PotionSlots.forRegistry("config/mobrewindseamonsters/mobrewindseamonsters.cfg", 128)
             .add("mobs.electricShockPotionId", SeaMonstersConfig.electricShockPotionId, 1, 127)
             .add("mobs.mothersCallPotionId", SeaMonstersConfig.mothersCallPotionId, 1, 127)
             .add("mobs.leechInfectionPotionId", SeaMonstersConfig.leechInfectionPotionId, 1, 127)

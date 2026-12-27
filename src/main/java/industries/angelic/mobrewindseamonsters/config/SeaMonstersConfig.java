@@ -228,9 +228,8 @@ public final class SeaMonstersConfig {
     @Config.RequiresMcRestart
     public static int electrophorusSpawnWeight = 14;
 
-    @Config.Comment("Electric Shock potion ID. Use the same free slot on server and client.")
+    @Config.Comment("Electric Shock potion ID. Use the same free slot on server and client. Use 1 to 127, or higher with the EndlessIDs potion module.")
     @Config.DefaultInt(43)
-    @Config.RangeInt(min = 1, max = 127)
     @Config.RequiresMcRestart
     public static int electricShockPotionId = 43;
 
@@ -396,15 +395,13 @@ public final class SeaMonstersConfig {
     @Config.RequiresMcRestart
     public static int plesiosaurSpawnWeight = 14;
 
-    @Config.Comment("Use the same free potion slot on server and client.")
+    @Config.Comment("Use the same free potion slot on server and client. Use 1 to 127, or higher with the EndlessIDs potion module.")
     @Config.DefaultInt(44)
-    @Config.RangeInt(min = 1, max = 127)
     @Config.RequiresMcRestart
     public static int mothersCallPotionId = 44;
 
-    @Config.Comment("Use the same free potion slot on server and client.")
+    @Config.Comment("Use the same free potion slot on server and client. Use 1 to 127, or higher with the EndlessIDs potion module.")
     @Config.DefaultInt(45)
-    @Config.RangeInt(min = 1, max = 127)
     @Config.RequiresMcRestart
     public static int leechInfectionPotionId = 45;
 

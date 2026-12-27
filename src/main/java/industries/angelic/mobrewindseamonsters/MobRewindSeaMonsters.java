@@ -45,18 +45,23 @@ public class MobRewindSeaMonsters {
 
     public MobRewindSeaMonsters() {
         // FML cannot order hash snapshots by release date. Check for the shared mob APIs.
-        for (String api : new String[] { "entity/PotionSlots", "entity/body/PosableBones", "entity/body/PartSlabs",
-            "entity/tune/Selectors", "core/nav/Footprint", "core/nav/Level" }) {
-            if (MobRewindSeaMonsters.class.getResource("/industries/angelic/behavioral/" + api + ".class") != null)
-                continue;
+        try {
+            ClassLoader loader = MobRewindSeaMonsters.class.getClassLoader();
+            Class.forName("industries.angelic.behavioral.entity.PotionSlots", false, loader)
+                .getMethod("forRegistry", String.class, int.class);
+            for (String api : new String[] { "entity.body.PosableBones", "entity.body.PartSlabs",
+                "entity.tune.Selectors", "core.nav.Footprint", "core.nav.Level" }) {
+                Class.forName("industries.angelic.behavioral." + api, false, loader);
+            }
+        } catch (ReflectiveOperationException e) {
             LOG.error(
-                "Sea Monsters needs Behavioral 2ea3377-snapshot or a compatible later build. Found {}.",
+                "Sea Monsters needs Behavioral 53108de-snapshot or a compatible later build. Found {}.",
                 Loader.instance()
                     .getIndexedModList()
                     .get("behavioral")
                     .getVersion());
             throw new MissingModsException(
-                Collections.singleton(VersionParser.parseVersionReference("behavioral@[2ea3377-snapshot]")));
+                Collections.singleton(VersionParser.parseVersionReference("behavioral@[53108de-snapshot]")));
         }
     }
 
