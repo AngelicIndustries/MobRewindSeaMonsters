@@ -7,6 +7,10 @@
 | Riffhead | 300 | 10 | None | 11 | 2-5 | Deep Ocean |
 | Tusoteuthis | 250 | 5 | 15 | 8 | 1 | Deep Ocean |
 | Dunkleosteus | 120 | 25 | 18 | 10 | 1 | Deep Ocean |
+| Swordfish | 20 | 3 | 6 | 17 | 3-8 | Non-cold oceans |
+| Narwhal | 30 | 3 | 6 | 16 | 2-7 | Frozen Ocean |
+| Whale Shark | 70 | 5 | None | 14 | 1-4 | Non-cold oceans |
+| Giant Siphonophore | 60 | 0 | Shock | 12 | 1 | Deep Ocean |
 
 Attack damage is on Normal before armor. Each species has a spawn weight in the mobs config.
 Set its weight to zero and restart to disable natural spawns. Tusoteuthis and Dunkleosteus
@@ -60,3 +64,28 @@ Otherwise 25 armor would stop all ordinary weapon damage in 1.7.10.
 A player kill drops meat, scales and teeth, with chances for iron, shells, pearls and an 80%
 chance of a skull. Place the skull facing any of six directions and use a pickaxe to recover it.
 The block displaces water in 1.7.10.
+
+## Swordfish and Narwhal
+
+Swordfish hunt both clownfish, Blue Tang, Goldfish and Glow Fish. A passing Swordfish can cut
+a diver for three damage even when chasing another fish. It drops one to three raw fish meat,
+zero or two scales and up to two fins on a player kill. Its setting is `swordfishSpawnWeight`.
+
+Narwhals leave divers alone until attacked. A hit alerts the pod. The tusk reaches three blocks
+and a Narwhal can deal four extra damage on contact with its target. Player kills yield one to
+seven raw fish meat, up to three scales and up to two bone meal. Use `narwhalSpawnWeight`.
+
+Both contact attacks have a 5% chance per tick and can be blocked. The tusk, trunk and flukes
+of a Narwhal have separate hitboxes. Use F3+B to see them.
+
+## Whale Shark and Giant Siphonophore
+
+Both flee when hit. You can strike the Whale Shark along its body and tail. Three in ten have
+the second skin. They drop three or six raw fish meat, two or five scales and occasionally
+a fin on a player kill. Use `whaleSharkSpawnWeight`.
+
+Look for a glowing Giant Siphonophore at least 33 blocks below the water surface at light
+level seven or lower. It draws its loops in near obstacles. An empty-handed hit causes five
+seconds of Electric Shock. Unblocked contact has a 5% chance per tick to do the same. More hits
+do not extend the shock. A player kill can yield up to four glowstone dust and six Natural Toxin.
+Use `giantSiphonophoreSpawnWeight`.

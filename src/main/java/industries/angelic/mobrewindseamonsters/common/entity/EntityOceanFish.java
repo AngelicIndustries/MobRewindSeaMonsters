@@ -71,6 +71,7 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
     private AnimatableInstanceCache cache;
     private final RawAnimation swim, idle;
     private final String hurtSound, deathSound;
+    private final boolean swimsAtRest;
     private final int armor;
     private int dryTicks, swimTicks;
     private boolean killedByPlayer;
@@ -95,12 +96,13 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
         this.deathSound = deathSound;
         this.armor = armor;
         experienceValue = xp;
+        swimsAtRest = "swordfish".equals(id) || "narwhal".equals(id)
+            || "whale_shark".equals(id)
+            || "giant_siphonophore".equals(id);
         swim = RawAnimation.begin()
             .thenLoop("animation." + id + ".swim");
-        // Basilosaurus has no idle clip. Leave the bones in the bind pose.
-        idle = "basilosaurus".equals(id) ? null
-            : RawAnimation.begin()
-                .thenLoop("animation." + id + ".idle");
+        idle = RawAnimation.begin()
+            .thenLoop("animation." + id + ".idle");
     }
 
     @Override
@@ -129,6 +131,13 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
     @Override
     public int getTotalArmorValue() {
         return armor;
+    }
+
+    protected final float modernArmor(DamageSource source, float damage) {
+        if (source.isUnblockable()) return damage;
+        float armor = getTotalArmorValue();
+        float effective = MathHelper.clamp_float(armor - damage * .5F, armor * .2F, 20);
+        return damage * (1 - effective / 25);
     }
 
     @Override
@@ -182,13 +191,18 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
         // Apply through normal travel so the bed and the rear clearance guard can stop a dive.
         if (isEntityAlive() && shouldSubmerge()) motionY = Math.min(motionY, -.1);
         moveEntity(motionX, motionY, motionZ);
-        motionX *= .8;
+        double drag = waterDrag();
+        motionX *= drag;
         motionY = motionY * .8 - .005;
-        motionZ *= .8;
+        motionZ *= drag;
+    }
+
+    protected double waterDrag() {
+        return .8;
     }
 
     protected RawAnimation movementClip() {
-        return isInWater() && swimTicks > 0 ? swim : idle;
+        return isInWater() && (swimsAtRest || swimTicks > 0) ? swim : idle;
     }
 
     @Override

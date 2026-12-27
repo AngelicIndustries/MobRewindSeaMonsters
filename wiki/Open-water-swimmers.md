@@ -36,7 +36,7 @@ behind a long fish can still block its descent.
 | Puffer | 30 | 2 | Ocean | 15 | 1-4 | `pufferSpawnWeight` |
 | Sea Horse | 5 | 0 | Ocean | 15 | 4-20 | `seaHorseSpawnWeight` |
 | Alligator Gar | 15 | 0 | River, Swampland, Taiga, Mega Taiga and their hills | 30 | 1-4 | `alligatorGarSpawnWeight` |
-| Jellyfish | 10 | 0 | Overworld oceans and dark water below Y 30 | 40 | 13-30 | `jellyfishSpawnWeight` |
+| Jellyfish | 10 | 0 | Overworld oceans and deep, dark cave pools | 40 | 13-30 | `jellyfishSpawnWeight` |
 | Sea Snake | 20 | 2 | Ocean, Beach and River | 12 | 2-6 | `seaSnakeSpawnWeight` |
 | Eurypterid | 15 | 3 | Deep Ocean and Frozen Ocean | 22 | 6-10 | `eurypteridSpawnWeight` |
 | Ammonite | 20 | 10 | Deep Ocean | 15 | 2-6 | `ammonitaSpawnWeight` |
@@ -140,7 +140,8 @@ water for an unblocked survival player. Use a sword to block in 1.7.10.
 | Reaverfish | 6 | 5 | It follows rowing players and hunts Tuna and Puffer. The purple variant appears 40% of the time. |
 
 Sea Snake and Eurypterid can survive on land. Jellyfish can also spawn outside oceans in
-unlit, covered water below Y 30. Ammonite uses the original ID `ammonita`. The backport uses
+unlit, covered water at least 34 blocks below the local surface.
+Ammonite uses the original ID `ammonita`. The backport uses
 small clouds of vanilla smoke for squid ink. Orthoceras keeps its tentacles forward through
 the idle and swim transitions.
 
@@ -250,7 +251,7 @@ can also back up to reach a waypoint between its jaws and the middle of its body
 
 ## Implementation notes
 
-The original 1.7.2 release uses a 10° yaw step and a 5° pitch step. The swimmer motor normalizes forward
+Thalassophobia 1.8 uses a 10-degree yaw step and a 5-degree pitch step. The swimmer motor normalizes forward
 and vertical input together before accelerating, including the Basking Shark's 30× panic request. The
 legacy knockback resistance attribute caps at 1, which gives the shark full resistance. All 33 models
 and their idle and swim clips load directly from the original jar. All 33 ignore currents.

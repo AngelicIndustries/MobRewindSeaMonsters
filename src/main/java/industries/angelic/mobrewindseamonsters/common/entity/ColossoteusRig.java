@@ -171,21 +171,15 @@ public final class ColossoteusRig {
             -cos * facing.x + sin * facing.z, facing.y, -sin * facing.x - cos * facing.z };
     }
 
-    /** Its gape and the way its head faces, as {@link #mouth}, were it pitched so with its swim as it is now. */
+    /** Use the same swimming pose as the bank clearance check, even when lurking at idle. */
     public double[] mouthAt(EntityColossoteus mob, float pitch) {
-        float old = mob.rotationPitch, oldPrev = mob.prevRotationPitch;
-        mob.rotationPitch = mob.prevRotationPitch = pitch;
-        try {
-            return mouth(mob, pose(mob, 1, false));
-        } finally {
-            mob.rotationPitch = old;
-            mob.prevRotationPitch = oldPrev;
-        }
+        double loop = mob.animationTime(1) + mob.getEntityId() * 17D;
+        return mouth(mob, planPose(0, loop, pitch, EntityColossoteus.MIN_STROKE));
     }
 
     /** The tail bones, front to back, and the bone each hangs from. */
     private static final String[] TAIL = { "bone", "bone2", "bone3" }, TAIL_PARENT = { "body", "bone", "bone2" };
-    /** The far end of bone3, the tip of its tail, in its own geometry, blocks. */
+    /** Centerline at the trailing edge of the flukes, in its own geometry, blocks. */
     private static final Vector3f TIP = new Vector3f(0, 26.89F / 16, 181.35F / 16);
 
     /**
@@ -264,19 +258,14 @@ public final class ColossoteusRig {
         return out;
     }
 
-    /**
-     * Folds its fins back flat along its flanks as far as {@code fold}, 0 spread and 1 flat, as a fish draws its fins
-     * in
-     * to slip through a gap: the right fin turns about its own up axis, the left, whose bone the model rolls on its
-     * side, about its own across axis, and both tuck in a little.
-     */
+    /** Both fin pivots are upright. Mirror the sweep and tuck across the body. */
     public static void applyFold(ModelPose pose, float fold) {
         if (fold <= 0) return;
         float sweep = FOLD_SWEEP * fold, tuck = FOLD_TUCK * fold;
         pose.get("f1")
             .ifPresent(fin -> fin.setRotation(fin.getRotX(), fin.getRotY() + sweep, fin.getRotZ() + tuck));
         pose.get("f2")
-            .ifPresent(fin -> fin.setRotation(fin.getRotX() - sweep, fin.getRotY(), fin.getRotZ() - tuck));
+            .ifPresent(fin -> fin.setRotation(fin.getRotX(), fin.getRotY() - sweep, fin.getRotZ() - tuck));
     }
 
     /** How far its fins turn back to lie flat along its flanks, and tuck in, radians. */
@@ -414,6 +403,12 @@ public final class ColossoteusRig {
         return centers;
     }
 
+    // The flukes are a child of bone3. Keep them in the last tail segment for damage and clearance.
+    private static int partIndex(String bone) {
+        return Arrays.asList(PARTS)
+            .indexOf("group".equals(bone) ? "bone3" : bone);
+    }
+
     /** Tight per-bone world-oriented AABBs, including the original cube and hierarchy transforms. */
     public double[][] bounds(ModelPose pose, float yaw) {
         double[][] bounds = new double[PARTS.length][6];
@@ -425,8 +420,7 @@ public final class ColossoteusRig {
         int[] current = { -1 };
         // This is Salamander's CPU vertex emitter, not its OpenGL renderer. One traversal, no tessellator.
         GeoModelRenderer.render(model, pose, bone -> {
-            current[0] = Arrays.asList(PARTS)
-                .indexOf(bone.name());
+            current[0] = partIndex(bone.name());
             return current[0] >= 0;
         }, (x, y, z, u, v, nx, ny, nz, r, g, b, a) -> {
             double[] box = bounds[current[0]];
@@ -468,8 +462,7 @@ public final class ColossoteusRig {
     public List<TreeMap<Integer, double[]>> modelSlabs(ModelPose pose) {
         PartSlabs slabs = new PartSlabs(PARTS.length, SLAB);
         GeoModelRenderer.render(model, pose, bone -> {
-            int part = Arrays.asList(PARTS)
-                .indexOf(bone.name());
+            int part = partIndex(bone.name());
             slabs.part(part);
             return part >= 0;
         }, (x, y, z, u, v, nx, ny, nz, r, g, b, a) -> slabs.vertex(x, y + .01, z), 1, 1, 1, 1);
@@ -621,8 +614,7 @@ public final class ColossoteusRig {
             lift(pose);
             applyPitch(pose, pitch);
             GeoModelRenderer.render(model, pose, bone -> {
-                current[0] = Arrays.asList(PARTS)
-                    .indexOf(bone.name());
+                current[0] = partIndex(bone.name());
                 slabs.part(current[0]);
                 return current[0] >= 0;
             }, (x, y, z, u, v, nx, ny, nz, r, g, b, a) -> {

@@ -13,6 +13,7 @@ import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 public final class EntityJellyfish extends EntityVariantFish implements IMob {
 
     public static final Behavior<EntityJellyfish> BEHAVIOR = swimming(1.5, 0);
+    private static final int MIN_CAVE_DEPTH = 34;
 
     public EntityJellyfish(World world) {
         super(
@@ -61,7 +62,9 @@ public final class EntityJellyfish extends EntityVariantFish implements IMob {
         BiomeGenBase biome = worldObj.getBiomeGenForCoords(x, z);
         if (biome == BiomeGenBase.ocean || biome == BiomeGenBase.deepOcean || biome == BiomeGenBase.frozenOcean)
             return true;
-        return y < 30 && !worldObj.canBlockSeeTheSky(x, y, z) && worldObj.getBlockLightValue(x, y, z) == 0;
+        // Count the ground over cave pools too. The pool itself can be shallow.
+        return worldObj.getHeightValue(x, z) - y >= MIN_CAVE_DEPTH && !worldObj.canBlockSeeTheSky(x, y, z)
+            && worldObj.getBlockLightValue(x, y, z) == 0;
     }
 
     @Override

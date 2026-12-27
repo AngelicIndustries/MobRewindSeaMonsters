@@ -13,7 +13,15 @@ public final class OceanFishMotor implements Motor {
 
     private final EntityOceanFish fish;
 
+    private final boolean smallStrokes;
+    private double driftX, driftY, driftZ;
+
     public OceanFishMotor(EntityOceanFish fish) {
+        this(fish, false);
+    }
+
+    public OceanFishMotor(EntityOceanFish fish, boolean smallStrokes) {
+        this.smallStrokes = smallStrokes;
         this.fish = fish;
     }
 
@@ -26,7 +34,17 @@ public final class OceanFishMotor implements Motor {
 
     @Override
     public void commit(Move move) {
-        if (!prepare(move)) return;
+        if (!prepare(move)) {
+            driftX = driftY = driftZ = 0;
+            return;
+        }
+        // Vanilla clears each component below .005. A siphonophore's entire diagonal
+        // stroke falls below it, so carry the small remainder through the next stroke.
+        if (smallStrokes) {
+            if (fish.motionX == 0 && Math.abs(driftX) < .005) fish.motionX = driftX;
+            if (fish.motionZ == 0 && Math.abs(driftZ) < .005) fish.motionZ = driftZ;
+            if (fish.motionY == .005 && !fish.isCollidedVertically) fish.motionY = driftY;
+        }
         double dx = move.x() - fish.posX, dz = move.z() - fish.posZ, dy = move.y() - fish.posY;
         double horizontal = Math.hypot(dx, dz);
         if (horizontal < 1e-6 && Math.abs(dy) < 1e-6) return;
@@ -35,6 +53,11 @@ public final class OceanFishMotor implements Motor {
         float pitch = (float) -Math.toDegrees(Math.atan2(dy, horizontal));
         fish.rotationPitch = Angles.approach(fish.rotationPitch, MathHelper.clamp_float(pitch, -85, 85), 5);
         propel(move, dy, 1);
+        if (smallStrokes) {
+            driftX = fish.motionX * .8;
+            driftY = fish.motionY * .8;
+            driftZ = fish.motionZ * .8;
+        }
     }
 
     void propel(Move move, double dy, double forwardThrust) {

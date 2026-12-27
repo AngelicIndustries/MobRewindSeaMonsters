@@ -45,7 +45,7 @@ public final class RenderColossoteus extends GeoEntityRenderer<EntityColossoteus
             if (!warned) {
                 warned = true;
                 MobRewindSeaMonsters.LOG.warn(
-                    "The Thalassophobia jar is missing, so the Colossoteus is drawn as a placeholder. Put Thalassophobia-forge-1.20.1-1.7.2.jar in the mods folder and restart.");
+                    "The Thalassophobia jar is missing, so the Colossoteus is drawn as a placeholder. Put Thalassophobia-forge-1.20.1-1.8.jar in depensurer/jars and restart.");
             }
             missingAssets.setRenderManager(RenderManager.instance);
             missingAssets.doRender(entity, x, y, z, yaw, partialTicks);

@@ -5,7 +5,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.IEntityMultiPart;
 import net.minecraft.entity.boss.EntityDragonPart;
 import net.minecraft.util.DamageSource;
-import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
 import industries.angelic.behavioral.entity.Behavior;
@@ -23,7 +22,7 @@ public abstract class EntityOceanGiant extends EntityOceanPredator implements IE
 
     protected EntityOceanGiant(World world, String id, String sounds, float width, float height, int armor, int xp,
         String... skins) {
-        super(
+        this(
             world,
             id,
             "alpha_reaverfish".equals(sounds) ? FishSounds.DOMAIN + ":entity.elder_guardian.hurt"
@@ -34,7 +33,13 @@ public abstract class EntityOceanGiant extends EntityOceanPredator implements IE
             height,
             armor,
             xp,
+            true,
             skins);
+    }
+
+    protected EntityOceanGiant(World world, String id, String hurt, String death, float width, float height, int armor,
+        int xp, boolean attacks, String... skins) {
+        super(world, id, hurt, death, width, height, armor, xp, attacks, skins);
         // RenderGlobal tests just the front box, even when the tail fills the screen.
         ignoreFrustumCheck = true;
         parts = GiantPart.create(this, id);
@@ -72,6 +77,13 @@ public abstract class EntityOceanGiant extends EntityOceanPredator implements IE
         double yaw = Math.toRadians(rotationYaw), pitch = Math.toRadians(rotationPitch);
         double sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
         for (GiantPart part : parts) part.place(sy, cy, sp, cp);
+    }
+
+    // Short rigid bodies can use the hit sections themselves for clearance.
+    final void sections(BodyPose pose, BodyShape.Parts out) {
+        double yaw = Math.toRadians(pose.yaw), pitch = Math.toRadians(pose.pitch);
+        double sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
+        for (GiantPart part : parts) part.project(sy, cy, sp, cp, out);
     }
 
     protected static <E extends EntityOceanGiant> Behavior<E> longBody(Behavior.Builder<E> brain, double pivot,
@@ -118,13 +130,13 @@ public abstract class EntityOceanGiant extends EntityOceanPredator implements IE
     // Dunkleosteus completely immune to weapons.
     @Override
     protected float applyArmorCalculations(DamageSource source, float damage) {
-        if (source.isUnblockable()) return damage;
-        float armor = getTotalArmorValue();
-        float effective = MathHelper.clamp_float(armor - damage * .5F, armor * .2F, 20);
-        return damage * (1 - effective / 25);
+        return modernArmor(source, damage);
     }
 
-    protected abstract long blockedParts();
+    // Only the long trunk guard needs to restore its length after an obstructed spawn.
+    protected long blockedParts() {
+        return 0;
+    }
 
     protected abstract boolean blockedVertically(double dy);
 

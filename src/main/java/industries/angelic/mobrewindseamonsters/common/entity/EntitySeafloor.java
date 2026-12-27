@@ -32,7 +32,7 @@ public abstract class EntitySeafloor extends EntityOceanPredator {
             .thenLoop("animation." + id + ".idle");
         walk = walks ? RawAnimation.begin()
             .thenLoop("animation." + id + ".walk") : null;
-        boolean crab = "crab".equals(id) || "yeti_crab".equals(id);
+        boolean crab = "crab".equals(id) || "yeti_crab".equals(id) || "japanese_spider_crab".equals(id);
         aggressive = crab ? RawAnimation.begin()
             .thenLoop("animation." + id + ".aggressive") : null;
         grace = crab || "sea_sludge".equals(id);
@@ -101,7 +101,7 @@ public abstract class EntitySeafloor extends EntityOceanPredator {
             if (isJumping && onGround && isCollidedHorizontally) motionY = .29;
         } else motionX = motionZ = 0;
         moveEntity(motionX, motionY, motionZ);
-        // The two crabs and Sea Sludge continuously renew Dolphin's Grace in water.
+        // The crabs and Sea Sludge continuously renew Dolphin's Grace in water.
         double drag = grace ? .96 : .8;
         motionX *= drag;
         motionZ *= drag;

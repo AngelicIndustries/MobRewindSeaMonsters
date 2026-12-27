@@ -20,6 +20,9 @@ public class SeaMonstersGameTestsMod {
     public void init(FMLInitializationEvent event) {
         GameTests.register(SeaMonstersColossoteusGameTests.class);
         GameTests.register(SeaMonstersOceanGameTests.class);
+        GameTests.register(SeaMonstersFishGameTests.class);
+        GameTests.register(SeaMonstersFishCrowdGameTests.class);
+        GameTests.register(SeaMonstersShoalGameTests.class);
         GameTests.register(ColossoteusScenesGameTests.class);
     }
 }

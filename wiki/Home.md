@@ -6,13 +6,14 @@ A backport of [Thalassophobia](https://modrinth.com/mod/thalasophobia) to Minecr
 
 Sea Monsters reads models, textures and sounds from the original jar.
 [Dep Ensurer](https://github.com/AngelicIndustries/DepEnsurer)
-downloads the original Thalassophobia 1.7.2 jar from Modrinth or CurseForge on first launch, checks its hash, and
-serves the files listed as `depensurer.thalassophobia.include` in `gradle.properties`. Without the jar the mobs stay
-out of the game.
+downloads [Thalassophobia 1.8 for Forge 1.20.1](https://www.curseforge.com/minecraft/mc-mods/thalassophobia/files/8302577)
+on first launch or upgrade and verifies its SHA-1. You can leave the old 1.7.2 jar in the cache.
+Sea Monsters reads the geometry and animations directly. Dep Ensurer serves the textures and sounds
+listed in `gradle.properties`. Without the jar the mobs stay out of the game.
 
-The CurseForge build of Dep Ensurer has no downloader. For that build or an offline installation, copy
-`depensurer/jars/Thalassophobia-forge-1.20.1-1.7.2.jar` from a working instance into the same folder
-on each client and the server.
+The CurseForge build of Dep Ensurer has no downloader. For that build or an offline installation,
+put `Thalassophobia-forge-1.20.1-1.8.jar` in `depensurer/jars/` on each client and the server.
+Keep it out of `mods/`.
 
 For the swimmers' vanilla sounds, the client downloads individual files from Mojang with the bundled
 [MCLib Asset Director](https://github.com/makamys/MCLib/wiki/AssetDirector). No separate installation is needed.
@@ -20,9 +21,11 @@ For the swimmers' vanilla sounds, the client downloads individual files from Moj
 ## Mobs
 
 * Adult Colossoteus
+* [Reef, deep-water and freshwater fish](Fish.md) include Clownfish, Black Clownfish, Blue Tang, Lionfish, Moray Eel, Barracuda, Coelacanth, Viperfish and Arapaima.
 * [Marine reptiles and other hunters](Marine-reptiles.md) include Alpha Reaverfish, Archelon, Baby Colossoteus, Basilosaurus, Hesperornis, the rideable Ichthyosaurus, Leech, Liopleurodon, Mosasaurus and Plesiosaur.
+* [Swordfish, Narwhal, Whale Shark and Giant Siphonophore](Ocean-giants.md#swordfish-and-narwhal) range from warm seas to frozen oceans and the dark water below.
 * [Whale, Leedsichthys, Riffhead, Tusoteuthis and Dunkleosteus](Ocean-giants.md) include a harvestable fish, a living reef and a squid that blinds nearby divers.
-* [Seafloor species](Seafloor.md) include Crab, Yeti Crab, Sea Pickle, Sea Sludge, Sea Urchin, Giant Clam, Megastar, Bathotrap and Maka Maka.
+* [Seafloor species](Seafloor.md) include Crab, Yeti Crab, Japanese Spider Crab, Sea Pickle, Sea Sludge, Sea Urchin, Giant Clam, Megastar, Bathotrap and Maka Maka.
 * [Zapfin, Cnidaria, Sea Phantom and Electrophorus](Open-water-swimmers.md#electric-swimmers) can shock divers on contact.
 * [Sea Horse, Alligator Gar, Jellyfish, Sea Snake, Eurypterid, Ammonite, Orthoceras and Reaverfish](Open-water-swimmers.md#coastal-and-deep-water-species)
 * [Goldfish, Octus, Anomalocaris, Panderodus, Vertebrat, Cookie Cutter Shark, Megapiranha and Puffer](Open-water-swimmers.md#goldfish-and-small-predators)
@@ -59,6 +62,11 @@ Use JDK 25. Gradle compiles the optional prey integration against Mob Rewind. Th
 ./gradlew build
 ./gradlew runServer -PgameTests=seamonsters,colossoteusscenes
 ```
+
+The `seamonsters` filter includes `seamonsterscolossoteus`, `seamonstersocean`, `seamonstersfish`,
+`seamonstersfishcrowd` and `seamonstersshoal`. Use `-PgameTests=seamonstersfish,seamonstersshoal` for the
+1.8 additions and their crowd tests. The shoal group covers Swordfish, Narwhal, Whale Shark,
+Giant Siphonophore and Japanese Spider Crab.
 
 Add `-PwithMobRewind` to load the published Mob Rewind build. To test a local build, pass `-PmobRewindJar=<path to dev jar>` or `-PbehavioralJar=<path to dev jar>`
 to both commands. The same keys work in a gitignored `local.properties`. Rebuild the dev jars after changing them.

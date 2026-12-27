@@ -57,6 +57,25 @@ public final class SeaMonstersColossoteusGameTests {
                 .hasFailed());
     }
 
+    @GameTest(description = "Both fins fold back and the flukes stay part of the tail through a bite")
+    public static void flukesAndFins(TestContext t) {
+        ColossoteusRig rig = ColossoteusRig.get();
+        t.check(rig != null, "no rig");
+        for (int action : new int[] { 0, EntityColossoteus.BITE, EntityColossoteus.SONAR }) {
+            ModelPose pose = rig.sample(action, 8, 15, true);
+            double[][] open = rig.bounds(pose, 0);
+            t.check(open[5][0] < -5 && open[5][3] > 5, "missing flukes " + action);
+            ColossoteusRig.applyFold(pose, 1);
+            double[][] folded = rig.bounds(pose, 0);
+            for (int i = 6; i <= 7; i++) {
+                t.check(folded[i][0] > -4.1 && folded[i][3] < 4.1, "fin still spread " + i);
+                t.check(folded[i][2] < open[i][2], "fin did not sweep back " + i);
+            }
+        }
+        t.sequence()
+            .succeed();
+    }
+
     @GameTest(description = "stranded travel decays the colossoteus's gait once per tick")
     public static void strandedGait(TestContext t) {
         EntityColossoteus mob = t.spawn(EntityColossoteus::new, 0, 0);

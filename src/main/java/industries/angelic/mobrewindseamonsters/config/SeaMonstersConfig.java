@@ -405,5 +405,89 @@ public final class SeaMonstersConfig {
     @Config.RequiresMcRestart
     public static int leechInfectionPotionId = 45;
 
+    @Config.Comment("Set to zero to disable natural Clownfish spawns.")
+    @Config.DefaultInt(10)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int clownfishSpawnWeight = 10;
+
+    @Config.Comment("Set to zero to disable natural Black Clownfish spawns.")
+    @Config.DefaultInt(8)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int blackClownfishSpawnWeight = 8;
+
+    @Config.Comment("Set to zero to disable natural Blue Tang spawns.")
+    @Config.DefaultInt(10)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int blueTangSpawnWeight = 10;
+
+    @Config.Comment("Set to zero to disable natural Lionfish spawns.")
+    @Config.DefaultInt(8)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int lionfishSpawnWeight = 8;
+
+    @Config.Comment("Set to zero to disable natural Moray Eel spawns.")
+    @Config.DefaultInt(28)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int morayEelSpawnWeight = 28;
+
+    @Config.Comment("Set to zero to disable natural Barracuda spawns.")
+    @Config.DefaultInt(18)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int barracudaSpawnWeight = 18;
+
+    @Config.Comment("Set to zero to disable natural Coelacanth spawns.")
+    @Config.DefaultInt(15)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int coelacanthSpawnWeight = 15;
+
+    @Config.Comment("Set to zero to disable natural Viperfish spawns.")
+    @Config.DefaultInt(16)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int viperfishSpawnWeight = 16;
+
+    @Config.Comment("Set to zero to disable natural Arapaima spawns.")
+    @Config.DefaultInt(24)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int arapaimaSpawnWeight = 24;
+
+    @Config.Comment("Set to zero to disable natural Swordfish spawns.")
+    @Config.DefaultInt(17)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int swordfishSpawnWeight = 17;
+
+    @Config.Comment("Set to zero to disable natural Narwhal spawns.")
+    @Config.DefaultInt(16)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int narwhalSpawnWeight = 16;
+
+    @Config.Comment("Set to zero to disable natural Whale Shark spawns.")
+    @Config.DefaultInt(14)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int whaleSharkSpawnWeight = 14;
+
+    @Config.Comment("Set to zero to disable natural Giant Siphonophore spawns.")
+    @Config.DefaultInt(12)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int giantSiphonophoreSpawnWeight = 12;
+
+    @Config.Comment("Set to zero to disable natural Japanese Spider Crab spawns.")
+    @Config.DefaultInt(25)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int japaneseSpiderCrabSpawnWeight = 25;
+
     private SeaMonstersConfig() {}
 }

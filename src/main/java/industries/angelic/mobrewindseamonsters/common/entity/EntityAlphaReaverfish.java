@@ -46,8 +46,8 @@ public final class EntityAlphaReaverfish extends EntityOceanGiant implements IMo
             EntityOceanPredator.<EntityAlphaReaverfish>attacks(10, 1)
                 .add(10, "swim", p -> new RandomSwimmingGoal<>(p, WATER, 1.0, 40))
                 .add(11, "boat", EntityOceanPredator::followBoat)),
-        17.55,
-        34,
+        14.79,
+        30,
         2);
 
     public EntityAlphaReaverfish(World world) {

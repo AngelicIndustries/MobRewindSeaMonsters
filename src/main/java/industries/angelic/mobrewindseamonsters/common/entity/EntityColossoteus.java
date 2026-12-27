@@ -249,15 +249,13 @@ public final class EntityColossoteus extends EntityMob
     private int comeBackTicks;
     private final EntityColossoteusPart[] bodyParts = new EntityColossoteusPart[ColossoteusRig.PARTS.length];
     /** Its stroke never damps below this: it still swims, its tail beating a fifth as far. */
-    private static final float MIN_STROKE = .2F;
+    static final float MIN_STROKE = .2F;
     /** Blocks behind its head it turns about: the middle of its head and body; its tail follows its path. */
     private static final double PIVOT = 2.7;
     /**
-     * Its tail's three bones trail its body through the water, steering round blocks, rather than swing round with it:
-     * from where its model's tail starts, as long and thick as its bones, the last as wide as its flukes, each bending
-     * at
-     * most 35 degrees, and easing
-     * back toward its model's own shape and beat. Its renderer fits the bones to these joints.
+     * The three bones trail the body and steer around blocks, bending up to 35 degrees per joint.
+     * Use the shaft radius for steering. A sphere as wide as the flukes pins the tail against banks.
+     * The rendered bones and damage boxes follow the joints and include the full flukes.
      */
     private final Tail tail = new Tail(8.8, 7.2, new double[] { 5.58, 5.56, 6.59 }, new double[] { 2.4, 1.9, 1.6 }, 35)
         .straightens(.15);
@@ -455,7 +453,7 @@ public final class EntityColossoteus extends EntityMob
     }
 
     /**
-     * Its gape were it pitched so with its swim as it is now, as {@link ColossoteusRig#mouthAt}; null without its rig.
+     * Its gape in the pose used to plan a shore lunge, or null without its rig.
      * Worked out once a tick for each pitch, as its lunge asks from many spots.
      */
     public double[] gapeAt(float pitch) {

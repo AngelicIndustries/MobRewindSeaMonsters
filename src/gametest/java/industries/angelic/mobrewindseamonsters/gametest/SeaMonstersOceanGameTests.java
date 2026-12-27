@@ -25,6 +25,7 @@ import net.minecraft.util.Vec3;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.WorldSettings;
+import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 
@@ -1807,25 +1808,46 @@ public final class SeaMonstersOceanGameTests {
             .succeed();
     }
 
-    @GameTest(description = "Jellyfish can spawn in dark, deep water and respect the spawning game rule")
+    @GameTest(description = "Cave Jellyfish need darkness and the same depth under low and high terrain")
     public static void jellyHabitat(TestContext t) {
         GameRules rules = t.world()
             .getGameRules();
         boolean spawn = rules.getGameRuleBooleanValue("doMobSpawning");
+        int x = (int) Math.floor(t.x(0)), z = (int) Math.floor(t.z(0));
+        byte[] biomes = t.world()
+            .getChunkFromBlockCoords(x, z)
+            .getBiomeArray();
+        int column = (z & 15) * 16 + (x & 15);
+        byte original = biomes[column];
         try {
             EntityJellyfish fish = new EntityJellyfish(t.world());
-            t.fill(-3, 0, -3, 3, 5, 3, Blocks.stone);
-            t.fill(-2, 0, -2, 2, 4, 2, Blocks.water);
-            fish.setPosition(t.x(0), t.y(1), t.z(0));
-            rules.setOrCreateGameRule("doMobSpawning", "false");
-            t.check(!fish.getCanSpawnHere(), "ignored doMobSpawning");
-            rules.setOrCreateGameRule("doMobSpawning", "true");
-            t.check(fish.getCanSpawnHere(), "dark water rejected");
+            biomes[column] = (byte) BiomeGenBase.plains.biomeID;
+            // The flat arena starts at Y 4. Put the surfaces at Y 63 and 190.
+            for (int y : new int[] { 25, 152 }) {
+                t.onEnd(() -> t.fill(-1, y - 1, -1, 1, y + 33, 1, Blocks.air));
+                t.fill(-1, y - 1, -1, 1, y + 3, 1, Blocks.stone);
+                t.fill(0, y + 4, 0, 0, y + 33, 0, Blocks.stone);
+                t.fill(0, y, 0, 0, y + 2, 0, Blocks.water);
+                fish.setPosition(t.x(0), t.y(y), t.z(0));
+                rules.setOrCreateGameRule("doMobSpawning", "false");
+                t.check(!fish.getCanSpawnHere(), "ignored doMobSpawning");
+                rules.setOrCreateGameRule("doMobSpawning", "true");
+                t.check(fish.getCanSpawnHere(), "dark water rejected at Y " + fish.posY);
+                fish.setPosition(t.x(0), t.y(y + 1), t.z(0));
+                t.check(!fish.getCanSpawnHere(), "shallow cave accepted at Y " + fish.posY);
+                fish.setPosition(t.x(0), t.y(y), t.z(0));
+                t.setBlock(1, y, 0, Blocks.glowstone);
+                t.check(!fish.getCanSpawnHere(), "lit cave accepted at Y " + fish.posY);
+            }
+            biomes[column] = (byte) BiomeGenBase.ocean.biomeID;
+            fish.setPosition(t.x(0), fish.posY + 1, t.z(0));
+            t.check(fish.getCanSpawnHere(), "lit ocean water rejected");
             t.check(
                 fish.isCreatureType(EnumCreatureType.waterCreature, true)
                     && !fish.isCreatureType(EnumCreatureType.monster, true),
                 "double-counted Jellyfish");
         } finally {
+            biomes[column] = original;
             rules.setOrCreateGameRule("doMobSpawning", Boolean.toString(spawn));
         }
         t.sequence()
@@ -2165,6 +2187,10 @@ public final class SeaMonstersOceanGameTests {
         swimClips(t, "goldfish", new EntityGoldfish(t.world()));
         swimClips(t, "octus", new EntityOctus(t.world()));
         swimClips(t, "anomalocaris", new EntityAnomalocaris(t.world()));
+        swimClips(t, "basilosaurus", new EntityBasilosaurus(t.world()));
+        swimClips(t, "colossoteus_baby", new EntityBabyColossoteus(t.world()));
+        swimClips(t, "reaverfish_alpha", new EntityAlphaReaverfish(t.world()));
+        swimClips(t, "whale", new EntityWhale(t.world()));
         swimClips(t, "panderodus", new EntityPanderodus(t.world()));
         swimClips(t, "vertebrat", new EntityVertebrat(t.world()));
         swimClips(t, "cookie_cutter_shark", new EntityCookieCutterShark(t.world()));
@@ -2793,10 +2819,16 @@ public final class SeaMonstersOceanGameTests {
 
     @GameTest(description = "Final ocean roster has models, textures, movement and attack clips")
     public static void marineModels(TestContext t) {
-        bottomModel(t, new EntityAlphaReaverfish(t.world()), "reaverfish_alpha", "idle", "swim", "attack", "roar");
+        giantModel(
+            t,
+            new EntityAlphaReaverfish(t.world()),
+            "reaverfish_alpha",
+            1,
+            EntityAlphaReaverfish.BEHAVIOR.clearance());
+        bottomModel(t, new EntityAlphaReaverfish(t.world()), "reaverfish_alpha", "roar");
         bottomModel(t, new EntityArchelon(t.world()), "archelon", "idle", "swim", "attack");
         bottomModel(t, new EntityBabyColossoteus(t.world()), "colossoteus_baby", "idle", "swim", "attack");
-        bottomModel(t, new EntityBasilosaurus(t.world()), "basilosaurus", "swim", "attack");
+        bottomModel(t, new EntityBasilosaurus(t.world()), "basilosaurus", "idle", "swim", "attack");
         bottomModel(t, new EntityDeadArchelon(t.world()), "archelon_dead", "idle");
         bottomModel(t, new EntityHesperornis(t.world()), "hesperornis", "idle", "swim", "attack", "walk", "aggressive");
         bottomModel(t, new EntityIchthyosaurus(t.world()), "ichthyosaurus", "idle", "swim", "attack");

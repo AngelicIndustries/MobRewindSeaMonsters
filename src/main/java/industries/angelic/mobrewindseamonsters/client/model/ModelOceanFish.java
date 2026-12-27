@@ -16,11 +16,13 @@ import com.geckolib.model.GeoModel;
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAlphaReaverfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityBabyColossoteus;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityGiantSiphonophore;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGlowFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGoldfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityLeedsichthys;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMakaMakaSwim;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityMegalodon;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityMorayEel;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOceanFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOrthoceras;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityRiffhead;
@@ -36,13 +38,16 @@ public final class ModelOceanFish extends GeoModel<EntityOceanFish> {
 
     private final Map<String, ResourceLocation> skins = new HashMap<>();
     private final ResourceLocation geometry, clips, texture;
+    private final String id;
     private BakedGeoModel model;
     private BakedAnimations animations = BakedAnimations.empty();
     private boolean loaded;
 
     public ModelOceanFish(String id) {
-        geometry = new ResourceLocation("thalassophobia", "geo/" + id + ".geo.json");
-        clips = new ResourceLocation("thalassophobia", "animations/" + id + ".animation.json");
+        this.id = id;
+        String shape = "black_clownfish".equals(id) ? "clownfish" : id;
+        geometry = new ResourceLocation("thalassophobia", "geo/" + shape + ".geo.json");
+        clips = new ResourceLocation("thalassophobia", "animations/" + shape + ".animation.json");
         texture = new ResourceLocation("thalassophobia", "textures/entities/" + id + ".png");
     }
 
@@ -54,6 +59,13 @@ public final class ModelOceanFish extends GeoModel<EntityOceanFish> {
             if (geo == null || anim == null) return;
             GeckoLibGsonLoader loader = new GeckoLibGsonLoader();
             animations = loader.loadAnimations(anim);
+            // The new fish use short names. Keep both forms for the shared controllers.
+            if (animations.getAnimation("swim") != null || animations.getAnimation("walk") != null) {
+                Map<String, Animation> aliases = new HashMap<>(animations.animations());
+                animations.animations()
+                    .forEach((name, clip) -> aliases.put("animation." + id + "." + name, clip));
+                animations = new BakedAnimations(aliases);
+            }
             model = loader.loadModel(geometry, geo);
         } catch (Exception failure) {
             MobRewindSeaMonsters.LOG.error("Cannot load " + geometry, failure);
@@ -97,7 +109,9 @@ public final class ModelOceanFish extends GeoModel<EntityOceanFish> {
 
     @Override
     public void setCustomAnimations(EntityOceanFish fish, long instanceId, ModelPose pose, float partialTicks) {
-        if (fish instanceof EntitySeafloor) return;
+        if (fish instanceof EntitySeafloor
+            || fish instanceof EntityGiantSiphonophore && ((EntityGiantSiphonophore) fish).folded()
+            || fish instanceof EntityMorayEel && ((EntityMorayEel) fish).buried()) return;
         float pitch = fish.prevRotationPitch + (fish.rotationPitch - fish.prevRotationPitch) * partialTicks;
         float head = fish.prevRotationYawHead
             + net.minecraft.util.MathHelper.wrapAngleTo180_float(fish.rotationYawHead - fish.prevRotationYawHead)
@@ -108,9 +122,15 @@ public final class ModelOceanFish extends GeoModel<EntityOceanFish> {
         // The model faces -Z. A positive Minecraft pitch lowers the nose and a positive yaw turns it toward -X.
         // Keep the authored root scale through controller transitions.
         if (fish instanceof EntityAlphaReaverfish) pose.get("all")
-            .ifPresent(root -> root.setScale(5, 5, 5));
+            .ifPresent(root -> {
+                root.setScale(5, 5, 5);
+                root.setTranslation(0, 29, 36);
+            });
         if (fish instanceof EntityBabyColossoteus) pose.get("all")
-            .ifPresent(root -> root.setScale(.4F, .4F, .4F));
+            .ifPresent(root -> {
+                root.setScale(.4F, .4F, .4F);
+                root.setTranslation(0, -2, 0);
+            });
         if (fish instanceof EntityMegalodon) pose.get("all")
             .ifPresent(root -> root.setScale(3, 3, 3));
         if (fish instanceof EntityWhale) pose.get("all")
@@ -121,7 +141,10 @@ public final class ModelOceanFish extends GeoModel<EntityOceanFish> {
         if (fish instanceof EntityRiffhead) return;
         // Preserve authored rotations when applying the turn, including the Anomalocaris lunge.
         boolean bodyRoot = fish instanceof EntityGlowFish || fish instanceof EntityGoldfish
-            || fish instanceof EntitySeaPhantom;
+            || fish instanceof EntitySeaPhantom
+            || "clownfish".equals(id)
+            || "black_clownfish".equals(id)
+            || "blue_tang".equals(id);
         float yaw = (float) Math.toRadians(net.minecraft.util.MathHelper.wrapAngleTo180_float(body - head));
         if (fish instanceof EntityMakaMakaSwim) {
             // "all" is pitched 90 degrees at the tail for the bite. Its parent is 14 pixels

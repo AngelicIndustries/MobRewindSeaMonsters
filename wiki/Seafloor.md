@@ -1,6 +1,6 @@
 # Seafloor species
 
-These nine species use the [same original jar](Home.md#how-the-assets-get-here) as the other swimmers.
+These ten species use the [same original jar](Home.md#how-the-assets-get-here) as the other swimmers.
 Crabs, Sea Pickle, Sea Sludge and Megastar walk over solid ground underwater. They sink when
 released above the seabed. Sea Urchin, Giant Clam and Bathotrap settle in place. Maka Maka changes
 form during combat.
@@ -12,6 +12,7 @@ form during combat.
 | Sea Pickle | 10 | 7 | 25 | 3-5 | Ocean and Deep Ocean |
 | Sea Sludge | 10 | 2 | 25 | 1-3 | All oceans |
 | Sea Urchin | 10 | 10 | 25 | 1-6 | All oceans |
+| Japanese Spider Crab | 15 | 8 | 25 | 3-5 | Deep Ocean floor |
 | Giant Clam | 40 | 10 | 18 | 1-3 | Ocean and Deep Ocean |
 | Megastar | 30 | 10 | 25 | 1-8 | All oceans |
 | Bathotrap | 20 | 5 | 20 | 1-4 | All oceans |
@@ -34,6 +35,10 @@ to prevent a contact roll. Melee attacks are separate. Damage below is in health
   Octus. Yeti Crab attacks buried and raised Maka Maka. They retaliate when hit. A crab only
   pinches a player it is targeting. Both drop one Raw Crab on a player kill. Smelt it to
   double its food value from two to four.
+* **Japanese Spider Crab** spawns on the seabed. It hunts Sea Sludge, Glow Fish, Goldfish, Blue Tang,
+  both clownfish, Octus and Sea Pickle. A claw strike deals three damage. A player who hits it can
+  also take two damage on contact. It drops one Raw Crab on a player kill. The weight setting is
+  `japaneseSpiderCrabSpawnWeight`.
 * **Sea Pickle** has seven skins and wanders without attacking. Player kills can drop string
   and slimeballs. The extra sea pickle block drop needs an Et Futurum sea pickle.
 * **Sea Sludge** has five skins. It flees Megastar and panics when hurt. Stranding it for
@@ -47,7 +52,7 @@ to prevent a contact roll. Melee attacks are separate. Damage below is in health
 * **Sea Urchin** has a 5% chance each tick of unblocked contact to sting for four damage.
 * **Giant Clam** has ten skins. Right-click it to release bubbles and one pearl. The chance
   of a black pearl is 10%. Each clam has a ten-minute cooldown that survives saving and reloading.
-* **Megastar** has six skins and hunts players, both crabs, Sea Sludge and Sea Pickle.
+* **Megastar** has six skins and hunts players, Crab, Yeti Crab, Sea Sludge and Sea Pickle.
   Its melee attack deals eight damage. Contact can deal five more.
 * **Bathotrap** draws in submerged Survival players from up to 12 blocks away. It can also
   draw in nearby Crab, Octus, Glow Fish, Goldfish, Panderodus, Eurypterid and Cookie Cutter Shark.
@@ -58,6 +63,6 @@ to prevent a contact roll. Melee attacks are separate. Damage below is in health
   a 40-health swimmer. Both exposed forms bite for seven and can deal five on contact.
   Legacy carries the name tag across form changes.
 
-Bathotrap and both crabs use their original prey lists. The walkers use Behavioral's sinking
+Bathotrap and all three crabs use their original prey lists. The walkers use Behavioral's sinking
 ground navigation. The `seamonstersocean` game tests cover ledges, hunting, bucket releases,
 pearl cooldowns, form changes and the swimmer's turning pivot.
