@@ -11,6 +11,7 @@ import industries.angelic.behavioral.compat.modern.goal.LookGoals;
 import industries.angelic.behavioral.compat.modern.goal.RandomStrollGoal;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.entity.Behavior;
+import industries.angelic.mobrewindseamonsters.SpawnRules;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 
 public final class EntityJapaneseSpiderCrab extends EntitySeafloor {
@@ -81,6 +82,7 @@ public final class EntityJapaneseSpiderCrab extends EntitySeafloor {
 
     @Override
     public boolean getCanSpawnHere() {
+        if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
         if (!super.getCanSpawnHere()) return false;
         // Water spawners require water underneath. Resolve the original sinking marker here.
         int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(posY), z = MathHelper.floor_double(posZ);

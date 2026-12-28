@@ -9,6 +9,7 @@ import cpw.mods.fml.common.Optional;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.behavioral.entity.Behavior;
+import industries.angelic.mobrewindseamonsters.SpawnRules;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 import industries.angelic.mobrewindseamonsters.compat.GlowFishLight;
 
@@ -35,6 +36,7 @@ public final class EntityGlowFish extends EntityOceanFish {
 
     @Override
     public boolean getCanSpawnHere() {
+        if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
         return worldObj.provider.dimensionId == 0 && !worldObj.isDaytime() && super.getCanSpawnHere();
     }
 

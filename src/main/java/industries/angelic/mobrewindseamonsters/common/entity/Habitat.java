@@ -9,7 +9,7 @@ import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.common.BiomeDictionary.Type;
 
-import cpw.mods.fml.common.registry.EntityRegistry;
+import industries.angelic.mobrewindseamonsters.SpawnRules;
 
 public enum Habitat {
 
@@ -23,7 +23,7 @@ public enum Habitat {
         if (weight <= 0) return;
         for (BiomeGenBase biome : BiomeGenBase.getBiomeGenArray()) {
             if (biome != null && includes(biome))
-                EntityRegistry.addSpawn(type, weight, min, max, EnumCreatureType.waterCreature, biome);
+                SpawnRules.addSpawn(type, weight, min, max, EnumCreatureType.waterCreature, biome);
         }
     }
 

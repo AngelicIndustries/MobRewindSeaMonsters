@@ -7,6 +7,8 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
 
+import industries.angelic.mobrewindseamonsters.SpawnRules;
+
 /** Swimmers with named, persistent skins. The watcher sends the selected texture to tracking clients. */
 public abstract class EntityVariantFish extends EntityOceanFish {
 
@@ -73,6 +75,7 @@ public abstract class EntityVariantFish extends EntityOceanFish {
 
     @Override
     public boolean getCanSpawnHere() {
+        if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
         return !peacefulMonster() && super.getCanSpawnHere();
     }
 

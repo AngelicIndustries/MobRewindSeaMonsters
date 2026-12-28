@@ -19,6 +19,7 @@ import industries.angelic.behavioral.compat.modern.ModernGoals;
 import industries.angelic.behavioral.compat.modern.goal.RandomSwimmingGoal;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.entity.Behavior;
+import industries.angelic.mobrewindseamonsters.SpawnRules;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 
 public final class EntityAlphaReaverfish extends EntityOceanGiant implements IMob {
@@ -100,6 +101,7 @@ public final class EntityAlphaReaverfish extends EntityOceanGiant implements IMo
 
     @Override
     public boolean getCanSpawnHere() {
+        if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
         if (worldObj.provider.dimensionId != 0 || !super.getCanSpawnHere()) return false;
         // Avoid searching unloaded chunks across the original 9999-block cube.
         for (Object other : worldObj.loadedEntityList)

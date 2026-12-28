@@ -3,6 +3,7 @@ package industries.angelic.mobrewindseamonsters.common.entity;
 import net.minecraft.world.World;
 
 import industries.angelic.behavioral.entity.Behavior;
+import industries.angelic.mobrewindseamonsters.SpawnRules;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 
 public final class EntityCoelacanth extends EntityTimidFish {
@@ -32,6 +33,7 @@ public final class EntityCoelacanth extends EntityTimidFish {
 
     @Override
     public boolean getCanSpawnHere() {
+        if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
         return super.getCanSpawnHere() && Habitat.darkWater(this, 23);
     }
 }
