@@ -8,6 +8,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
 
 import industries.angelic.behavioral.entity.Behavior;
+import industries.angelic.mobrewindseamonsters.SpawnRules;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 
 public final class EntityJellyfish extends EntityVariantFish implements IMob {
@@ -56,6 +57,7 @@ public final class EntityJellyfish extends EntityVariantFish implements IMob {
 
     @Override
     public boolean getCanSpawnHere() {
+        if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
         if (worldObj.provider.dimensionId != 0 || !worldObj.getGameRules()
             .getGameRuleBooleanValue("doMobSpawning") || !super.getCanSpawnHere()) return false;
         int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(posY), z = MathHelper.floor_double(posZ);

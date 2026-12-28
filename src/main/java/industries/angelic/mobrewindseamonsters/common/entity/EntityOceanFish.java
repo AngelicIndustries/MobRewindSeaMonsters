@@ -30,6 +30,7 @@ import industries.angelic.behavioral.core.node.Nodes;
 import industries.angelic.behavioral.entity.Behavior;
 import industries.angelic.behavioral.entity.MobLocomotion;
 import industries.angelic.behavioral.entity.nav.NavProfile;
+import industries.angelic.mobrewindseamonsters.SpawnRules;
 import industries.angelic.mobrewindseamonsters.common.entity.ai.OceanFishMotor;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 import industries.angelic.mobrewindseamonsters.thirdparty.ThirdPartyAssets;
@@ -160,6 +161,7 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
 
     @Override
     public boolean getCanSpawnHere() {
+        if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
         int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(posY), z = MathHelper.floor_double(posZ);
         return ThirdPartyAssets.has("thalassophobia") && worldObj.getBlock(x, y, z)
             .getMaterial() == Material.water

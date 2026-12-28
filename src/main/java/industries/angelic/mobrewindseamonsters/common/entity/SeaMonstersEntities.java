@@ -7,6 +7,7 @@ import cpw.mods.fml.common.registry.EntityRegistry;
 import industries.angelic.behavioral.entity.body.MultipartRegistry;
 import industries.angelic.behavioral.host.Replacements;
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
+import industries.angelic.mobrewindseamonsters.SpawnRules;
 import industries.angelic.mobrewindseamonsters.config.SeaMonstersConfig;
 
 public final class SeaMonstersEntities {
@@ -408,14 +409,15 @@ public final class SeaMonstersEntities {
     }
 
     public static void registerSpawns() {
-        if (SeaMonstersConfig.baskingSharkSpawnWeight > 0) EntityRegistry.addSpawn(
+        SpawnRules.load();
+        if (SeaMonstersConfig.baskingSharkSpawnWeight > 0) SpawnRules.addSpawn(
             EntityBaskingShark.class,
             SeaMonstersConfig.baskingSharkSpawnWeight,
             1,
             4,
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.sunfishSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.sunfishSpawnWeight > 0) SpawnRules.addSpawn(
             EntitySunfish.class,
             SeaMonstersConfig.sunfishSpawnWeight,
             1,
@@ -423,7 +425,7 @@ public final class SeaMonstersEntities {
             EnumCreatureType.waterCreature,
             BiomeGenBase.ocean,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.tunaSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.tunaSpawnWeight > 0) SpawnRules.addSpawn(
             EntityTuna.class,
             SeaMonstersConfig.tunaSpawnWeight,
             3,
@@ -432,14 +434,14 @@ public final class SeaMonstersEntities {
             BiomeGenBase.ocean,
             BiomeGenBase.deepOcean,
             BiomeGenBase.frozenOcean);
-        if (SeaMonstersConfig.oarfishSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.oarfishSpawnWeight > 0) SpawnRules.addSpawn(
             EntityOarfish.class,
             SeaMonstersConfig.oarfishSpawnWeight,
             1,
             1,
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.mantaSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.mantaSpawnWeight > 0) SpawnRules.addSpawn(
             EntityManta.class,
             SeaMonstersConfig.mantaSpawnWeight,
             6,
@@ -447,7 +449,7 @@ public final class SeaMonstersEntities {
             EnumCreatureType.waterCreature,
             BiomeGenBase.ocean,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.bullSharkSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.bullSharkSpawnWeight > 0) SpawnRules.addSpawn(
             EntityBullShark.class,
             SeaMonstersConfig.bullSharkSpawnWeight,
             3,
@@ -455,7 +457,7 @@ public final class SeaMonstersEntities {
             EnumCreatureType.waterCreature,
             BiomeGenBase.river,
             BiomeGenBase.ocean);
-        if (SeaMonstersConfig.megalodonSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.megalodonSpawnWeight > 0) SpawnRules.addSpawn(
             EntityMegalodon.class,
             SeaMonstersConfig.megalodonSpawnWeight,
             1,
@@ -463,7 +465,7 @@ public final class SeaMonstersEntities {
             EnumCreatureType.waterCreature,
             BiomeGenBase.ocean,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.sharkSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.sharkSpawnWeight > 0) SpawnRules.addSpawn(
             EntityShark.class,
             SeaMonstersConfig.sharkSpawnWeight,
             1,
@@ -472,14 +474,14 @@ public final class SeaMonstersEntities {
             BiomeGenBase.ocean,
             BiomeGenBase.deepOcean,
             BiomeGenBase.frozenOcean);
-        if (SeaMonstersConfig.helicoprionSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.helicoprionSpawnWeight > 0) SpawnRules.addSpawn(
             EntityHelicoprion.class,
             SeaMonstersConfig.helicoprionSpawnWeight,
             1,
             6,
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.xiphactinusSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.xiphactinusSpawnWeight > 0) SpawnRules.addSpawn(
             EntityXiphactinus.class,
             SeaMonstersConfig.xiphactinusSpawnWeight,
             2,
@@ -487,28 +489,28 @@ public final class SeaMonstersEntities {
             EnumCreatureType.waterCreature,
             BiomeGenBase.ocean,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.glowFishSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.glowFishSpawnWeight > 0) SpawnRules.addSpawn(
             EntityGlowFish.class,
             SeaMonstersConfig.glowFishSpawnWeight,
             8,
             16,
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.anglerfishSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.anglerfishSpawnWeight > 0) SpawnRules.addSpawn(
             EntityAnglerfish.class,
             SeaMonstersConfig.anglerfishSpawnWeight,
             1,
             4,
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.gulperEelSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.gulperEelSpawnWeight > 0) SpawnRules.addSpawn(
             EntityGulperEel.class,
             SeaMonstersConfig.gulperEelSpawnWeight,
             1,
             5,
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.goldfishSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.goldfishSpawnWeight > 0) SpawnRules.addSpawn(
             EntityGoldfish.class,
             SeaMonstersConfig.goldfishSpawnWeight,
             5,
@@ -520,7 +522,7 @@ public final class SeaMonstersEntities {
             BiomeGenBase.megaTaigaHills,
             BiomeGenBase.birchForest,
             BiomeGenBase.birchForestHills);
-        if (SeaMonstersConfig.octusSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.octusSpawnWeight > 0) SpawnRules.addSpawn(
             EntityOctus.class,
             SeaMonstersConfig.octusSpawnWeight,
             3,
@@ -528,14 +530,14 @@ public final class SeaMonstersEntities {
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean,
             BiomeGenBase.ocean);
-        if (SeaMonstersConfig.anomalocarisSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.anomalocarisSpawnWeight > 0) SpawnRules.addSpawn(
             EntityAnomalocaris.class,
             SeaMonstersConfig.anomalocarisSpawnWeight,
             1,
             3,
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.panderodusSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.panderodusSpawnWeight > 0) SpawnRules.addSpawn(
             EntityPanderodus.class,
             SeaMonstersConfig.panderodusSpawnWeight,
             5,
@@ -544,7 +546,7 @@ public final class SeaMonstersEntities {
             BiomeGenBase.deepOcean,
             BiomeGenBase.ocean,
             BiomeGenBase.swampland);
-        if (SeaMonstersConfig.vertebratSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.vertebratSpawnWeight > 0) SpawnRules.addSpawn(
             EntityVertebrat.class,
             SeaMonstersConfig.vertebratSpawnWeight,
             5,
@@ -553,14 +555,14 @@ public final class SeaMonstersEntities {
             BiomeGenBase.ocean,
             BiomeGenBase.deepOcean,
             BiomeGenBase.frozenOcean);
-        if (SeaMonstersConfig.cookieCutterSharkSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.cookieCutterSharkSpawnWeight > 0) SpawnRules.addSpawn(
             EntityCookieCutterShark.class,
             SeaMonstersConfig.cookieCutterSharkSpawnWeight,
             1,
             3,
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.megapiranhaSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.megapiranhaSpawnWeight > 0) SpawnRules.addSpawn(
             EntityMegapiranha.class,
             SeaMonstersConfig.megapiranhaSpawnWeight,
             6,
@@ -574,21 +576,21 @@ public final class SeaMonstersEntities {
             BiomeGenBase.jungleHills,
             BiomeGenBase.megaTaiga,
             BiomeGenBase.megaTaigaHills);
-        if (SeaMonstersConfig.pufferSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.pufferSpawnWeight > 0) SpawnRules.addSpawn(
             EntityPuffer.class,
             SeaMonstersConfig.pufferSpawnWeight,
             1,
             4,
             EnumCreatureType.waterCreature,
             BiomeGenBase.ocean);
-        if (SeaMonstersConfig.seaHorseSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.seaHorseSpawnWeight > 0) SpawnRules.addSpawn(
             EntitySeaHorse.class,
             SeaMonstersConfig.seaHorseSpawnWeight,
             4,
             20,
             EnumCreatureType.waterCreature,
             BiomeGenBase.ocean);
-        if (SeaMonstersConfig.alligatorGarSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.alligatorGarSpawnWeight > 0) SpawnRules.addSpawn(
             EntityAlligatorGar.class,
             SeaMonstersConfig.alligatorGarSpawnWeight,
             1,
@@ -603,7 +605,7 @@ public final class SeaMonstersEntities {
         // Jellyfish also spawn in deep, dark cave pools in any biome.
         if (SeaMonstersConfig.jellyfishSpawnWeight > 0) {
             for (BiomeGenBase biome : BiomeGenBase.getBiomeGenArray()) {
-                if (biome != null) EntityRegistry.addSpawn(
+                if (biome != null) SpawnRules.addSpawn(
                     EntityJellyfish.class,
                     SeaMonstersConfig.jellyfishSpawnWeight,
                     13,
@@ -612,7 +614,7 @@ public final class SeaMonstersEntities {
                     biome);
             }
         }
-        if (SeaMonstersConfig.seaSnakeSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.seaSnakeSpawnWeight > 0) SpawnRules.addSpawn(
             EntitySeaSnake.class,
             SeaMonstersConfig.seaSnakeSpawnWeight,
             2,
@@ -621,7 +623,7 @@ public final class SeaMonstersEntities {
             BiomeGenBase.ocean,
             BiomeGenBase.beach,
             BiomeGenBase.river);
-        if (SeaMonstersConfig.eurypteridSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.eurypteridSpawnWeight > 0) SpawnRules.addSpawn(
             EntityEurypterid.class,
             SeaMonstersConfig.eurypteridSpawnWeight,
             6,
@@ -629,21 +631,21 @@ public final class SeaMonstersEntities {
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean,
             BiomeGenBase.frozenOcean);
-        if (SeaMonstersConfig.ammonitaSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.ammonitaSpawnWeight > 0) SpawnRules.addSpawn(
             EntityAmmonita.class,
             SeaMonstersConfig.ammonitaSpawnWeight,
             2,
             6,
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.orthocerasSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.orthocerasSpawnWeight > 0) SpawnRules.addSpawn(
             EntityOrthoceras.class,
             SeaMonstersConfig.orthocerasSpawnWeight,
             1,
             3,
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.reaverfishSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.reaverfishSpawnWeight > 0) SpawnRules.addSpawn(
             EntityReaverfish.class,
             SeaMonstersConfig.reaverfishSpawnWeight,
             1,
@@ -652,7 +654,7 @@ public final class SeaMonstersEntities {
             BiomeGenBase.deepOcean,
             BiomeGenBase.frozenOcean,
             BiomeGenBase.ocean);
-        if (SeaMonstersConfig.zapfinSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.zapfinSpawnWeight > 0) SpawnRules.addSpawn(
             EntityZapfin.class,
             SeaMonstersConfig.zapfinSpawnWeight,
             2,
@@ -660,7 +662,7 @@ public final class SeaMonstersEntities {
             EnumCreatureType.waterCreature,
             BiomeGenBase.ocean,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.cnidariaSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.cnidariaSpawnWeight > 0) SpawnRules.addSpawn(
             EntityCnidaria.class,
             SeaMonstersConfig.cnidariaSpawnWeight,
             6,
@@ -669,21 +671,21 @@ public final class SeaMonstersEntities {
             BiomeGenBase.ocean,
             BiomeGenBase.frozenOcean,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.seaPhantomSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.seaPhantomSpawnWeight > 0) SpawnRules.addSpawn(
             EntitySeaPhantom.class,
             SeaMonstersConfig.seaPhantomSpawnWeight,
             2,
             5,
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.electrophorusSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.electrophorusSpawnWeight > 0) SpawnRules.addSpawn(
             EntityElectrophorus.class,
             SeaMonstersConfig.electrophorusSpawnWeight,
             4,
             6,
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.crabSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.crabSpawnWeight > 0) SpawnRules.addSpawn(
             EntityCrab.class,
             SeaMonstersConfig.crabSpawnWeight,
             3,
@@ -694,7 +696,7 @@ public final class SeaMonstersEntities {
             BiomeGenBase.river,
             BiomeGenBase.beach,
             BiomeGenBase.stoneBeach);
-        if (SeaMonstersConfig.yetiCrabSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.yetiCrabSpawnWeight > 0) SpawnRules.addSpawn(
             EntityYetiCrab.class,
             SeaMonstersConfig.yetiCrabSpawnWeight,
             3,
@@ -702,7 +704,7 @@ public final class SeaMonstersEntities {
             EnumCreatureType.waterCreature,
             BiomeGenBase.frozenOcean,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.seaPickleSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.seaPickleSpawnWeight > 0) SpawnRules.addSpawn(
             EntitySeaPickle.class,
             SeaMonstersConfig.seaPickleSpawnWeight,
             3,
@@ -710,7 +712,7 @@ public final class SeaMonstersEntities {
             EnumCreatureType.waterCreature,
             BiomeGenBase.ocean,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.seaSludgeSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.seaSludgeSpawnWeight > 0) SpawnRules.addSpawn(
             EntitySeaSludge.class,
             SeaMonstersConfig.seaSludgeSpawnWeight,
             1,
@@ -719,7 +721,7 @@ public final class SeaMonstersEntities {
             BiomeGenBase.ocean,
             BiomeGenBase.frozenOcean,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.seaUrchinSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.seaUrchinSpawnWeight > 0) SpawnRules.addSpawn(
             EntitySeaUrchin.class,
             SeaMonstersConfig.seaUrchinSpawnWeight,
             1,
@@ -728,7 +730,7 @@ public final class SeaMonstersEntities {
             BiomeGenBase.ocean,
             BiomeGenBase.frozenOcean,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.giantClamSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.giantClamSpawnWeight > 0) SpawnRules.addSpawn(
             EntityGiantClam.class,
             SeaMonstersConfig.giantClamSpawnWeight,
             1,
@@ -736,7 +738,7 @@ public final class SeaMonstersEntities {
             EnumCreatureType.waterCreature,
             BiomeGenBase.ocean,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.megastarSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.megastarSpawnWeight > 0) SpawnRules.addSpawn(
             EntityMegastar.class,
             SeaMonstersConfig.megastarSpawnWeight,
             1,
@@ -745,7 +747,7 @@ public final class SeaMonstersEntities {
             BiomeGenBase.ocean,
             BiomeGenBase.frozenOcean,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.bathotrapSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.bathotrapSpawnWeight > 0) SpawnRules.addSpawn(
             EntityBathotrap.class,
             SeaMonstersConfig.bathotrapSpawnWeight,
             1,
@@ -754,7 +756,7 @@ public final class SeaMonstersEntities {
             BiomeGenBase.ocean,
             BiomeGenBase.frozenOcean,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.makaMakaSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.makaMakaSpawnWeight > 0) SpawnRules.addSpawn(
             EntityMakaMakaInGround.class,
             SeaMonstersConfig.makaMakaSpawnWeight,
             1,
@@ -762,14 +764,14 @@ public final class SeaMonstersEntities {
             EnumCreatureType.waterCreature,
             BiomeGenBase.ocean,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.makaMakaSwimSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.makaMakaSwimSpawnWeight > 0) SpawnRules.addSpawn(
             EntityMakaMakaSwim.class,
             SeaMonstersConfig.makaMakaSwimSpawnWeight,
             5,
             12,
             EnumCreatureType.waterCreature,
             BiomeGenBase.ocean);
-        if (SeaMonstersConfig.shoreCrabSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.shoreCrabSpawnWeight > 0) SpawnRules.addSpawn(
             EntityCrab.class,
             SeaMonstersConfig.shoreCrabSpawnWeight,
             2,
@@ -777,7 +779,7 @@ public final class SeaMonstersEntities {
             EnumCreatureType.monster,
             BiomeGenBase.beach,
             BiomeGenBase.stoneBeach);
-        if (SeaMonstersConfig.whaleSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.whaleSpawnWeight > 0) SpawnRules.addSpawn(
             EntityWhale.class,
             SeaMonstersConfig.whaleSpawnWeight,
             1,
@@ -786,42 +788,42 @@ public final class SeaMonstersEntities {
             BiomeGenBase.ocean,
             BiomeGenBase.frozenOcean,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.leedsichthysSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.leedsichthysSpawnWeight > 0) SpawnRules.addSpawn(
             EntityLeedsichthys.class,
             SeaMonstersConfig.leedsichthysSpawnWeight,
             1,
             3,
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.riffheadSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.riffheadSpawnWeight > 0) SpawnRules.addSpawn(
             EntityRiffhead.class,
             SeaMonstersConfig.riffheadSpawnWeight,
             2,
             5,
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.tusoteuthisSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.tusoteuthisSpawnWeight > 0) SpawnRules.addSpawn(
             EntityTusoteuthis.class,
             SeaMonstersConfig.tusoteuthisSpawnWeight,
             1,
             1,
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.dunkleosteusSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.dunkleosteusSpawnWeight > 0) SpawnRules.addSpawn(
             EntityDunkleosteus.class,
             SeaMonstersConfig.dunkleosteusSpawnWeight,
             1,
             1,
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.alphaReaverfishSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.alphaReaverfishSpawnWeight > 0) SpawnRules.addSpawn(
             EntityAlphaReaverfish.class,
             SeaMonstersConfig.alphaReaverfishSpawnWeight,
             1,
             1,
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.archelonSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.archelonSpawnWeight > 0) SpawnRules.addSpawn(
             EntityArchelon.class,
             SeaMonstersConfig.archelonSpawnWeight,
             1,
@@ -829,7 +831,7 @@ public final class SeaMonstersEntities {
             EnumCreatureType.waterCreature,
             BiomeGenBase.ocean,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.babyColossoteusSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.babyColossoteusSpawnWeight > 0) SpawnRules.addSpawn(
             EntityBabyColossoteus.class,
             SeaMonstersConfig.babyColossoteusSpawnWeight,
             1,
@@ -837,7 +839,7 @@ public final class SeaMonstersEntities {
             EnumCreatureType.waterCreature,
             BiomeGenBase.ocean,
             BiomeGenBase.frozenOcean);
-        if (SeaMonstersConfig.basilosaurusSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.basilosaurusSpawnWeight > 0) SpawnRules.addSpawn(
             EntityBasilosaurus.class,
             SeaMonstersConfig.basilosaurusSpawnWeight,
             1,
@@ -845,7 +847,7 @@ public final class SeaMonstersEntities {
             EnumCreatureType.waterCreature,
             BiomeGenBase.ocean,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.deadArchelonSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.deadArchelonSpawnWeight > 0) SpawnRules.addSpawn(
             EntityDeadArchelon.class,
             SeaMonstersConfig.deadArchelonSpawnWeight,
             1,
@@ -853,7 +855,7 @@ public final class SeaMonstersEntities {
             EnumCreatureType.waterCreature,
             BiomeGenBase.ocean,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.hesperornisSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.hesperornisSpawnWeight > 0) SpawnRules.addSpawn(
             EntityHesperornis.class,
             SeaMonstersConfig.hesperornisSpawnWeight,
             2,
@@ -861,21 +863,21 @@ public final class SeaMonstersEntities {
             EnumCreatureType.creature,
             BiomeGenBase.beach,
             BiomeGenBase.stoneBeach);
-        if (SeaMonstersConfig.hesperornisSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.hesperornisSpawnWeight > 0) SpawnRules.addSpawn(
             EntityHesperornis.class,
             SeaMonstersConfig.hesperornisSpawnWeight,
             2,
             4,
             EnumCreatureType.waterCreature,
             BiomeGenBase.ocean);
-        if (SeaMonstersConfig.ichthyosaurusSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.ichthyosaurusSpawnWeight > 0) SpawnRules.addSpawn(
             EntityIchthyosaurus.class,
             SeaMonstersConfig.ichthyosaurusSpawnWeight,
             1,
             6,
             EnumCreatureType.waterCreature,
             BiomeGenBase.ocean);
-        if (SeaMonstersConfig.leechSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.leechSpawnWeight > 0) SpawnRules.addSpawn(
             EntityLeech.class,
             SeaMonstersConfig.leechSpawnWeight,
             7,
@@ -883,21 +885,21 @@ public final class SeaMonstersEntities {
             EnumCreatureType.waterCreature,
             BiomeGenBase.swampland,
             BiomeGenBase.river);
-        if (SeaMonstersConfig.liopleurodonSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.liopleurodonSpawnWeight > 0) SpawnRules.addSpawn(
             EntityLiopleurodon.class,
             SeaMonstersConfig.liopleurodonSpawnWeight,
             1,
             1,
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.mosasaurSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.mosasaurSpawnWeight > 0) SpawnRules.addSpawn(
             EntityMosasaur.class,
             SeaMonstersConfig.mosasaurSpawnWeight,
             1,
             2,
             EnumCreatureType.waterCreature,
             BiomeGenBase.deepOcean);
-        if (SeaMonstersConfig.plesiosaurSpawnWeight > 0) EntityRegistry.addSpawn(
+        if (SeaMonstersConfig.plesiosaurSpawnWeight > 0) SpawnRules.addSpawn(
             EntityPlesiosaur.class,
             SeaMonstersConfig.plesiosaurSpawnWeight,
             2,
@@ -918,7 +920,7 @@ public final class SeaMonstersEntities {
         Habitat.DEEP.spawn(EntityJapaneseSpiderCrab.class, SeaMonstersConfig.japaneseSpiderCrabSpawnWeight, 3, 5);
         Habitat.FRESH.spawn(EntityArapaima.class, SeaMonstersConfig.arapaimaSpawnWeight, 2, 5);
         if (SeaMonstersConfig.enableColossoteusSpawning && SeaMonstersConfig.colossoteusSpawnWeight > 0)
-            EntityRegistry.addSpawn(
+            SpawnRules.addSpawn(
                 EntityColossoteus.class,
                 SeaMonstersConfig.colossoteusSpawnWeight,
                 1,

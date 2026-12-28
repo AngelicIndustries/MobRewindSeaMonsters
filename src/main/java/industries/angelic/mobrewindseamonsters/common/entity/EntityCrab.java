@@ -13,6 +13,7 @@ import industries.angelic.behavioral.compat.modern.goal.LookGoals;
 import industries.angelic.behavioral.compat.modern.goal.RandomStrollGoal;
 import industries.angelic.behavioral.compat.modern.goal.TargetGoals;
 import industries.angelic.behavioral.entity.Behavior;
+import industries.angelic.mobrewindseamonsters.SpawnRules;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
 import industries.angelic.mobrewindseamonsters.thirdparty.ThirdPartyAssets;
 
@@ -74,6 +75,7 @@ public final class EntityCrab extends EntitySeafloor {
     // In addition to the sinking ocean spawn, the original registers a nocturnal shore spawn.
     @Override
     public boolean getCanSpawnHere() {
+        if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
         if (super.getCanSpawnHere()) return true;
         int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(posY), z = MathHelper.floor_double(posZ);
         BiomeGenBase biome = worldObj.getBiomeGenForCoords(x, z);

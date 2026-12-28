@@ -53,6 +53,7 @@ import industries.angelic.behavioral.entity.nav.NavProfile;
 import industries.angelic.behavioral.entity.tune.Selectors;
 import industries.angelic.behavioral.host.Hosts;
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
+import industries.angelic.mobrewindseamonsters.SpawnRules;
 import industries.angelic.mobrewindseamonsters.common.OceanEffects;
 import industries.angelic.mobrewindseamonsters.common.entity.ai.ColossoteusCombatRules;
 import industries.angelic.mobrewindseamonsters.common.entity.ai.ColossoteusGoals;
@@ -1349,6 +1350,7 @@ public final class EntityColossoteus extends EntityMob
 
     @Override
     public boolean getCanSpawnHere() {
+        if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
         return ThirdPartyAssets.has("thalassophobia") && SeaMonstersConfig.enableColossoteusSpawning
             && worldObj.difficultySetting != net.minecraft.world.EnumDifficulty.PEACEFUL
             && worldObj.checkNoEntityCollision(boundingBox)
