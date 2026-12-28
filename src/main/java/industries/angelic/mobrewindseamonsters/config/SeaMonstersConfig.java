@@ -477,12 +477,6 @@ public final class SeaMonstersConfig {
     @Config.RequiresMcRestart
     public static int whaleSharkSpawnWeight = 14;
 
-    @Config.Comment("Set to zero to disable natural Giant Siphonophore spawns.")
-    @Config.DefaultInt(12)
-    @Config.RangeInt(min = 0, max = 1000)
-    @Config.RequiresMcRestart
-    public static int giantSiphonophoreSpawnWeight = 12;
-
     @Config.Comment("Set to zero to disable natural Japanese Spider Crab spawns.")
     @Config.DefaultInt(25)
     @Config.RangeInt(min = 0, max = 1000)

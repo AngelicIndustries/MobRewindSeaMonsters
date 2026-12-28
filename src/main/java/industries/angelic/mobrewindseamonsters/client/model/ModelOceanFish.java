@@ -16,7 +16,6 @@ import com.geckolib.model.GeoModel;
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityAlphaReaverfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityBabyColossoteus;
-import industries.angelic.mobrewindseamonsters.common.entity.EntityGiantSiphonophore;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGlowFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGoldfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityLeedsichthys;
@@ -109,9 +108,8 @@ public final class ModelOceanFish extends GeoModel<EntityOceanFish> {
 
     @Override
     public void setCustomAnimations(EntityOceanFish fish, long instanceId, ModelPose pose, float partialTicks) {
-        if (fish instanceof EntitySeafloor
-            || fish instanceof EntityGiantSiphonophore && ((EntityGiantSiphonophore) fish).folded()
-            || fish instanceof EntityMorayEel && ((EntityMorayEel) fish).buried()) return;
+        if (fish instanceof EntitySeafloor || fish instanceof EntityMorayEel && ((EntityMorayEel) fish).buried())
+            return;
         float pitch = fish.prevRotationPitch + (fish.rotationPitch - fish.prevRotationPitch) * partialTicks;
         float head = fish.prevRotationYawHead
             + net.minecraft.util.MathHelper.wrapAngleTo180_float(fish.rotationYawHead - fish.prevRotationYawHead)

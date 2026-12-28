@@ -11,7 +11,6 @@ import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 
 import industries.angelic.mobrewindseamonsters.client.model.ModelOceanFish;
-import industries.angelic.mobrewindseamonsters.common.entity.EntityGiantSiphonophore;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOceanFish;
 
 public final class RenderOceanFish extends GeoEntityRenderer<EntityOceanFish> {
@@ -58,7 +57,6 @@ public final class RenderOceanFish extends GeoEntityRenderer<EntityOceanFish> {
             case "electrophorus":
             case "gulper_eel":
             case "viperfish":
-            case "giant_siphonophore":
             case "octus":
                 return id;
             case "megapiranha":
@@ -77,8 +75,7 @@ public final class RenderOceanFish extends GeoEntityRenderer<EntityOceanFish> {
     @Override
     public void doRender(EntityLivingBase entity, double x, double y, double z, float yaw, float partialTicks) {
         if (fishModel.getBakedModel((EntityOceanFish) entity) != null) {
-            double lift = entity instanceof EntityGiantSiphonophore ? EntityGiantSiphonophore.LIFT : 0;
-            super.doRender(entity, x, y + lift, z, yaw, partialTicks);
+            super.doRender(entity, x, y, z, yaw, partialTicks);
             MultipartDebug.draw(entity, x, y, z, partialTicks);
         } else {
             placeholder.setRenderManager(RenderManager.instance);

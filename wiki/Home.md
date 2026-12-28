@@ -23,7 +23,7 @@ For the swimmers' vanilla sounds, the client downloads individual files from Moj
 * Adult Colossoteus
 * [Reef, deep-water and freshwater fish](Fish.md) include Clownfish, Black Clownfish, Blue Tang, Lionfish, Moray Eel, Barracuda, Coelacanth, Viperfish and Arapaima.
 * [Marine reptiles and other hunters](Marine-reptiles.md) include Alpha Reaverfish, Archelon, Baby Colossoteus, Basilosaurus, Hesperornis, the rideable Ichthyosaurus, Leech, Liopleurodon, Mosasaurus and Plesiosaur.
-* [Swordfish, Narwhal, Whale Shark and Giant Siphonophore](Ocean-giants.md#swordfish-and-narwhal) range from warm seas to frozen oceans and the dark water below.
+* [Swordfish, Narwhal and Whale Shark](Ocean-giants.md#swordfish-and-narwhal) range from warm seas to frozen oceans.
 * [Whale, Leedsichthys, Riffhead, Tusoteuthis and Dunkleosteus](Ocean-giants.md) include a harvestable fish, a living reef and a squid that blinds nearby divers.
 * [Seafloor species](Seafloor.md) include Crab, Yeti Crab, Japanese Spider Crab, Sea Pickle, Sea Sludge, Sea Urchin, Giant Clam, Megastar, Bathotrap and Maka Maka.
 * [Zapfin, Cnidaria, Sea Phantom and Electrophorus](Open-water-swimmers.md#electric-swimmers) can shock divers on contact.
@@ -65,8 +65,8 @@ Use JDK 25. Gradle compiles the optional prey integration against Mob Rewind. Th
 
 The `seamonsters` filter includes `seamonsterscolossoteus`, `seamonstersocean`, `seamonstersfish`,
 `seamonstersfishcrowd` and `seamonstersshoal`. Use `-PgameTests=seamonstersfish,seamonstersshoal` for the
-1.8 additions and their crowd tests. The shoal group covers Swordfish, Narwhal, Whale Shark,
-Giant Siphonophore and Japanese Spider Crab.
+1.8 additions and their crowd tests. The shoal group covers Swordfish, Narwhal, Whale Shark
+and Japanese Spider Crab.
 
 Add `-PwithMobRewind` to load the published Mob Rewind build. To test a local build, pass `-PmobRewindJar=<path to dev jar>` or `-PbehavioralJar=<path to dev jar>`
 to both commands. The same keys work in a gitignored `local.properties`. Rebuild the dev jars after changing them.

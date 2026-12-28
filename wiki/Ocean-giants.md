@@ -10,7 +10,6 @@
 | Swordfish | 20 | 3 | 6 | 17 | 3-8 | Non-cold oceans |
 | Narwhal | 30 | 3 | 6 | 16 | 2-7 | Frozen Ocean |
 | Whale Shark | 70 | 5 | None | 14 | 1-4 | Non-cold oceans |
-| Giant Siphonophore | 60 | 0 | Shock | 12 | 1 | Deep Ocean |
 
 Attack damage is on Normal before armor. Each species has a spawn weight in the mobs config.
 Set its weight to zero and restart to disable natural spawns. Tusoteuthis and Dunkleosteus
@@ -78,14 +77,8 @@ seven raw fish meat, up to three scales and up to two bone meal. Use `narwhalSpa
 Both contact attacks have a 5% chance per tick and can be blocked. The tusk, trunk and flukes
 of a Narwhal have separate hitboxes. Use F3+B to see them.
 
-## Whale Shark and Giant Siphonophore
+## Whale Shark
 
-Both flee when hit. You can strike the Whale Shark along its body and tail. Three in ten have
+It flees when hit. You can strike the Whale Shark along its body and tail. Three in ten have
 the second skin. They drop three or six raw fish meat, two or five scales and occasionally
 a fin on a player kill. Use `whaleSharkSpawnWeight`.
-
-Look for a glowing Giant Siphonophore at least 33 blocks below the water surface at light
-level seven or lower. It draws its loops in near obstacles. An empty-handed hit causes five
-seconds of Electric Shock. Unblocked contact has a 5% chance per tick to do the same. More hits
-do not extend the shock. A player kill can yield up to four glowstone dust and six Natural Toxin.
-Use `giantSiphonophoreSpawnWeight`.

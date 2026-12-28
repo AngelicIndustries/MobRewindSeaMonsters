@@ -4,6 +4,7 @@ import java.util.function.Function;
 
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EnumCreatureType;
+import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
@@ -199,6 +200,36 @@ public final class SeaMonstersFishGameTests {
                 () -> fish.getAttackTarget() == player && other.getAttackTarget() == player,
                 25)
             .succeed();
+    }
+
+    @GameTest(description = "Every hit knocks a barracuda back, less than a fish without resistance")
+    public static void knockback(TestContext t) {
+        tank(t);
+        EntityBarracuda fish = t.spawn(EntityBarracuda::new, -2, -4);
+        EntityArapaima reference = t.spawn(EntityArapaima::new, 2, -4);
+        reference.getEntityAttribute(SharedMonsterAttributes.knockbackResistance)
+            .setBaseValue(0);
+        EntityPlayer player = t.player("Diver", 0, 4)
+            .entity();
+        double[] start = new double[2];
+        TestContext.Sequence hits = t.sequence()
+            .waitTicks(4);
+        for (int i = 0; i < 6; i++) {
+            int hit = i;
+            hits = hits.then(() -> {
+                start[0] = fish.posZ;
+                start[1] = reference.posZ;
+                fish.attackEntityFrom(DamageSource.causePlayerDamage(player), .5F);
+                reference.attackEntityFrom(DamageSource.causePlayerDamage(player), .5F);
+            })
+                .waitTicks(3)
+                .then(() -> {
+                    double pushed = start[0] - fish.posZ, full = start[1] - reference.posZ;
+                    t.check(pushed > .3 && pushed < full, "hit " + hit + ": moved " + pushed + " of " + full);
+                })
+                .waitTicks(12);
+        }
+        hits.succeed();
     }
 
     @GameTest(description = "An arapaima ignores an unarmed swimmer until hit")

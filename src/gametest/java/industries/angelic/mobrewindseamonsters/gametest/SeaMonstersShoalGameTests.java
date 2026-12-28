@@ -11,7 +11,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
@@ -22,14 +21,13 @@ import industries.angelic.behavioral.gametest.GameTest;
 import industries.angelic.behavioral.gametest.TestContext;
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
 import industries.angelic.mobrewindseamonsters.client.model.ModelOceanFish;
-import industries.angelic.mobrewindseamonsters.common.PotionElectricShock;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityBlueTang;
-import industries.angelic.mobrewindseamonsters.common.entity.EntityGiantSiphonophore;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityJapaneseSpiderCrab;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityNarwhal;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityOceanGiant;
 import industries.angelic.mobrewindseamonsters.common.entity.EntitySwordfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityVariantFish;
+import industries.angelic.mobrewindseamonsters.common.entity.EntityViperfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityWhaleShark;
 import industries.angelic.mobrewindseamonsters.common.entity.Habitat;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
@@ -146,11 +144,6 @@ public final class SeaMonstersShoalGameTests {
         panic(t, EntityWhaleShark::new);
     }
 
-    @GameTest(description = "Giant siphonophore flees a blow to the lower coil after reload")
-    public static void giantSiphonophore(TestContext t) {
-        panic(t, EntityGiantSiphonophore::new);
-    }
-
     private static void route(TestContext t, Function<World, ? extends EntityOceanGiant> factory) {
         pool(t);
         t.player("Watcher", 18, 0);
@@ -177,67 +170,6 @@ public final class SeaMonstersShoalGameTests {
     @GameTest(timeout = 450, description = "Whale shark swims around a full height barrier")
     public static void whaleSharkWall(TestContext t) {
         route(t, EntityWhaleShark::new);
-    }
-
-    @GameTest(timeout = 1400, description = "Siphonophore swims around a full height barrier")
-    public static void siphonophoreWall(TestContext t) {
-        route(t, EntityGiantSiphonophore::new);
-    }
-
-    @GameTest(description = "Siphonophore coils up at a wall and extends again")
-    public static void coil(TestContext t) {
-        pool(t);
-        EntityGiantSiphonophore fish = t.spawnAt(EntityGiantSiphonophore::new, 0, 5, 0, false);
-        t.turnOff(fish, "swim");
-        Entity loop = fish.getParts()[2];
-        t.sequence()
-            .waitTicks(3)
-            .then(() -> {
-                t.check(loop.canBeCollidedWith(), "open");
-                t.setBlock(-6, 8, -3, Blocks.stone);
-            })
-            .waitTicks(2)
-            .then(() -> {
-                t.check(!loop.canBeCollidedWith(), "coil in wall");
-                t.setBlock(-6, 8, -3, Blocks.water);
-            })
-            .waitTicks(8)
-            .then(() -> t.check(loop.canBeCollidedWith(), "stayed closed"))
-            .succeed();
-    }
-
-    @GameTest(description = "Siphonophore shocks bare hands and contact without refreshing the effect")
-    public static void shock(TestContext t) {
-        pool(t);
-        EntityGiantSiphonophore fish = t.spawnAt(EntityGiantSiphonophore::new, 0, 5, 0, false);
-        EntityPlayer diver = t.player("Diver", 0, -10)
-            .entity();
-        DamageSource hit = DamageSource.causePlayerDamage(diver);
-        PotionElectricShock shock = PotionElectricShock.instance;
-        diver.inventory.mainInventory[diver.inventory.currentItem] = new ItemStack(Items.stick);
-        fish.attackEntityFrom(hit, 1);
-        t.check(!diver.isPotionActive(shock), "armed");
-        diver.inventory.mainInventory[diver.inventory.currentItem] = null;
-        fish.attackEntityFrom(hit, 2);
-        t.check(
-            diver.isPotionActive(shock) && diver.getActivePotionEffect(shock)
-                .getDuration() == 100
-                && diver.getActivePotionEffect(shock)
-                    .getAmplifier() == 0,
-            "bare hand");
-        t.sequence()
-            .waitTicks(4)
-            .then(() -> {
-                for (int i = 0; i < 200; i++) fish.onCollideWithPlayer(diver);
-                t.check(
-                    diver.getActivePotionEffect(shock)
-                        .getDuration() < 100,
-                    "refreshed");
-                diver.removePotionEffect(shock.id);
-                for (int i = 0; i < 200; i++) fish.onCollideWithPlayer(diver);
-                t.check(diver.isPotionActive(shock), "touch");
-            })
-            .succeed();
     }
 
     @GameTest(description = "Swordfish can cut passersby but narwhals and spider crabs only strike their attacker")
@@ -335,7 +267,7 @@ public final class SeaMonstersShoalGameTests {
             t.fill(-6, top - 41, -6, 6, top - 41, 6, Blocks.stone);
             t.fill(-6, top - 40, -6, 6, top - 1, 6, Blocks.water);
             t.onEnd(() -> t.fill(-6, top - 41, -6, 6, top - 1, 6, Blocks.air));
-            EntityGiantSiphonophore fish = new EntityGiantSiphonophore(t.world());
+            EntityViperfish fish = new EntityViperfish(t.world());
             for (int depth : new int[] { 32, 33, 37 }) {
                 fish.setPosition(t.x(0), surface - depth, t.z(0));
                 t.check(fish.getCanSpawnHere() == (depth >= 33), "depth " + depth + " at " + surface);
@@ -343,9 +275,6 @@ public final class SeaMonstersShoalGameTests {
             EntityJapaneseSpiderCrab crab = new EntityJapaneseSpiderCrab(t.world());
             crab.setPosition(t.x(0), surface - 5, t.z(0));
             t.check(crab.getCanSpawnHere() && crab.posY == surface - 40, "crab seabed " + surface);
-            rules.setOrCreateGameRule("doMobSpawning", "false");
-            t.check(!fish.getCanSpawnHere(), "spawning disabled");
-            rules.setOrCreateGameRule("doMobSpawning", "true");
             t.setBlock(0, top - 38, 0, Blocks.glowstone);
             t.check(!fish.getCanSpawnHere(), "bright");
             t.setBlock(0, top - 38, 0, Blocks.water);
@@ -409,20 +338,6 @@ public final class SeaMonstersShoalGameTests {
             "swim");
         species(
             t,
-            new EntityGiantSiphonophore(t.world()),
-            "giant_siphonophore",
-            BiomeGenBase.deepOcean,
-            12,
-            1,
-            1,
-            6.5,
-            2.86,
-            60,
-            0,
-            0,
-            "swim");
-        species(
-            t,
             new EntityJapaneseSpiderCrab(t.world()),
             "japanese_spider_crab",
             BiomeGenBase.deepOcean,
@@ -474,7 +389,6 @@ public final class SeaMonstersShoalGameTests {
     public static void catches(TestContext t) {
         EntityPlayer diver = t.player("Fisher", 10, 10)
             .entity();
-        int dust = 0, toxin = 0;
         for (int i = 0; i < 24; i++) {
             EntitySwordfish sword = kill(t, diver, EntitySwordfish::new, i);
             int scales = count(sword, SeaMonstersItems.FISH_SCALE);
@@ -496,15 +410,8 @@ public final class SeaMonstersShoalGameTests {
                     && count(narwhal, SeaMonstersItems.FISH_SCALE) <= 3
                     && count(narwhal, Items.dye) <= 2,
                 "narwhal");
-            EntityGiantSiphonophore colony = kill(t, diver, EntityGiantSiphonophore::new, i);
-            dust += count(colony, Items.glowstone_dust);
-            toxin += count(colony, SeaMonstersItems.NATURAL_TOXIN);
-            t.check(
-                count(colony, Items.glowstone_dust) <= 4 && count(colony, SeaMonstersItems.NATURAL_TOXIN) <= 6,
-                "colony");
             t.check(count(kill(t, diver, EntityJapaneseSpiderCrab::new, i), SeaMonstersItems.RAW_CRAB) == 1, "crab");
         }
-        t.check(dust > 0 && toxin > 0, "missing siphonophore loot");
         t.sequence()
             .succeed();
     }

@@ -19,8 +19,8 @@ A backport of Thalassophobia's sea monsters to Minecraft 1.7.10.
 
 ## Features
 
-* [72 mobs](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Home.md#mobs) across rivers, coasts and oceans.
-* [Swordfish, Narwhal, Whale Shark and Giant Siphonophore](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Ocean-giants.md#swordfish-and-narwhal) and the [Japanese Spider Crab](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Seafloor.md).
+* [71 mobs](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Home.md#mobs) across rivers, coasts and oceans.
+* [Swordfish, Narwhal and Whale Shark](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Ocean-giants.md#swordfish-and-narwhal) and the [Japanese Spider Crab](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Seafloor.md).
 * A [rideable Ichthyosaurus](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Marine-reptiles.md#riding-an-ichthyosaurus) and a placeable [Megalodon jaw](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Open-water-swimmers.md#megalodon).
 * [Electric shocks](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Open-water-swimmers.md#electric-swimmers), [blinding ink](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Ocean-giants.md#tusoteuthis) and Colossoteus sonar.
 * Dynamic lighting for [Glow Fish and Anglerfish](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Open-water-swimmers.md#deep-ocean-fish) with Supernova and Angelica.

@@ -38,7 +38,6 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityDunkleosteus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityElectrophorus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityEurypterid;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGiantClam;
-import industries.angelic.mobrewindseamonsters.common.entity.EntityGiantSiphonophore;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGlowFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGoldfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGulperEel;
@@ -695,14 +694,6 @@ public final class SeaMonstersItems {
         EntityWhaleShark::new,
         () -> ThirdPartyAssets.has("thalassophobia"));
 
-    public static final ItemMobSpawnEgg GIANT_SIPHONOPHORE_SPAWN_EGG = new ItemMobSpawnEgg(
-        MobRewindSeaMonsters.MODID,
-        "giant_siphonophore",
-        0xE2D037,
-        0x626AB0,
-        EntityGiantSiphonophore::new,
-        () -> ThirdPartyAssets.has("thalassophobia"));
-
     public static final ItemMobSpawnEgg JAPANESE_SPIDER_CRAB_SPAWN_EGG = new ItemMobSpawnEgg(
         MobRewindSeaMonsters.MODID,
         "japanese_spider_crab",
@@ -944,8 +935,6 @@ public final class SeaMonstersItems {
         NARWHAL_SPAWN_EGG.registerDispenserBehavior();
         GameRegistry.registerItem(WHALE_SHARK_SPAWN_EGG, "spawn_egg_whale_shark");
         WHALE_SHARK_SPAWN_EGG.registerDispenserBehavior();
-        GameRegistry.registerItem(GIANT_SIPHONOPHORE_SPAWN_EGG, "spawn_egg_giant_siphonophore");
-        GIANT_SIPHONOPHORE_SPAWN_EGG.registerDispenserBehavior();
         GameRegistry.registerItem(JAPANESE_SPIDER_CRAB_SPAWN_EGG, "spawn_egg_japanese_spider_crab");
         JAPANESE_SPIDER_CRAB_SPAWN_EGG.registerDispenserBehavior();
         GameRegistry.registerItem(ARAPAIMA_SPAWN_EGG, "spawn_egg_arapaima");

@@ -1,6 +1,7 @@
 package industries.angelic.mobrewindseamonsters.common.entity;
 
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.passive.EntityWaterMob;
 import net.minecraft.entity.player.EntityPlayer;
@@ -74,6 +75,7 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
     private final boolean swimsAtRest;
     private final int armor;
     private int dryTicks, swimTicks;
+    private int reelingUntil;
     private boolean killedByPlayer;
 
     protected EntityOceanFish(World world, String id, FishSounds sounds, float width, float height, int armor, int xp) {
@@ -96,9 +98,7 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
         this.deathSound = deathSound;
         this.armor = armor;
         experienceValue = xp;
-        swimsAtRest = "swordfish".equals(id) || "narwhal".equals(id)
-            || "whale_shark".equals(id)
-            || "giant_siphonophore".equals(id);
+        swimsAtRest = "swordfish".equals(id) || "narwhal".equals(id) || "whale_shark".equals(id);
         swim = RawAnimation.begin()
             .thenLoop("animation." + id + ".swim");
         idle = RawAnimation.begin()
@@ -213,6 +213,31 @@ public abstract class EntityOceanFish extends EntityWaterMob implements GeoEntit
     @Override
     public boolean attackEntityFrom(DamageSource source, float amount) {
         return source != DamageSource.drown && super.attackEntityFrom(source, amount);
+    }
+
+    /**
+     * Knockback scaled down by the resistance, as in 1.20.1, where the resistances come from. 1.7.10 rolls it as a
+     * chance to ignore the hit instead, so a barracuda ignored half of them. A hit stops the fish's own swimming, and
+     * {@link OceanFishMotor} holds its strokes for a few ticks: halving the speed of a charge, as land mobs do, left
+     * the knockback of a fast swimmer near zero. The roll's random draw stays, so seeded behavior doesn't change.
+     */
+    @Override
+    public void knockBack(Entity attacker, float unused, double x, double z) {
+        double strength = .4
+            * (1 - getEntityAttribute(SharedMonsterAttributes.knockbackResistance).getAttributeValue());
+        double length = Math.sqrt(x * x + z * z);
+        rand.nextDouble();
+        if (strength <= 0 || length < 1e-4) return;
+        isAirBorne = true;
+        reelingUntil = ticksExisted + 5;
+        motionX = -x / length * strength;
+        if (onGround) motionY = Math.min(.4, motionY / 2 + strength);
+        motionZ = -z / length * strength;
+    }
+
+    /** Whether it is still drifting from a knockback. */
+    public boolean reeling() {
+        return ticksExisted < reelingUntil;
     }
 
     protected boolean takesStrandingDamage() {

@@ -43,7 +43,6 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityDunkleosteus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityElectrophorus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityEurypterid;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGiantClam;
-import industries.angelic.mobrewindseamonsters.common.entity.EntityGiantSiphonophore;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGlowFish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGoldfish;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityGulperEel;
@@ -260,9 +259,6 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(
             EntityJapaneseSpiderCrab.class,
             new RenderOceanFish("japanese_spider_crab", 1.2F, 0.7F));
-        RenderingRegistry.registerEntityRenderingHandler(
-            EntityGiantSiphonophore.class,
-            new RenderOceanFish("giant_siphonophore", 1.3F, 2F));
         RenderingRegistry
             .registerEntityRenderingHandler(EntityWhaleShark.class, new RenderOceanFish("whale_shark", 2F, 1F));
         RenderingRegistry.registerEntityRenderingHandler(EntityNarwhal.class, new RenderOceanFish("narwhal", 1F, 0.9F));

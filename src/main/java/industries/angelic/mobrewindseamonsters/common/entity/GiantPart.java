@@ -78,23 +78,6 @@ final class GiantPart extends EntityDragonPart {
                     .section("tail", 5.25, 7, .65, .1, 1.9)
                     .section("fin", 7, 8.7, .55, 0, 3.72)
                     .build();
-            case "giant_siphonophore":
-                // Two loops, the second hanging below the first. The compact pose fits the parent box.
-                return new Body(fish, 1.05625 + EntityGiantSiphonophore.LIFT, 0).coil(0, .9, 1.4, 1.5, 1.5, 1.8)
-                    .coil(1, 3.7, 1.95, 1.9, 1.9, 1.3)
-                    .coil(2, 5.9, 2, 3.2, 1.15, 1.65)
-                    .coil(3, 4.9, 1.95, 5.3, 1.35, 1.3)
-                    .coil(4, 2, 1.85, 6.1, 1.75, 1.15)
-                    .coil(5, -1, 2, 5, 1.5, 1.45)
-                    .coil(6, -2.7, 1, 3.5, 1.3, 1.45)
-                    .coil(7, -3.2, -.25, 1.25, 1.15, 1.6)
-                    .coil(8, -2, -.2, -1.4, 1.5, 1.5)
-                    .coil(9, .7, -.5, -1.95, 1.65, 1.15)
-                    .coil(10, 3.5, -1.2, -.7, 1.35, 1.4)
-                    .coil(11, 4.8, -1.1, 1.75, 1.2, 1.7)
-                    .coil(12, 3.6, -1.65, 4, 1.55, 1.3)
-                    .coil(13, .5, -2.1, 4, 1.8, 1.3)
-                    .build();
             case "whale":
                 return new Body(fish, 1.5, .125).section("head", -4.6, 0, 1.7, 0, 3.2)
                     .section("trunk", 0, 5, 1.7, 0, 3.2)
@@ -136,7 +119,6 @@ final class GiantPart extends EntityDragonPart {
                     new GiantPart(
                         this,
                         name + i,
-                        0,
                         (bottom + top) / 2,
                         front + (i + .5) * length,
                         radius,
@@ -146,21 +128,15 @@ final class GiantPart extends EntityDragonPart {
             return this;
         }
 
-        Body coil(int index, double x, double y, double z, double rx, double rz) {
-            parts.add(new GiantPart(this, "coil" + index, x, y + EntityGiantSiphonophore.LIFT, z, rx, 1, rz));
-            return this;
-        }
-
         GiantPart[] build() {
             return parts.toArray(new GiantPart[0]);
         }
     }
 
-    private GiantPart(Body body, String name, double x, double y, double z, double radius, double halfHeight,
-        double halfLength) {
+    private GiantPart(Body body, String name, double y, double z, double radius, double halfHeight, double halfLength) {
         super(body.fish, name, 1, 1);
         parent = body.fish;
-        side = x;
+        side = 0;
         pivotY = body.pivotY;
         pivotZ = body.pivotZ;
         up = y - pivotY;
@@ -212,8 +188,7 @@ final class GiantPart extends EntityDragonPart {
 
     @Override
     public boolean canBeCollidedWith() {
-        return parent.isEntityAlive()
-            && (!(parent instanceof EntityGiantSiphonophore) || !((EntityGiantSiphonophore) parent).folded());
+        return parent.isEntityAlive();
     }
 
     @Override

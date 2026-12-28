@@ -385,15 +385,6 @@ public final class SeaMonstersEntities {
             .registerModEntity(EntityWhaleShark.class, "whale_shark", 80, MobRewindSeaMonsters.instance, 64, 3, true);
         Replacements.own(mod + ".whale_shark", EntityWhaleShark.class, EntityWhaleShark.BEHAVIOR);
         EntityRegistry.registerModEntity(
-            EntityGiantSiphonophore.class,
-            "giant_siphonophore",
-            81,
-            MobRewindSeaMonsters.instance,
-            64,
-            3,
-            true);
-        Replacements.own(mod + ".giant_siphonophore", EntityGiantSiphonophore.class, EntityGiantSiphonophore.BEHAVIOR);
-        EntityRegistry.registerModEntity(
             EntityJapaneseSpiderCrab.class,
             "japanese_spider_crab",
             82,
@@ -924,7 +915,6 @@ public final class SeaMonstersEntities {
         Habitat.OPEN.spawn(EntitySwordfish.class, SeaMonstersConfig.swordfishSpawnWeight, 3, 8);
         Habitat.FROZEN.spawn(EntityNarwhal.class, SeaMonstersConfig.narwhalSpawnWeight, 2, 7);
         Habitat.OPEN.spawn(EntityWhaleShark.class, SeaMonstersConfig.whaleSharkSpawnWeight, 1, 4);
-        Habitat.DEEP.spawn(EntityGiantSiphonophore.class, SeaMonstersConfig.giantSiphonophoreSpawnWeight, 1, 1);
         Habitat.DEEP.spawn(EntityJapaneseSpiderCrab.class, SeaMonstersConfig.japaneseSpiderCrabSpawnWeight, 3, 5);
         Habitat.FRESH.spawn(EntityArapaima.class, SeaMonstersConfig.arapaimaSpawnWeight, 2, 5);
         if (SeaMonstersConfig.enableColossoteusSpawning && SeaMonstersConfig.colossoteusSpawnWeight > 0)
