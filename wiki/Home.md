@@ -4,16 +4,17 @@ A backport of [Thalassophobia](https://modrinth.com/mod/thalasophobia) to Minecr
 
 ## How the assets get here
 
-Sea Monsters reads models, textures and sounds from the original jar.
+Both the client and dedicated server need the original Thalassophobia jar for models, textures and sounds.
+If Dep Ensurer cannot find or obtain the required version, startup stops and lists the missing file.
 [Dep Ensurer](https://github.com/AngelicIndustries/DepEnsurer)
 downloads [Thalassophobia 1.8 for Forge 1.20.1](https://www.curseforge.com/minecraft/mc-mods/thalassophobia/files/8302577)
 on first launch or upgrade and verifies its SHA-1. You can leave the old 1.7.2 jar in the cache.
 Sea Monsters reads the geometry and animations directly. Dep Ensurer serves the textures and sounds
-listed in `gradle.properties`. Without the jar the mobs stay out of the game.
+listed in `gradle.properties`.
 
 The CurseForge build of Dep Ensurer has no downloader. For that build or an offline installation,
 put `Thalassophobia-forge-1.20.1-1.8.jar` in `depensurer/jars/` on each client and the server.
-Keep it out of `mods/`.
+If you use the `mods/` folder shown on the error screen, Dep Ensurer disables the modern mod and uses its assets.
 
 For the swimmers' vanilla sounds, the client downloads individual files from Mojang with the bundled
 [MCLib Asset Director](https://github.com/makamys/MCLib/wiki/AssetDirector). No separate installation is needed.

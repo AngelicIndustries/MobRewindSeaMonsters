@@ -1042,10 +1042,18 @@ public final class SeaMonstersOceanGameTests {
             .succeed();
     }
 
-    @GameTest(
-        timeout = 155,
-        description = "A Megalodon pinned between a reef and a sand bank backs clear and completes its swim")
+    @GameTest(timeout = 155, description = "A Megalodon can turn and dive past a reef without clipping the bank")
     public static void reefTurn(TestContext t) {
+        reefEscape(t, 2, false);
+    }
+
+    @GameTest(timeout = 155, description = "A Megalodon with no room to turn backs away from a reef and levels out")
+    public static void reefBackup(TestContext t) {
+        // A level destination keeps the shark pinned until it reverses. A deeper one allows a diving turn.
+        reefEscape(t, 6, true);
+    }
+
+    private static void reefEscape(TestContext t, int goalY, boolean expectBackup) {
         t.fill(-16, 0, -16, 16, 18, 16, Blocks.water);
         // Full blocks stand in for the sand bank, the ledge under its nose and one coral block.
         t.fill(2, 0, -4, 4, 7, 4, Blocks.stone);
@@ -1055,9 +1063,10 @@ public final class SeaMonstersOceanGameTests {
             .gameMode(WorldSettings.GameType.CREATIVE);
         EntityMegalodon shark = t.spawnAt(EntityMegalodon::new, 0, 6, -.55, false);
         t.turnOff(shark, "swim");
-        double gx = t.x(-9.5), gy = t.y(2), gz = t.z(.5);
+        double gx = t.x(-9.5), gy = t.y(goalY), gz = t.z(.5);
         shark.rotationYaw = shark.rotationYawHead = shark.renderYawOffset = 234.22668F;
         shark.rotationPitch = 21.797276F;
+        double heading = Math.toRadians(shark.rotationYaw);
         BodyClearance<EntityMegalodon> clearance = EntityMegalodon.BEHAVIOR.clearance();
         t.always(
             "body and tail stay clear during the turn and dive",
@@ -1080,7 +1089,15 @@ public final class SeaMonstersOceanGameTests {
                     "route unavailable");
             })
             .waitUntil("leaves the bank", () -> shark.posX < t.x(-3), 70)
-            .then(() -> t.check(Math.abs(shark.rotationPitch) < 15, "kept its diving angle through recovery"))
+            .then(() -> {
+                if (expectBackup) {
+                    // Project displacement onto the original tail direction.
+                    double retreat = (shark.posX - t.x(0)) * Math.sin(heading)
+                        - (shark.posZ - t.z(-.55)) * Math.cos(heading);
+                    t.check(retreat > 1, "did not back away from the reef");
+                    t.check(Math.abs(shark.rotationPitch) < 15, "kept its diving angle through recovery");
+                }
+            })
             .waitUntil("reaches open water", () -> shark.getDistanceSq(gx, gy, gz) < 4, 65)
             .waitTicks(12)
             .succeed();

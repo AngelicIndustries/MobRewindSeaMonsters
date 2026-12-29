@@ -37,7 +37,8 @@ See the [wiki](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/ma
 * [GTNHLib](https://github.com/GTNewHorizons/GTNHLib) [0.12.20](https://github.com/GTNewHorizons/GTNHLib/releases/tag/0.12.20) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/gtnhlib) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/gtnhlib) [![git](images/icons/git.png)](https://github.com/GTNewHorizons/GTNHLib/releases)
 * [UniMixins](https://github.com/LegacyModdingMC/UniMixins) [0.3.1](https://github.com/LegacyModdingMC/UniMixins/releases/tag/0.3.1) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/unimixins) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/unimixins/versions) [![git](images/icons/git.png)](https://github.com/LegacyModdingMC/UniMixins/releases)
 
-Use `+unimixins-all` and `+depensurer-0.0.1.jar`. Dep Ensurer downloads the original Thalassophobia 1.8 jar on first launch or upgrade.
+Use `+unimixins-all` and `+depensurer-0.0.1.jar`. Both the client and dedicated server require the original Thalassophobia 1.8 jar for assets.
+Dep Ensurer downloads it on first launch or upgrade.
 For offline installs or the CurseForge build of Dep Ensurer, see [asset setup](https://github.com/AngelicIndustries/MobRewindSeaMonsters/blob/master/wiki/Home.md#how-the-assets-get-here).
 
 ## Building

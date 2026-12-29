@@ -9,6 +9,7 @@ import industries.angelic.behavioral.host.Replacements;
 import industries.angelic.mobrewindseamonsters.MobRewindSeaMonsters;
 import industries.angelic.mobrewindseamonsters.SpawnRules;
 import industries.angelic.mobrewindseamonsters.config.SeaMonstersConfig;
+import industries.angelic.mobrewindseamonsters.thirdparty.ThirdPartyAssets;
 
 public final class SeaMonstersEntities {
 
@@ -409,6 +410,8 @@ public final class SeaMonstersEntities {
     }
 
     public static void registerSpawns() {
+        // Keep unusable entries out of both Behavioral and vanilla spawn pools while Dep Ensurer reports the error.
+        if (!ThirdPartyAssets.has("thalassophobia")) return;
         SpawnRules.load();
         if (SeaMonstersConfig.baskingSharkSpawnWeight > 0) SpawnRules.addSpawn(
             EntityBaskingShark.class,
