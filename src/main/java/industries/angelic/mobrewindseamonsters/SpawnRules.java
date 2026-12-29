@@ -1,10 +1,15 @@
 package industries.angelic.mobrewindseamonsters;
 
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EnumCreatureType;
+import net.minecraft.world.ChunkPosition;
+import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
 
 import cpw.mods.fml.common.registry.EntityRegistry;
@@ -121,11 +126,41 @@ public final class SpawnRules {
                         EntityNarwhal.class, EntityWhaleShark.class, EntityJapaneseSpiderCrab.class,
                         EntityArapaima.class },
                     new Class<?>[] {});
+            try {
+                BiConsumer<Class<?>, BiPredicate<World, ChunkPosition>> register = (BiConsumer<Class<?>, BiPredicate<World, ChunkPosition>>) api
+                    .getMethod("candidateRules")
+                    .invoke(null);
+                candidates(register);
+            } catch (NoSuchMethodException older) {
+                // Earlier Behavioral builds still enforce these checks on the entity.
+            }
         } catch (ClassNotFoundException older) {
             // Behavioral releases predating spawn profiles.
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Cannot configure mobrewindseamonsters natural spawning", e);
         }
+    }
+
+    private static void candidates(BiConsumer<Class<?>, BiPredicate<World, ChunkPosition>> register) {
+        BiPredicate<World, ChunkPosition> night = (w, p) -> w.provider.dimensionId == 0 && !w.isDaytime();
+        register.accept(EntityGlowFish.class, night);
+        register.accept(EntityOctus.class, night);
+        register.accept(EntitySeaPhantom.class, night);
+        register.accept(EntityAlphaReaverfish.class, (w, p) -> w.provider.dimensionId == 0);
+        register.accept(
+            EntityJellyfish.class,
+            (w, p) -> EntityJellyfish.candidate(w, p.chunkPosX, p.chunkPosY, p.chunkPosZ));
+        // Keep the solid-roof and water scans for the selected fish.
+        register.accept(EntityCoelacanth.class, (w, p) -> darkWater(w, p, 23));
+        register.accept(EntityViperfish.class, (w, p) -> darkWater(w, p, 33));
+    }
+
+    private static boolean darkWater(World world, ChunkPosition pos, int depth) {
+        int x = pos.chunkPosX, y = pos.chunkPosY, z = pos.chunkPosZ;
+        // Transparent water can extend above the height map.
+        return world.getBlockLightValue(x, y, z) <= 7
+            && (world.getHeightValue(x, z) - y >= depth || world.getBlock(x, y + depth - 1, z)
+                .getMaterial() == Material.water);
     }
 
     public static boolean builtin(Class<?> type) {

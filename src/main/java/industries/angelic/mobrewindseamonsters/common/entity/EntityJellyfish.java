@@ -58,15 +58,22 @@ public final class EntityJellyfish extends EntityVariantFish implements IMob {
     @Override
     public boolean getCanSpawnHere() {
         if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
-        if (worldObj.provider.dimensionId != 0 || !worldObj.getGameRules()
-            .getGameRuleBooleanValue("doMobSpawning") || !super.getCanSpawnHere()) return false;
-        int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(posY), z = MathHelper.floor_double(posZ);
-        BiomeGenBase biome = worldObj.getBiomeGenForCoords(x, z);
+        return candidate(
+            worldObj,
+            MathHelper.floor_double(posX),
+            MathHelper.floor_double(posY),
+            MathHelper.floor_double(posZ)) && super.getCanSpawnHere();
+    }
+
+    public static boolean candidate(World world, int x, int y, int z) {
+        if (world.provider.dimensionId != 0 || !world.getGameRules()
+            .getGameRuleBooleanValue("doMobSpawning")) return false;
+        BiomeGenBase biome = world.getBiomeGenForCoords(x, z);
         if (biome == BiomeGenBase.ocean || biome == BiomeGenBase.deepOcean || biome == BiomeGenBase.frozenOcean)
             return true;
         // Count the ground over cave pools too. The pool itself can be shallow.
-        return worldObj.getHeightValue(x, z) - y >= MIN_CAVE_DEPTH && !worldObj.canBlockSeeTheSky(x, y, z)
-            && worldObj.getBlockLightValue(x, y, z) == 0;
+        return world.getHeightValue(x, z) - y >= MIN_CAVE_DEPTH && !world.canBlockSeeTheSky(x, y, z)
+            && world.getBlockLightValue(x, y, z) == 0;
     }
 
     @Override
