@@ -37,7 +37,7 @@ public final class RenderOceanFish extends GeoEntityRenderer<EntityOceanFish> {
 
             @Override
             protected ResourceLocation getTextureResource(EntityOceanFish fish) {
-                return glow;
+                return "anglerfish".equals(mask) ? AnglerLure.texture(glow) : glow;
             }
         });
     }
