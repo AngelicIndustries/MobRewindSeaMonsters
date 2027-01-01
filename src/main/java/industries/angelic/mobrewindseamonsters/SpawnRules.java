@@ -86,6 +86,7 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityWhaleShark;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityXiphactinus;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityYetiCrab;
 import industries.angelic.mobrewindseamonsters.common.entity.EntityZapfin;
+import industries.angelic.mobrewindseamonsters.config.SeaMonstersConfig;
 
 /** Bind Behavioral's optional spawn API once. Older snapshots keep the original spawn rules. */
 public final class SpawnRules {
@@ -103,8 +104,8 @@ public final class SpawnRules {
                 .invoke(
                     null,
                     "mobrewindseamonsters",
-                    new Class<?>[] { EntityCrab.class },
-                    new Class<?>[] { EntityBaskingShark.class, EntitySunfish.class, EntityTuna.class,
+                    new Class<?>[] {},
+                    new Class<?>[] { EntityCrab.class, EntityBaskingShark.class, EntitySunfish.class, EntityTuna.class,
                         EntityOarfish.class, EntityManta.class, EntityBullShark.class, EntityMegalodon.class,
                         EntityShark.class, EntityHelicoprion.class, EntityXiphactinus.class, EntityGlowFish.class,
                         EntityAnglerfish.class, EntityGulperEel.class, EntityGoldfish.class, EntityOctus.class,
@@ -126,6 +127,13 @@ public final class SpawnRules {
                         EntityNarwhal.class, EntityWhaleShark.class, EntityJapaneseSpiderCrab.class,
                         EntityArapaima.class },
                     new Class<?>[] {});
+            try {
+                java.lang.reflect.Method shore = api.getMethod("allowShore", Class.class);
+                shore.invoke(null, EntityCrab.class);
+                shore.invoke(null, EntityHesperornis.class);
+            } catch (NoSuchMethodException older) {
+                // Older profiles support only the water placement for these two species.
+            }
             try {
                 BiConsumer<Class<?>, BiPredicate<World, ChunkPosition>> register = (BiConsumer<Class<?>, BiPredicate<World, ChunkPosition>>) api
                     .getMethod("candidateRules")
@@ -151,8 +159,8 @@ public final class SpawnRules {
             EntityJellyfish.class,
             (w, p) -> EntityJellyfish.candidate(w, p.chunkPosX, p.chunkPosY, p.chunkPosZ));
         // Keep the solid-roof and water scans for the selected fish.
-        register.accept(EntityCoelacanth.class, (w, p) -> darkWater(w, p, 23));
-        register.accept(EntityViperfish.class, (w, p) -> darkWater(w, p, 33));
+        register.accept(EntityCoelacanth.class, (w, p) -> darkWater(w, p, SeaMonstersConfig.coelacanthMinimumDepth));
+        register.accept(EntityViperfish.class, (w, p) -> darkWater(w, p, SeaMonstersConfig.viperfishMinimumDepth));
     }
 
     private static boolean darkWater(World world, ChunkPosition pos, int depth) {

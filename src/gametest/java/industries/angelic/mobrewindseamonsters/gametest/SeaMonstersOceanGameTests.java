@@ -137,6 +137,7 @@ import industries.angelic.mobrewindseamonsters.common.entity.ai.LongBodyMotor;
 import industries.angelic.mobrewindseamonsters.common.entity.ai.OceanFishMotor;
 import industries.angelic.mobrewindseamonsters.common.item.ItemOceanBucket;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
+import industries.angelic.mobrewindseamonsters.config.SeaMonstersConfig;
 
 public final class SeaMonstersOceanGameTests {
 
@@ -1827,6 +1828,9 @@ public final class SeaMonstersOceanGameTests {
 
     @GameTest(description = "Cave Jellyfish need darkness and the same depth under low and high terrain")
     public static void jellyHabitat(TestContext t) {
+        int depth = SeaMonstersConfig.jellyfishMinimumDepth;
+        t.onEnd(() -> SeaMonstersConfig.jellyfishMinimumDepth = depth);
+        SeaMonstersConfig.jellyfishMinimumDepth = 34;
         GameRules rules = t.world()
             .getGameRules();
         boolean spawn = rules.getGameRuleBooleanValue("doMobSpawning");
@@ -1852,6 +1856,9 @@ public final class SeaMonstersOceanGameTests {
                 t.check(fish.getCanSpawnHere(), "dark water rejected at Y " + fish.posY);
                 fish.setPosition(t.x(0), t.y(y + 1), t.z(0));
                 t.check(!fish.getCanSpawnHere(), "shallow cave accepted at Y " + fish.posY);
+                SeaMonstersConfig.jellyfishMinimumDepth = 33;
+                t.check(fish.getCanSpawnHere(), "configured cave depth ignored");
+                SeaMonstersConfig.jellyfishMinimumDepth = 34;
                 fish.setPosition(t.x(0), t.y(y), t.z(0));
                 t.setBlock(1, y, 0, Blocks.glowstone);
                 t.check(!fish.getCanSpawnHere(), "lit cave accepted at Y " + fish.posY);

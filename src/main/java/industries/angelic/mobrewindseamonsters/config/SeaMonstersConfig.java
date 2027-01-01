@@ -174,6 +174,11 @@ public final class SeaMonstersConfig {
     @Config.RequiresMcRestart
     public static int jellyfishSpawnWeight = 40;
 
+    @Config.Comment("Minimum cover above Jellyfish in dark pools outside vanilla oceans. Darkness and a roof are still required.")
+    @Config.DefaultInt(34)
+    @Config.RangeInt(min = 0, max = 4096)
+    public static int jellyfishMinimumDepth = 34;
+
     @Config.Comment("Set to zero to disable natural Sea Snake spawns.")
     @Config.DefaultInt(12)
     @Config.RangeInt(min = 0, max = 1000)
@@ -447,11 +452,21 @@ public final class SeaMonstersConfig {
     @Config.RequiresMcRestart
     public static int coelacanthSpawnWeight = 15;
 
+    @Config.Comment("Minimum Coelacanth depth in dark water, including the occupied block. Solid cover also counts in caves.")
+    @Config.DefaultInt(23)
+    @Config.RangeInt(min = 2, max = 4096)
+    public static int coelacanthMinimumDepth = 23;
+
     @Config.Comment("Set to zero to disable natural Viperfish spawns.")
     @Config.DefaultInt(16)
     @Config.RangeInt(min = 0, max = 1000)
     @Config.RequiresMcRestart
     public static int viperfishSpawnWeight = 16;
+
+    @Config.Comment("Minimum Viperfish depth in dark water, including the occupied block. Solid cover also counts in caves.")
+    @Config.DefaultInt(27)
+    @Config.RangeInt(min = 2, max = 4096)
+    public static int viperfishMinimumDepth = 27;
 
     @Config.Comment("Set to zero to disable natural Arapaima spawns.")
     @Config.DefaultInt(24)

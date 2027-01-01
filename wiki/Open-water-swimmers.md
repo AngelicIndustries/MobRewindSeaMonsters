@@ -140,7 +140,9 @@ water for an unblocked survival player. Use a sword to block in 1.7.10.
 | Reaverfish | 6 | 5 | It follows rowing players and hunts Tuna and Puffer. The purple variant appears 40% of the time. |
 
 Sea Snake and Eurypterid can survive on land. Jellyfish can also spawn outside oceans in
-unlit, covered water at least 34 blocks below the local surface.
+unlit, covered water at least 34 blocks below the local surface by default.
+Set `jellyfishMinimumDepth` in the `mobs` section to adjust that cover. The built-in rule
+still needs the Overworld, a roof and complete darkness outside Ocean, Deep Ocean and Frozen Ocean.
 Ammonite uses the original ID `ammonita`. The backport uses
 small clouds of vanilla smoke for squid ink. Orthoceras keeps its tentacles forward through
 the idle and swim transitions.

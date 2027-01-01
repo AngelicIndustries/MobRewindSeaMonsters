@@ -42,6 +42,7 @@ import industries.angelic.mobrewindseamonsters.common.entity.EntityViperfish;
 import industries.angelic.mobrewindseamonsters.common.entity.Habitat;
 import industries.angelic.mobrewindseamonsters.common.entity.ai.OceanFishMotor;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
+import industries.angelic.mobrewindseamonsters.config.SeaMonstersConfig;
 import industries.angelic.mobrewindseamonsters.thirdparty.ThirdPartyAssets;
 
 public final class SeaMonstersFishGameTests {
@@ -358,19 +359,33 @@ public final class SeaMonstersFishGameTests {
 
     @GameTest(description = "Depth and light follow the surface at vanilla and tall sea levels")
     public static void deep(TestContext t) {
+        int coelDepth = SeaMonstersConfig.coelacanthMinimumDepth, viperDepth = SeaMonstersConfig.viperfishMinimumDepth;
+        t.onEnd(() -> {
+            SeaMonstersConfig.coelacanthMinimumDepth = coelDepth;
+            SeaMonstersConfig.viperfishMinimumDepth = viperDepth;
+        });
         for (int surface : new int[] { 63, 190 }) {
             int top = surface - (int) t.y(0);
             t.fill(-4, top - 40, -4, 4, top - 1, 4, Blocks.water);
             t.onEnd(() -> t.fill(-4, top - 40, -4, 4, top - 1, 4, Blocks.air));
             EntityCoelacanth coel = new EntityCoelacanth(t.world());
             EntityViperfish viper = new EntityViperfish(t.world());
-            for (int depth : new int[] { 10, 23, 31, 33, 36 }) {
+            SeaMonstersConfig.coelacanthMinimumDepth = 23;
+            SeaMonstersConfig.viperfishMinimumDepth = 27;
+            for (int depth : new int[] { 10, 22, 23, 26, 27, 36 }) {
                 coel.setPosition(t.x(0), surface - depth, t.z(0));
                 viper.setPosition(t.x(0), surface - depth, t.z(0));
                 t.check(coel.getCanSpawnHere() == (depth >= 23), "coelacanth " + surface + " " + depth);
-                t.check(viper.getCanSpawnHere() == (depth >= 33), "viperfish " + surface + " " + depth);
+                t.check(viper.getCanSpawnHere() == (depth >= 27), "viperfish " + surface + " " + depth);
             }
-            t.setBlock(1, top - 36, 0, Blocks.glowstone);
+            SeaMonstersConfig.coelacanthMinimumDepth = 8;
+            SeaMonstersConfig.viperfishMinimumDepth = 9;
+            coel.setPosition(t.x(0), surface - 8, t.z(0));
+            viper.setPosition(t.x(0), surface - 8, t.z(0));
+            t.check(coel.getCanSpawnHere() && !viper.getCanSpawnHere(), "independent shallow pool limits");
+            viper.setPosition(t.x(0), surface - 9, t.z(0));
+            t.check(viper.getCanSpawnHere(), "configured Viperfish depth");
+            t.setBlock(1, top - 9, 0, Blocks.glowstone);
             t.check(!coel.getCanSpawnHere() && !viper.getCanSpawnHere(), "bright water");
         }
         t.sequence()

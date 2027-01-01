@@ -10,11 +10,11 @@ import net.minecraft.world.biome.BiomeGenBase;
 import industries.angelic.behavioral.entity.Behavior;
 import industries.angelic.mobrewindseamonsters.SpawnRules;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
+import industries.angelic.mobrewindseamonsters.config.SeaMonstersConfig;
 
 public final class EntityJellyfish extends EntityVariantFish implements IMob {
 
     public static final Behavior<EntityJellyfish> BEHAVIOR = swimming(1.5, 0);
-    private static final int MIN_CAVE_DEPTH = 34;
 
     public EntityJellyfish(World world) {
         super(
@@ -72,7 +72,8 @@ public final class EntityJellyfish extends EntityVariantFish implements IMob {
         if (biome == BiomeGenBase.ocean || biome == BiomeGenBase.deepOcean || biome == BiomeGenBase.frozenOcean)
             return true;
         // Count the ground over cave pools too. The pool itself can be shallow.
-        return world.getHeightValue(x, z) - y >= MIN_CAVE_DEPTH && !world.canBlockSeeTheSky(x, y, z)
+        return world.getHeightValue(x, z) - y >= SeaMonstersConfig.jellyfishMinimumDepth
+            && !world.canBlockSeeTheSky(x, y, z)
             && world.getBlockLightValue(x, y, z) == 0;
     }
 

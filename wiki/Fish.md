@@ -38,7 +38,11 @@ Arapaima hunt fish in non-cold rivers, swamps and jungles. They retaliate if att
 ## Deep water
 
 Coelacanth flee and Viperfish hunt in Deep Ocean and deep parts of modded oceans. Look at least 23 blocks
-below the surface for Coelacanth and 33 for Viperfish, at light level seven or lower.
+below the surface for Coelacanth and 27 for Viperfish, at light level seven or lower.
+Change `coelacanthMinimumDepth` and `viperfishMinimumDepth` in the `mobs` section of
+`config/mobrewindseamonsters/mobrewindseamonsters.cfg`. Depth includes the block the fish
+occupies. Vanilla requires another water block below it, so allow at least 24 and 28 blocks
+of water respectively.
 A deep cave pool with enough solid cover also qualifies if a spawner selects the species there.
 
 ## Other catches

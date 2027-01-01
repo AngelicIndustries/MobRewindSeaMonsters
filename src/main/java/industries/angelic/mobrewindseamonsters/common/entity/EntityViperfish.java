@@ -8,6 +8,7 @@ import net.minecraft.world.World;
 import industries.angelic.behavioral.entity.Behavior;
 import industries.angelic.mobrewindseamonsters.SpawnRules;
 import industries.angelic.mobrewindseamonsters.common.item.SeaMonstersItems;
+import industries.angelic.mobrewindseamonsters.config.SeaMonstersConfig;
 
 public final class EntityViperfish extends EntityFishHunter implements IMob {
 
@@ -49,7 +50,7 @@ public final class EntityViperfish extends EntityFishHunter implements IMob {
     @Override
     public boolean getCanSpawnHere() {
         if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
-        return super.getCanSpawnHere() && Habitat.darkWater(this, 33);
+        return super.getCanSpawnHere() && Habitat.darkWater(this, SeaMonstersConfig.viperfishMinimumDepth);
     }
 
     @Override

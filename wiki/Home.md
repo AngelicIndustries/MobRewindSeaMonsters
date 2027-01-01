@@ -71,3 +71,22 @@ and Japanese Spider Crab.
 
 Add `-PwithMobRewind` to load the published Mob Rewind build. To test a local build, pass `-PmobRewindJar=<path to dev jar>` or `-PbehavioralJar=<path to dev jar>`
 to both commands. The same keys work in a gitignored `local.properties`. Rebuild the dev jars after changing them.
+
+## External spawning
+
+To give another spawner control of a species, set `S:mode=external` under its name in
+`config/mobrewindseamonsters/spawning.cfg`, then restart. Add the species to the other
+spawner in every biome and dimension where you want it. The switch applies everywhere.
+It skips native depth, light and time checks. With current Behavioral, fish still need
+water and room when the spawner calls the normal placement check. Crab and Hesperornis
+can also use dry ground with solid support.
+
+For example, this Rift Flux entry allows Viperfish in the Overworld's Deep Ocean.
+Put it in `mobspawning` under `S:Whitelist` in `config/riftflux.cfg`.
+
+```text
+mobrewindseamonsters.viperfish|16|3-8|0||24
+```
+
+The fourth field takes dimension IDs. The sixth takes biome IDs or names. Use additional
+rows for other combinations. Empty dimension IDs allow every dimension, including Mystcraft ages.
